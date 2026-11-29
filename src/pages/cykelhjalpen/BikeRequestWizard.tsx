@@ -34,6 +34,8 @@ import {
 } from '@/lib/bikeRequestForm'
 import { useT, useLanguage } from '@/lib/i18n'
 import { getFunctionErrorMessage } from '@/lib/functionErrors'
+import { formServiceUnavailable, useTurnstileSiteKey } from '@/hooks/useTurnstileSiteKey'
+import ServiceConnectionError from '@/components/ServiceConnectionError'
 
 import { clearRequestDraft, readRequestDraft, saveRequestDraft } from '@/lib/bikeRequestDraft'
 
@@ -78,6 +80,7 @@ const BikeRequestWizard = () => {
   const [files, setFiles] = useState<File[]>([])
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const siteKeyQuery = useTurnstileSiteKey()
   const autoAdvanceRef = useRef<number | null>(null)
 
   // Förifyllning via länk: /skicka-arende?problem=Bromsar&cykel=Elcykel&stad=Lund
@@ -399,6 +402,11 @@ const BikeRequestWizard = () => {
             </div>
           </div>
 
+          {siteKeyQuery.isError && !siteKeyQuery.data && step < BIKE_REQUEST_STEPS.length - 1 && (
+            <div className="my-4">
+              <ServiceConnectionError message={formServiceUnavailable} onRetry={() => void siteKeyQuery.refetch()} />
+            </div>
+          )}
           <div className="mb-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" /> {t('Gratis och utan konto')}</span>
             <span className="inline-flex items-center gap-1.5"><Clock3 className="h-4 w-4 text-primary" /> {t('Tar cirka två minuter')}</span>

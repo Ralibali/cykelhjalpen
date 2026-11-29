@@ -118,6 +118,8 @@ export const EN_WIZARD: Record<string, string> = {
     'The security check could not be loaded. Please disable ad blockers for this page or try a different browser, then try again.',
   'Säkerhetskontrollen misslyckades. Försök igen.': 'The security check failed. Please try again.',
   'Laddar säkerhetskontroll…': 'Loading security check…',
+  'Formuläret kan inte skickas just nu. Låt fliken vara öppen och försök igen om en stund.':
+    'The form can’t be submitted right now. Keep this tab open and try again in a moment.',
   'Försök igen': 'Try again',
 
   // BikeRequestWizard.tsx

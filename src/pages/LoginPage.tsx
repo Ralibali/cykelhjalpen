@@ -14,7 +14,7 @@ import { setSEOMeta } from '@/lib/seoHelpers'
 import { getCurrentHost } from '@/lib/hostConfig'
 import { useT } from '@/lib/i18n'
 import { loginErrorMessage } from '@/lib/authErrors'
-import AuthLoadError from '@/components/AuthLoadError'
+import ServiceConnectionError from '@/components/ServiceConnectionError'
 
 const LoginPage = () => {
   const t = useT()
@@ -117,7 +117,7 @@ const LoginPage = () => {
           <div className="bg-card rounded-3xl border-2 border-foreground p-7 sticker">
             {user ? (
               profileError && !authLoading ? (
-                <AuthLoadError message={profileError} onRetry={() => void refreshProfile()} />
+                <ServiceConnectionError message={profileError} onRetry={() => void refreshProfile()} />
               ) : (
                 <p role="status">{t('Läser in ditt konto…')}</p>
               )

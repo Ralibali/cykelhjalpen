@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/lib/i18n'
-import { supabase } from '@/integrations/supabase/client'
+import { formServiceUnavailable, useTurnstileSiteKey } from '@/hooks/useTurnstileSiteKey'
+import ServiceConnectionError from '@/components/ServiceConnectionError'
 
 const TURNSTILE_ERROR_MESSAGE_SV = 'Säkerhetskontrollen kunde inte laddas. Stäng gärna av annonsblockerare för den här sidan eller prova en annan webbläsare, och försök sedan igen.'
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
@@ -81,7 +82,8 @@ const Turnstile = ({ onVerify, onExpire, onStatus, resetKey = 0, action = 'submi
   const onVerifyRef = useRef(onVerify)
   const onExpireRef = useRef(onExpire)
   const onStatusRef = useRef(onStatus)
-  const [siteKey, setSiteKey] = useState<string | null>(null)
+  const { data: siteKey, isError, refetch } = useTurnstileSiteKey()
+  const serviceUnavailable = isError && !siteKey
   const [error, setError] = useState<string | null>(null)
   const [retryVersion, setRetryVersion] = useState(0)
 
@@ -98,40 +100,8 @@ const Turnstile = ({ onVerify, onExpire, onStatus, resetKey = 0, action = 'submi
   }, [onStatus])
 
   useEffect(() => {
-    if (error) onStatusRef.current?.('failed')
-  }, [error])
-
-  useEffect(() => {
-    let mounted = true
-    let resolved = false
-    setError(null)
-
-    const timeout = window.setTimeout(() => {
-      if (mounted && !resolved) setError(TURNSTILE_ERROR_MESSAGE)
-    }, 12000)
-
-    supabase.functions.invoke('get-turnstile-key').then(({ data, error: functionError }) => {
-      if (!mounted) return
-      resolved = true
-      if (functionError || !data?.siteKey) {
-        setSiteKey(null)
-        setError(TURNSTILE_ERROR_MESSAGE)
-        return
-      }
-      setError(null)
-      setSiteKey(data.siteKey)
-    }).catch(() => {
-      if (mounted) {
-        setSiteKey(null)
-        setError(TURNSTILE_ERROR_MESSAGE)
-      }
-    }).finally(() => window.clearTimeout(timeout))
-
-    return () => {
-      mounted = false
-      window.clearTimeout(timeout)
-    }
-  }, [retryVersion, TURNSTILE_ERROR_MESSAGE])
+    if (serviceUnavailable || error) onStatusRef.current?.('failed')
+  }, [serviceUnavailable, error])
 
   useEffect(() => {
     if (!siteKey || !containerRef.current) return
@@ -194,14 +164,15 @@ const Turnstile = ({ onVerify, onExpire, onStatus, resetKey = 0, action = 'submi
 
   const retry = () => {
     setError(null)
-    setSiteKey(null)
     onExpireRef.current?.()
+    if (!siteKey) void refetch()
     setRetryVersion((current) => current + 1)
   }
 
   return (
     <div className="space-y-2">
-      {!siteKey && !error && (
+      {serviceUnavailable && <ServiceConnectionError message={formServiceUnavailable} onRetry={retry} />}
+      {!siteKey && !error && !serviceUnavailable && (
         <div className="text-xs text-muted-foreground" aria-live="polite">{t('Laddar säkerhetskontroll…')}</div>
       )}
       <div ref={containerRef} />

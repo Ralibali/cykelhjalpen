@@ -35,6 +35,7 @@ const mount = (url: string) => render(
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mock.invoke.mockReset().mockResolvedValue({ data: { siteKey: 'test-site-key' }, error: null })
   Object.defineProperty(window, 'scrollTo', { configurable: true, value: vi.fn() })
   Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:test') })
   Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
@@ -44,6 +45,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); sessionStorage.clear(); local
 describe('cyclist request journey', () => {
   it('takes pickup and urgency from a city link and opens the accepted request even if an image upload rejects', async () => {
     mock.invoke.mockImplementation(async (name: string) => {
+      if (name === 'get-turnstile-key') return { data: { siteKey: 'test-site-key' }, error: null }
       if (name === 'submit-bike-request') return { data: { id: 'test-id', view_token: 'test-view', admin_status: 'approved' }, error: null }
       if (name === 'upload-bike-image') throw new Error('Image upload interrupted')
       throw new Error(name)
@@ -73,7 +75,7 @@ describe('cyclist request journey', () => {
     const submit = screen.getByRole('button', { name: 'Skicka gratis' })
     fireEvent.click(submit)
     expect(screen.getByRole('alert')).toHaveTextContent('Ange ditt mobilnummer')
-    expect(mock.invoke).not.toHaveBeenCalled()
+    expect(mock.invoke.mock.calls.some(([name]) => name === 'submit-bike-request')).toBe(false)
     fireEvent.change(screen.getByLabelText('Mobilnummer'), { target: { value: '070-123 45 67' } })
     fireEvent.click(submit)
     expect(await screen.findByRole('heading', { name: 'Mitt mottagna ärende' })).toBeInTheDocument()
@@ -103,5 +105,16 @@ describe('cyclist request journey', () => {
     mount('/skicka-arende')
     fireEvent.click(screen.getByRole('button', { name: 'Elcykel' }))
     await waitFor(() => expect(screen.getByLabelText('Beskriv problemet')).toBeInTheDocument())
+  })
+
+  it('shows service failures before contact details and keeps edits when the service recovers', async () => {
+    mock.invoke.mockRejectedValueOnce(new Error('Connection failed'))
+    mount('/skicka-arende?stad=linkoping&cykel=Elcykel')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Formuläret kan inte skickas just nu')
+    const description = screen.getByLabelText('Beskriv problemet')
+    fireEvent.change(description, { target: { value: 'Framhjulet behöver riktas.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Försök igen' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+    expect(description).toHaveValue('Framhjulet behöver riktas.')
   })
 })

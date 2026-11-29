@@ -11,7 +11,7 @@ import { SERVICE_CITIES, DEFAULT_CYKEL_CITY, isCykelCity, type CykelCityName } f
 import { toast } from 'sonner'
 import { useT } from '@/lib/i18n'
 import { withAuthTimeout } from '@/lib/authErrors'
-import AuthLoadError from '@/components/AuthLoadError'
+import ServiceConnectionError from '@/components/ServiceConnectionError'
 
 const PENDING_CITY_KEY = 'cykelhjalpen_pending_workshop_city'
 const confirmedCityKey = (userId: string) => `cykelhjalpen_workshop_city_confirmed_${userId}`
@@ -164,7 +164,7 @@ const WorkshopLayout = () => {
   if (loadError) {
     return (
       <main className="min-h-screen flex items-center justify-center p-4">
-        <AuthLoadError
+        <ServiceConnectionError
           message="Kunde inte läsa in din verkstad. Försök igen. Du behöver inte registrera dig på nytt."
           onRetry={() => setAttempt(value => value + 1)}
         />
