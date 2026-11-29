@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 
-export default function AuthLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+export default function ServiceConnectionError({ message, onRetry }: { message: string; onRetry: () => void }) {
   const t = useT()
   return (
     <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-5 space-y-3">

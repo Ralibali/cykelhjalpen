@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import type { UserRole } from '@/types'
 import { withAuthTimeout } from '@/lib/authErrors'
-import AuthLoadError from '@/components/AuthLoadError'
+import ServiceConnectionError from '@/components/ServiceConnectionError'
 import { useT } from '@/lib/i18n'
 
 type ProtectedRole = UserRole | 'workshop'
@@ -67,7 +67,7 @@ const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
     : undefined} />
   if (profileError) return (
     <main className="min-h-screen flex items-center justify-center p-4">
-      <AuthLoadError message={profileError} onRetry={() => void refreshProfile()} />
+      <ServiceConnectionError message={profileError} onRetry={() => void refreshProfile()} />
     </main>
   )
 
@@ -75,7 +75,7 @@ const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
     if (!workshopCheck || workshopCheck.userId !== userId || workshopCheck.attempt !== attempt) return <Spinner />
     if (workshopCheck.error) return (
       <main className="min-h-screen flex items-center justify-center p-4">
-        <AuthLoadError
+        <ServiceConnectionError
           message="Kunde inte läsa in din verkstad. Försök igen. Du behöver inte registrera dig på nytt."
           onRetry={() => setAttempt(value => value + 1)}
         />
