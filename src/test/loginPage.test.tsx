@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LoginPage from '@/pages/LoginPage'
 
@@ -15,8 +15,10 @@ let auth: {
   user: { id: string } | null; profile: { role: string } | null;
   loading: boolean; profileError: string | null
 }
-const App = () => <MemoryRouter initialEntries={['/logga-in']}><Routes>
+const DraftPage = () => <p>{useLocation().search}</p>
+const App = ({ workshopPage }: { workshopPage?: { pathname: string; search: string } }) => <MemoryRouter initialEntries={[{ pathname: '/logga-in', state: { workshopPage } }]}><Routes>
   <Route path="/logga-in" element={<LoginPage />} />
+  <Route path="/dashboard/verkstad/arenden" element={<DraftPage />} />
   <Route path="/dashboard/verkstad" element={<h1>Verkstadskonto</h1>} />
 </Routes></MemoryRouter>
 
@@ -57,6 +59,18 @@ describe('workshop login page', () => {
     expect(screen.queryByText('Verkstadskonto')).not.toBeInTheDocument()
     auth = { ...auth, loading: false }
     view.rerender(<App />)
+    expect(await screen.findByText('Verkstadskonto')).toBeInTheDocument()
+  })
+
+  it('returns the workshop to its draft after sign-in', async () => {
+    auth = { ...auth, user: { id: 'workshop-user' }, profile: { role: 'supplier' } }
+    render(<App workshopPage={{ pathname: '/dashboard/verkstad/arenden', search: '?utkast=request-1' }} />)
+    expect(await screen.findByText('?utkast=request-1')).toBeInTheDocument()
+  })
+
+  it('falls back to the dashboard for an unknown return page', async () => {
+    auth = { ...auth, user: { id: 'workshop-user' }, profile: { role: 'supplier' } }
+    render(<App workshopPage={{ pathname: '/admin', search: '' }} />)
     expect(await screen.findByText('Verkstadskonto')).toBeInTheDocument()
   })
 

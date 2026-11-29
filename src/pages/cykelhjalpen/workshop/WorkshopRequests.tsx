@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { Bike, Loader2, Send, Check, MapPin, RefreshCw, Clock3, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,8 @@ import { toast } from 'sonner'
 import { formatKrFromOre, useV2Pricing } from '@/lib/v2/pricing'
 import { trackEvent } from '@/lib/analytics'
 import type { WorkshopContext } from '@/components/cykelhjalpen/WorkshopLayout'
+import { urgencyLabel } from '@/lib/bikeRequestForm'
+import { getFunctionErrorMessage } from '@/lib/functionErrors'
 import { useT } from '@/lib/i18n'
 
 interface RequestImage {
@@ -23,6 +25,7 @@ interface RequestRow {
   bike_type: string
   repair_category: string
   description: string
+  city?: string
   area: string | null
   postcode: string | null
   urgency: string | null
@@ -34,7 +37,14 @@ interface RequestRow {
   images?: RequestImage[]
 }
 
+const OFFER_FIELDS = 'id, request_id, paid, status, message, estimated_price_min, estimated_price_max, estimated_time, can_pickup'
+
 interface ExistingResponse {
+  message: string
+  estimated_price_min: number | null
+  estimated_price_max: number | null
+  estimated_time: string | null
+  can_pickup: boolean
   id: string
   request_id: string
   paid: boolean
@@ -49,6 +59,16 @@ const emptyForm = {
   can_pickup: false,
 }
 
+const isDraft = (row: ExistingResponse) => !row.paid && (row.status === 'draft' || row.status === 'pending_payment')
+
+const draftForm = (row?: ExistingResponse) => row && isDraft(row) ? {
+  message: row.message ?? '',
+  estimated_price_min: row.estimated_price_min?.toString() ?? '',
+  estimated_price_max: row.estimated_price_max?.toString() ?? '',
+  estimated_time: row.estimated_time ?? '',
+  can_pickup: row.can_pickup ?? false,
+} : emptyForm
+
 const WorkshopRequests = () => {
   const t = useT()
   // Canonical pricing (contract §2.1): displayed fee = charged fee.
@@ -60,44 +80,68 @@ const WorkshopRequests = () => {
   const [active, setActive] = useState<string | null>(null)
   const [responses, setResponses] = useState<ExistingResponse[]>([])
   const [form, setForm] = useState(emptyForm)
-  const [submitting, setSubmitting] = useState<string | null>(null)
+  const [busy, setBusy] = useState<'draft' | 'send' | null>(null)
+  const busyRef = useRef(false)
+  const loadSequence = useRef(0)
+  const [params] = useSearchParams()
+  const linkedDraft = params.get('utkast')
+  const openedLink = useRef<string | null>(null)
 
   const responseByRequest = useMemo(
     () => new Map(responses.map((response) => [response.request_id, response])),
     [responses],
   )
 
-  const load = async () => {
+  const invalidateLoads = useCallback(() => { ++loadSequence.current }, [])
+  const load = useCallback(async () => {
+    const sequence = ++loadSequence.current
     setLoading(true)
     setLoadError(null)
-
-    const [{ data: openData, error: openError }, { data: mine, error: mineError }] = await Promise.all([
-      supabase.functions.invoke('list-open-bike-requests'),
-      supabase.from('workshop_responses').select('id, request_id, paid, status').eq('workshop_id', workshop.id),
-    ])
-
-    if (openError || openData?.error) {
-      setRequests([])
-      setLoadError(openData?.error || openError?.message || t('Kunde inte läsa öppna ärenden.'))
-    } else {
-      setRequests((openData?.requests || []) as RequestRow[])
-      // Utan tidigare svar vet vi inte vilka ärenden som redan är besvarade, så inga offertformulär visas.
-      if (mineError) setLoadError(t('Kunde inte läsa dina tidigare offerter.'))
+    try {
+      const open = await supabase.functions.invoke('list-open-bike-requests')
+      if (open.error || open.data?.error) throw new Error(open.data?.error || await getFunctionErrorMessage(open.error, t('Kunde inte läsa öppna ärenden.')))
+      const rows: RequestRow[] = open.data?.requests || []
+      const mine = rows.length ? await supabase.from('workshop_responses').select(OFFER_FIELDS)
+        .eq('workshop_id', workshop.id).in('request_id', rows.map(row => row.id)) : { data: [], error: null }
+      if (sequence !== loadSequence.current) return
+      if (mine.error) throw new Error(t('Kunde inte läsa dina tidigare offerter.'))
+      setRequests(rows)
+      setResponses(mine.data || [])
+    } catch (error) {
+      const message = await getFunctionErrorMessage(error, t('Kunde inte läsa öppna ärenden.'))
+      if (sequence === loadSequence.current) setLoadError(message)
+    } finally {
+      if (sequence === loadSequence.current) setLoading(false)
     }
+  }, [workshop.id, t])
 
-    setResponses((mine || []) as ExistingResponse[])
-    setLoading(false)
-  }
+  useEffect(() => {
+    setActive(null)
+    setForm(emptyForm)
+    openedLink.current = null
+    void load()
+    return invalidateLoads
+  }, [load, workshop.city, invalidateLoads])
 
-  useEffect(() => { load() }, [workshop.id, workshop.city])
+  useEffect(() => {
+    if (loading || loadError || !linkedDraft || openedLink.current === linkedDraft) return
+    openedLink.current = linkedDraft
+    const row = responseByRequest.get(linkedDraft)
+    if (row && isDraft(row) && requests.some(request => request.id === linkedDraft)) {
+      setActive(linkedDraft)
+      setForm(draftForm(row))
+    } else {
+      toast.info(t('Det här utkastet hör till ett ärende som inte längre är öppet.'))
+    }
+  }, [linkedDraft, loading, loadError, requests, responseByRequest, t])
 
   const toggleOffer = (requestId: string) => {
-    setActive((current) => current === requestId ? null : requestId)
-    setForm(emptyForm)
+    setActive(current => current === requestId ? null : requestId)
+    setForm(draftForm(responseByRequest.get(requestId)))
   }
 
-  const validateOffer = () => {
-    if (form.message.trim().length < 20) {
+  const validateOffer = (sending: boolean) => {
+    if (sending && form.message.trim().length < 20) {
       toast.error(t('Beskriv ditt svar lite mer, minst tjugo tecken.'))
       return false
     }
@@ -120,21 +164,8 @@ const WorkshopRequests = () => {
     return true
   }
 
-  const readFunctionError = async (error: unknown, fallback = '') => {
-    const context = (error as { context?: Response } | null)?.context
-    if (!context || typeof context.json !== 'function') return fallback
-
-    try {
-      const body = await context.clone().json()
-      return String(body?.error ?? fallback)
-    } catch {
-      return fallback
-    }
-  }
-
   const handleSendError = async (error: unknown, result: { error?: string } | null | undefined) => {
-    const serverMessage = await readFunctionError(error)
-    const message = String(result?.error || serverMessage || (error as Error | null)?.message || '')
+    const message = result?.error || await getFunctionErrorMessage(error, '')
     const isFull = /bike_request_full|ärendet är fullt/i.test(message)
     const isCompleted = /valt en (annan )?verkstad/i.test(message)
 
@@ -153,12 +184,13 @@ const WorkshopRequests = () => {
     }
   }
 
-  const submitOffer = async (requestId: string) => {
-    if (submitting || !validateOffer()) return
-    setSubmitting(requestId)
-
+  const saveOffer = async (requestId: string, action: 'draft' | 'send') => {
+    if (busyRef.current || !validateOffer(action === 'send')) return
+    const existing = responseByRequest.get(requestId)
+    if (existing && !isDraft(existing)) return
+    busyRef.current = true
+    setBusy(action)
     try {
-      let response = responseByRequest.get(requestId)
       const offer = {
         message: form.message.trim(),
         estimated_price_min: form.estimated_price_min ? Number(form.estimated_price_min) : null,
@@ -166,74 +198,54 @@ const WorkshopRequests = () => {
         estimated_time: form.estimated_time.trim() || null,
         can_pickup: form.can_pickup,
       }
-
-      if (!response) {
-        const { data, error } = await supabase
-          .from('workshop_responses')
-          .insert({
-            request_id: requestId,
-            workshop_id: workshop.id,
-            ...offer,
-            status: 'draft',
-          })
-          .select('id, request_id, paid, status')
-          .single()
-
-        if (error || !data) {
-          toast.error(t('Kunde inte spara offerten.'), {
-            description: error?.message || t('Försök igen om en stund.'),
-          })
-          return
+      const table = supabase.from('workshop_responses')
+      const write = existing
+        ? table.update(offer).eq('id', existing.id).in('status', ['draft', 'pending_payment'])
+        : table.insert({ request_id: requestId, workshop_id: workshop.id, ...offer, status: 'draft' })
+      const { data: saved, error } = await write.select(OFFER_FIELDS).maybeSingle()
+      if (error || !saved) {
+        if (!error || error.code === '23505') {
+          setActive(null)
+          await load()
+          toast.info(t('Offerten har ändrats. Kontrollera dess status innan du fortsätter.'))
+        } else {
+          toast.error(t('Kunde inte spara offerten.'), { description: error.message })
         }
-
-        response = data as ExistingResponse
-        setResponses((current) => [...current, response!])
-      } else if (response.status === 'draft' || response.status === 'pending_payment') {
-        // submit-bike-response skickar raden som den är sparad, så det som just skrevs måste sparas först.
-        const { error } = await supabase
-          .from('workshop_responses')
-          .update(offer)
-          .eq('id', response.id)
-          .in('status', ['draft', 'pending_payment'])
-
-        if (error) {
-          toast.error(t('Kunde inte spara offerten.'), {
-            description: error.message || t('Försök igen om en stund.'),
-          })
-          return
-        }
+        return
       }
-
-      const { data: result, error } = await supabase.functions.invoke('submit-bike-response', {
-        body: { response_id: response.id },
-      })
-
-      if (error || result?.error) {
-        await handleSendError(error, result)
+      const remember = (row: ExistingResponse) => setResponses(previous =>
+        [...previous.filter(item => item.request_id !== requestId), row])
+      remember(saved)
+      if (action === 'draft') {
+        setActive(null)
+        toast.success(t('Utkastet är sparat.'))
         return
       }
 
-      const sentResponse: ExistingResponse = {
-        ...response,
-        paid: Boolean(result?.paid ?? response.paid),
-        status: 'sent',
+      const { data: result, error: sendError } = await supabase.functions.invoke('submit-bike-response', {
+        body: { response_id: saved.id },
+      })
+      if (sendError || result?.error) {
+        await handleSendError(sendError, result)
+        return
       }
 
-      setResponses((current) => {
-        const withoutCurrent = current.filter((item) => item.request_id !== requestId)
-        return [...withoutCurrent, sentResponse]
-      })
+      remember({ ...saved, paid: Boolean(result?.paid ?? saved.paid), status: 'sent' })
       setActive(null)
       setForm(emptyForm)
-
       if (!result?.already_sent) {
         toast.success(t('Offerten är skickad! ✅'), {
           description: t('Kunden har fått ett mejl. Du betalar bara om kunden väljer dig.'),
         })
         trackEvent('Offer Submitted', { city: workshop.city, source: 'free_to_answer' })
       }
+    } catch (error) {
+      toast.error(t('Det gick inte att slutföra åtgärden.'), {
+        description: await getFunctionErrorMessage(error, t('Något gick fel. Dina uppgifter finns kvar så att du kan försöka igen.')),
+      })
     } finally {
-      setSubmitting(null)
+      busyRef.current = false
+      setBusy(null)
     }
   }
 
@@ -247,10 +259,10 @@ const WorkshopRequests = () => {
         <div>
           <h1 className="font-display text-2xl font-bold">{t('Öppna ärenden')}</h1>
           <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" /> {t('Endast {city}', { city: workshop.city })}
+            <MapPin className="h-3.5 w-3.5" /> {t('Din verkstad i {city}', { city: workshop.city })}
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading || Boolean(busy)}>
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> {t('Uppdatera')}
         </Button>
       </div>
@@ -274,8 +286,7 @@ const WorkshopRequests = () => {
         <div className="space-y-4">
           {requests.map((request) => {
             const existing = responseByRequest.get(request.id)
-            const sent = existing?.status === 'sent' || existing?.status === 'won' || (existing?.paid && existing?.status !== 'lost')
-            const isSubmitting = submitting === request.id
+            const sent = existing && !isDraft(existing)
 
             return (
               <div key={request.id} className="sticker rounded-3xl bg-card p-5 md:p-6">
@@ -283,14 +294,14 @@ const WorkshopRequests = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="inline-flex items-center justify-center rounded-xl bg-primary/10 p-1.5"><Bike className="h-4 w-4 text-primary" /></span>
-                      <span className="font-display font-bold">{request.bike_type}</span>
-                      <span className="text-muted-foreground text-sm">· {request.repair_category}</span>
+                      <span className="font-display font-bold">{t(request.bike_type)}</span>
+                      <span className="text-muted-foreground text-sm">· {t(request.repair_category)}</span>
                     </div>
                     <p className="text-sm mt-2 whitespace-pre-wrap">{request.description}</p>
                     <div className="flex gap-2 mt-3 text-xs flex-wrap">
-                      {request.area && (
+                      {(request.area || request.city) && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 font-medium text-muted-foreground">
-                          <MapPin className="h-3 w-3" /> {request.area}
+                          <MapPin className="h-3 w-3" /> {[request.area, request.city].filter(Boolean).join(', ')}
                         </span>
                       )}
                       {request.postcode && (
@@ -298,7 +309,7 @@ const WorkshopRequests = () => {
                       )}
                       {request.urgency && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-brand-sun/40 px-2.5 py-1 font-medium">
-                          <Clock3 className="h-3 w-3" /> {request.urgency}
+                          <Clock3 className="h-3 w-3" /> {t(urgencyLabel(request.urgency))}
                         </span>
                       )}
                       {request.customer_language === 'en' && (
@@ -325,17 +336,17 @@ const WorkshopRequests = () => {
 
                   {sent ? (
                     <span className="text-sm flex items-center gap-1.5 rounded-full bg-[hsl(var(--brand-mint)/0.15)] text-[hsl(var(--brand-mint))] font-medium px-3 py-1.5">
-                      <Check className="h-4 w-4" /> {t('Offert skickad')}
+                      <Check className="h-4 w-4" /> {existing.status === 'lost' ? t('Kunden valde en annan') : t('Offert skickad')}
                     </span>
                   ) : (
-                    <Button size="sm" onClick={() => toggleOffer(request.id)} disabled={isSubmitting}>
-                      {active === request.id ? t('Stäng') : t('Lämna offert')}
+                    <Button size="sm" onClick={() => toggleOffer(request.id)} disabled={Boolean(busy)}>
+                      {active === request.id ? t('Stäng') : existing ? t('Fortsätt med utkast') : t('Lämna offert')}
                     </Button>
                   )}
                 </div>
 
                 {active === request.id && !sent && (
-                  <div className="mt-5 space-y-4 rounded-2xl border-2 border-dashed border-border bg-muted/40 p-5">
+                  <fieldset disabled={Boolean(busy)} className="mt-5 min-w-0 space-y-4 rounded-2xl border-2 border-dashed border-border bg-muted/40 p-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1.5">
                         <Label htmlFor={`min-${request.id}`}>{t('Pris från (kr, inkl. moms)')}</Label>
@@ -365,11 +376,16 @@ const WorkshopRequests = () => {
                       {t('Det är kostnadsfritt att svara. Först om kunden väljer dig betalar du {price} kr exkl. moms – eller så dras ett gratis-lead automatiskt om du har kvar.', { price: feeKr })}
                     </div>
                     <QuoteDisclaimer variant="workshop" />
-                    <Button onClick={() => submitOffer(request.id)} disabled={isSubmitting} className="w-full rounded-xl cta-playful bg-accent text-accent-foreground hover:bg-accent/90 h-11">
-                      {isSubmitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
-                      {isSubmitting ? t('Skickar offerten…') : t('Skicka offerten – kostnadsfritt')}
-                    </Button>
-                  </div>
+                    <div className="flex flex-wrap gap-3">
+                      <Button onClick={() => saveOffer(request.id, 'send')} className="rounded-xl cta-playful h-11">
+                        {busy === 'send' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                        {busy === 'send' ? t('Skickar offerten…') : t('Skicka offerten – kostnadsfritt')}
+                      </Button>
+                      <Button variant="outline" onClick={() => saveOffer(request.id, 'draft')}
+                        disabled={!Object.values(form).some(value => typeof value === 'string' ? value.trim() : value)}
+                        className="rounded-xl h-11">{busy === 'draft' ? t('Sparar…') : t('Spara utkast')}</Button>
+                    </div>
+                  </fieldset>
                 )}
               </div>
             )

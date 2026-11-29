@@ -1,5 +1,5 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { HelmetProvider } from 'react-helmet-async'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -54,6 +54,42 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('customer responses', () => {
+  it('compares a ceiling, an open-ended range and an unpriced quote without declaring a cheapest shop', async () => {
+    mock.invoke.mockResolvedValue({ data: { request, images: [], responses: [
+      { ...quote, estimated_price_min: null, estimated_price_max: 450, can_pickup: true },
+      { ...quote, id: 'q2', workshop: { ...workshop, company_name: 'Andra verkstaden' }, estimated_price_min: 0, estimated_price_max: null },
+      { ...quote, id: 'q3', workshop: { ...workshop, company_name: 'Tredje verkstaden' }, estimated_price_min: null, estimated_price_max: null },
+    ] }, error: null })
+    mount()
+    fireEvent.click(await screen.findByText('Jämför pris, tid och hämtning', { selector: 'summary' }))
+    const table = within(screen.getByRole('table'))
+    expect(table.getByText('Högst 450 kr')).toBeInTheDocument()
+    expect(table.getByText('Från 0 kr')).toBeInTheDocument()
+    expect(table.getByText('Pris ej angivet')).toBeInTheDocument()
+    expect(table.getByText('Erbjuds')).toBeInTheDocument()
+    expect(screen.queryByText('Bästa pris')).not.toBeInTheDocument()
+  })
+
+  it('opens a new request from an expired case with its city and problem', async () => {
+    mock.invoke.mockResolvedValue({ data: { request: { ...request, status: 'expired' }, responses: [], images: [] }, error: null })
+    mount()
+    expect(await screen.findByRole('heading', { name: 'Ärendet är avslutat' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Skapa ett nytt ärende' })).toHaveAttribute('href', '/skicka-arende?stad=linkoping&problem=Bromsar')
+    expect(screen.queryByText(/Inga prisförslag ännu/)).not.toBeInTheDocument()
+  })
+
+  it('unlocks the chosen workshop contact when the pending payment settles', async () => {
+    const completed = (unlocked: boolean) => ({ data: { request: { ...request, status: 'completed' }, images: [], responses: [
+      { ...quote, status: 'won', contact_unlocked: unlocked },
+    ] }, error: null })
+    mock.invoke.mockResolvedValueOnce(completed(false)).mockResolvedValue(completed(true))
+    mount()
+    await screen.findByRole('heading', { name: 'Du har valt verkstad' })
+    expect(screen.queryByRole('link', { name: 'Ring Testverkstaden' })).not.toBeInTheDocument()
+    await reloadOnVisible()
+    expect(await screen.findByRole('link', { name: 'Ring Testverkstaden' })).toHaveAttribute('href', 'tel:0701234567')
+  })
+
   it('shows the server message when the first load fails', async () => {
     mock.invoke.mockResolvedValue({ data: null, error: httpError({ error: 'Kunde inte läsa ärendet just nu.' }, 500) })
     mount()

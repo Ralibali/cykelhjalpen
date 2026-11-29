@@ -26,6 +26,7 @@ import { FreeLeadsBanner } from '@/components/workshop/FreeLeadsBanner'
 import { useT } from '@/lib/i18n'
 import { getFunctionErrorMessage } from '@/lib/functionErrors'
 import CreateOrderFromLead from '@/components/service-orders/CreateOrderFromLead'
+import { formatQuotePrice } from '@/lib/quotePrice'
 import { cn } from '@/lib/utils'
 
 interface ResponseRow {
@@ -53,13 +54,6 @@ interface WonContact {
 }
 
 type PipelineFilter = 'active' | 'won' | 'lost'
-
-const priceLabel = (row: ResponseRow): string => {
-  if (row.estimated_price_min && row.estimated_price_max) return `${row.estimated_price_min}–${row.estimated_price_max} kr`
-  if (row.estimated_price_min) return `${row.estimated_price_min} kr`
-  if (row.estimated_price_max) return `${row.estimated_price_max} kr`
-  return 'Pris ej angivet'
-}
 
 const statusBadge = (row: ResponseRow): { label: string; className: string } => {
   if (row.status === 'won' && row.paid) return { label: 'Vunnet · kontakt upplåst', className: 'bg-emerald-100 text-emerald-800' }
@@ -237,7 +231,7 @@ const WorkshopDashboard = () => {
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="font-display text-xl font-bold">{priceLabel(row)}</span>
+                      <span className="font-display text-xl font-bold">{formatQuotePrice(row, t)}</span>
                       <span className="rounded-full bg-amber-200/70 text-amber-900 px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1">
                         <LockKeyhole className="h-3.5 w-3.5" /> {t('Kunduppgifter låsta')}
                       </span>
@@ -277,7 +271,7 @@ const WorkshopDashboard = () => {
                 <div key={row.id} className="rounded-2xl border bg-muted/30 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="font-semibold">{priceLabel(row)}</p>
+                      <p className="font-semibold">{formatQuotePrice(row, t)}</p>
                       <p className="text-xs text-muted-foreground">
                         {row.used_free_lead ? t('Upplåst med gratis-lead') : t('Lead köpt och upplåst')}
                       </p>
@@ -376,7 +370,7 @@ const WorkshopDashboard = () => {
                 return (
                   <div key={row.id} className="py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">{priceLabel(row)}</p>
+                      <p className="text-sm font-medium">{formatQuotePrice(row, t)}</p>
                       <p className="text-xs text-muted-foreground">
                         {new Date(row.created_at).toLocaleDateString('sv-SE')}
                         {row.estimated_time ? ` · ${row.estimated_time}` : ''}
@@ -385,6 +379,11 @@ const WorkshopDashboard = () => {
                     <span className={cn('text-xs font-semibold rounded-full px-2.5 py-1 shrink-0', badge.className)}>
                       {t(badge.label)}
                     </span>
+                    {!row.paid && (row.status === 'draft' || row.status === 'pending_payment') && (
+                      <Link className="text-sm font-medium underline" to={`/dashboard/verkstad/arenden?utkast=${encodeURIComponent(row.request_id)}`}>
+                        {t('Fortsätt med utkast')}
+                      </Link>
+                    )}
                   </div>
                 )
               })}

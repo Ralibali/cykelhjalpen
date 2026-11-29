@@ -19,14 +19,16 @@ export { sanitizeTrackingPath }
 export type { Attribution }
 
 function getSessionId() {
-  let id = sessionStorage.getItem(SESSION_ID_KEY)
-  if (!id) {
-    id = typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
-    sessionStorage.setItem(SESSION_ID_KEY, id)
-  }
-  return id
+  try {
+    let id = sessionStorage.getItem(SESSION_ID_KEY)
+    if (!id) {
+      id = typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+      sessionStorage.setItem(SESSION_ID_KEY, id)
+    }
+    return id
+  } catch { return null }
 }
 
 function getDeviceType(): string {
@@ -95,6 +97,7 @@ export function usePageTracking() {
     lastLocation.current = safePath
 
     const sessionId = getSessionId()
+    if (!sessionId) return
     captureAttribution(location.search, pathname)
 
     supabase.from('page_views').insert({
@@ -124,17 +127,16 @@ export function usePageTracking() {
 export function trackClick(eventName: string, elementText?: string, metadata?: Record<string, unknown>) {
   if (!hasAnalyticsConsent()) return
 
-  const sessionId = sessionStorage.getItem(SESSION_ID_KEY) || getSessionId()
-  const attribution = readAttribution()
-
-  supabase.from('click_events').insert({
-    session_id: sessionId,
-    event_name: eventName.slice(0, 120),
-    element_text: elementText?.slice(0, 500) || null,
-    path: sanitizeTrackingPath(window.location.pathname),
-    metadata: {
-      ...metadata,
-      attribution,
-    },
-  }).then(() => {})
+  try {
+    const sessionId = getSessionId()
+    if (!sessionId) return
+    const attribution = readAttribution()
+    void supabase.from('click_events').insert({
+      session_id: sessionId,
+      event_name: eventName.slice(0, 120),
+      element_text: elementText?.slice(0, 500) || null,
+      path: sanitizeTrackingPath(window.location.pathname),
+      metadata: { ...metadata, attribution },
+    }).then(() => {}, () => {})
+  } catch { /* Optional analytics must not interrupt form submissions or navigation. */ }
 }

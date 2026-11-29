@@ -169,8 +169,8 @@ export const honestTrustCopy = (variant: HonestTrustVariant, text: HonestText): 
 }
 
 export const honestTrustPrerender = {
-  homeSv: 'Gratis för cyklisten. Kunden väljer verkstad inne i Cykelhjälpen. Högst tre offerter per ärende. Cykelhjälpen drivs av Aurora Media AB i Linköping och finns i Linköping, Norrköping, Uppsala och Lund.',
-  homeEn: 'Free for the cyclist. The customer chooses the shop inside Cykelhjälpen. At most three quotes per request. Cykelhjälpen is run by Aurora Media AB in Linköping and is available in Linköping, Norrköping, Uppsala and Lund.',
+  homeSv: 'Gratis för cyklisten. Kunden väljer verkstad inne i Cykelhjälpen. Högst tre offerter per ärende. Cykelhjälpen drivs av Aurora Media AB i Linköping och har lokala guider för Linköping, Norrköping, Uppsala och Lund.',
+  homeEn: 'Free for the cyclist. The customer chooses the shop inside Cykelhjälpen. At most three quotes per request. Cykelhjälpen is run by Aurora Media AB in Linköping and has local guides for Linköping, Norrköping, Uppsala and Lund.',
   workshopSv: '0 kr/månad. Verkstaden betalar 50 kr exkl. moms först när kunden väljer dem som vinnare. De två första vinsterna är gratis. Kunden väljer verkstad inne i Cykelhjälpen.',
   workshopEn: '0 SEK/month. The shop pays 50 SEK excl. VAT only when the customer picks them as the winner. The first two wins are free. The customer chooses the shop inside Cykelhjälpen.',
 }

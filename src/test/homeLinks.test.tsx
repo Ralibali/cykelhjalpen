@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { HelmetProvider } from 'react-helmet-async'
-import { Link, MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '@/lib/i18n'
 import { ScrollToHash } from '@/App'
@@ -14,13 +14,18 @@ vi.mock('@/components/cykelhjalpen/CykelFooter', () => ({ default: () => null })
 const future = { v7_startTransition: true, v7_relativeSplatPath: true }
 
 /** Renders the homepage as the router does on /en (basename) or / (Swedish). */
+function LocationProbe() {
+  const location = useLocation()
+  return <output aria-label="route">{location.pathname}{location.search}</output>
+}
+
 const renderHome = (lang: 'sv' | 'en') => {
   const base = lang === 'en' ? '/en' : '/'
   // LanguageProvider reads the language from the real browser pathname.
   window.history.replaceState(null, '', base)
   return render(
     <LanguageProvider><HelmetProvider>
-      <MemoryRouter basename={base} initialEntries={[base]} future={future}><CykelhjalpenIndexV3 /></MemoryRouter>
+      <MemoryRouter basename={base} initialEntries={[base]} future={future}><CykelhjalpenIndexV3 /><LocationProbe /></MemoryRouter>
     </HelmetProvider></LanguageProvider>,
   )
 }
@@ -41,14 +46,21 @@ describe('homepage links', () => {
     expect(hrefOf(/Norrköping/)).toBe('/en/bike-repair-norrkoping')
     expect(hrefOf(/Uppsala/)).toBe('/en/bike-repair-uppsala')
     expect(hrefOf(/Lund/)).toBe('/en/bike-repair-lund')
-    expect(hrefOf(/Describe the problem/)).toBe('/en/submit-request')
+    const button = screen.getByRole('button', { name: 'Describe the problem' })
+    expect(button.closest('form')).toHaveAttribute('action', '/en/submit-request')
+    fireEvent.change(screen.getByLabelText('Where is the bike?'), { target: { value: 'lund' } })
+    fireEvent.click(button)
+    expect(screen.getByLabelText('route')).toHaveTextContent('/submit-request?stad=lund')
     expect(hrefOf('Flat tyre')).toBe('/en/submit-request?problem=Punktering')
   })
 
   it('keeps the Swedish links on the Swedish site', () => {
     renderHome('sv')
     expect(hrefOf(/Linköping/)).toBe('/cykelverkstad-linkoping')
-    expect(hrefOf(/Beskriv felet/)).toBe('/skicka-arende')
+    const button = screen.getByRole('button', { name: 'Beskriv felet' })
+    expect(button.closest('form')).toHaveAttribute('action', '/skicka-arende')
+    fireEvent.click(button)
+    expect(screen.getByLabelText('route').textContent).toBe('/skicka-arende')
     expect(hrefOf('Punka')).toBe('/skicka-arende?problem=Punktering')
   })
 })

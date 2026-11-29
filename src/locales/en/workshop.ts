@@ -1,4 +1,5 @@
 export const EN_WORKSHOP: Record<string, string> = {
+  'Din verkstad i {city}': 'Your workshop in {city}',
   'Kunde inte läsa verkstadsprofilen.': 'Could not load the bike shop profile.',
   'Staden kunde inte sparas automatiskt. Bekräfta den innan du fortsätter.': 'The city could not be saved automatically. Confirm it before continuing.',
   'Kunde inte spara staden.': 'Could not save the city.',

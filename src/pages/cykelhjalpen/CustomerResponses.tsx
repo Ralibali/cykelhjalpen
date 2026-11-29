@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
+import { formatQuotePrice } from '@/lib/quotePrice'
+import { urgencyLabel } from '@/lib/bikeRequestForm'
+import { requestPath } from '@/lib/cykelCities'
+import { toEnglishPath } from '@/i18n/routes'
 import { QuoteDisclaimer } from '@/components/legal/QuoteDisclaimer'
 import { motion } from 'framer-motion'
-import { AlertTriangle, Bike, CheckCircle2, Clock3, Crown, ExternalLink, Loader2, Mail, MapPin, Phone, RefreshCw, Truck } from 'lucide-react'
+import { AlertTriangle, Bike, CheckCircle2, Clock3, ExternalLink, Loader2, Mail, MapPin, Phone, RefreshCw, Truck } from 'lucide-react'
 import { Helmet } from 'react-helmet-async'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { trackClick } from '@/hooks/usePageTracking'
 import { trackEvent } from '@/lib/analytics'
-import { useT } from '@/lib/i18n'
+import { useLanguage } from '@/lib/i18n'
 import { getFunctionErrorMessage } from '@/lib/functionErrors'
 import { closedChoiceDaysLeft, publishedQuotesStatusCopy } from '@/lib/customerChoiceCopy'
 import { useV2Flag } from '@/lib/v2/useV2Flag'
@@ -75,8 +79,13 @@ const safeWebsite = (website: string | null | undefined) => {
 }
 
 const CustomerResponses = () => {
-  const t = useT()
-  const { token } = useParams()
+  const { token = '' } = useParams()
+  return <CustomerRequestDetails key={token} token={token} />
+}
+
+const CustomerRequestDetails = ({ token }: { token: string }) => {
+  const { lang, t } = useLanguage()
+  const loadSequence = useRef(0)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [request, setRequest] = useState<RequestData | null>(null)
@@ -91,9 +100,14 @@ const CustomerResponses = () => {
   const firstLoadRef = useRef(true)
 
   const winner = responses.find((response) => response.status === 'won') || null
+  const sortPrice = (row: WorkshopResponse) => row.estimated_price_min ?? row.estimated_price_max ?? Number.POSITIVE_INFINITY
+  const sortedResponses = [...responses].sort((a, b) => sortPrice(a) - sortPrice(b))
   const hasWinner = Boolean(winner) || request?.status === 'completed'
   // Vinsten är reglerad först när backend släppt kontaktuppgifterna.
   const winnerSettled = Boolean(winner?.contact_unlocked)
+  const expired = request?.status === 'expired' || request?.status === 'choice_expired'
+  const shouldRefresh = !!token && request?.admin_status !== 'rejected' && !expired
+    && !(request?.status === 'completed' && winnerSettled)
 
   // V2 S3: aggregerade betyg på offertkorten — published-only, flagg-gated.
   const reviewStatsFlag = useV2Flag('v2.reviews.verified_reviews')
@@ -104,9 +118,7 @@ const CustomerResponses = () => {
     const workshopIds = [...new Set(responses.map((r) => r.workshop?.id).filter(Boolean))] as string[]
     if (workshopIds.length === 0) return
     let alive = true
-    // v2-tabellerna finns ännu inte i genererade typer (S13 regen) — oktypad klient.
-    const untyped = supabase as unknown as { from: (table: string) => any }
-    untyped
+    supabase
       .from('v2_workshop_review_stats')
       .select('workshop_id, avg_rating, published_count')
       .in('workshop_id', workshopIds)
@@ -122,18 +134,20 @@ const CustomerResponses = () => {
   }, [reviewStatsFlag, responses])
 
 
+  const invalidateLoads = useCallback(() => { ++loadSequence.current }, [])
   const load = useCallback(async (showSpinner = false) => {
-    if (!token) return
+    if (!token) { setLoading(false); return }
+    const sequence = ++loadSequence.current
     if (showSpinner) setRefreshing(true)
-    setLoadError(null)
-
     try {
       const { data, error } = await supabase.functions.invoke('get-bike-request-by-token', {
         body: { token },
       })
+      if (sequence !== loadSequence.current) return
       if (error) throw error
       if (data?.error) throw new Error(data.error)
 
+      setLoadError(null)
       const nextResponses: WorkshopResponse[] = data?.responses || []
       setRequest(data?.request || null)
       setImages(data?.images || [])
@@ -156,25 +170,33 @@ const CustomerResponses = () => {
     } catch (error) {
       // Ett tillfälligt fel vid bakgrundsuppdateringen ska inte ersätta det
       // som redan visas – felkortet bara när inget har laddats ännu.
-      if (firstLoadRef.current) setLoadError(await getFunctionErrorMessage(error, t('Kunde inte läsa ärendet just nu.')))
+      if (firstLoadRef.current && sequence === loadSequence.current) {
+        const message = await getFunctionErrorMessage(error, t('Kunde inte läsa ärendet just nu.'))
+        if (sequence === loadSequence.current) setLoadError(message)
+      }
     } finally {
-      setLoading(false)
-      setRefreshing(false)
+      if (sequence === loadSequence.current) {
+        setLoading(false)
+        setRefreshing(false)
+      }
     }
-  }, [token])
-
-  useEffect(() => { load() }, [load])
+  }, [token, t])
 
   useEffect(() => {
-    if (!token || request?.admin_status === 'rejected' || request?.status === 'closed_for_responses' || request?.status === 'full' || request?.status === 'expired' || request?.status === 'choice_expired' || request?.status === 'completed') return
-    const id = window.setInterval(() => { load() }, POLL_MS)
+    void load()
+    return invalidateLoads
+  }, [load, invalidateLoads])
+
+  useEffect(() => {
+    if (!shouldRefresh) return
+    const id = window.setInterval(() => { if (document.visibilityState === 'visible') void load() }, POLL_MS)
     const onVisible = () => { if (document.visibilityState === 'visible') load() }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       window.clearInterval(id)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [token, load, request?.admin_status, request?.status])
+  }, [shouldRefresh, load])
 
   const handleContact = (response: WorkshopResponse, channel: 'phone' | 'email' | 'website') => {
     trackClick('quote_contact_clicked', response.workshop?.company_name || 'verkstad', {
@@ -193,7 +215,7 @@ const CustomerResponses = () => {
   // ärendet: vinnaren betalar vinstavgiften (eller drar ett gratis-lead) och
   // får kundens kontaktuppgifter, övriga svar markeras som ej valda.
   const pickWinner = async (response: WorkshopResponse) => {
-    if (!token) return
+    if (!token || selectingId) return
     setSelectingId(response.id)
     try {
       const { data, error } = await supabase.functions.invoke('select-bike-winner', {
@@ -278,6 +300,18 @@ const CustomerResponses = () => {
       )
     }
 
+    if (expired) {
+      const base = lang === 'en' ? toEnglishPath('/skicka-arende')! : '/skicka-arende'
+      const newRequestPath = requestPath({ city: request.city, problem: request.repair_category }, base)
+      return (
+        <section className="sticker mb-8 rounded-3xl bg-card p-6">
+          <h1 className="font-display text-2xl">{t('Ärendet är avslutat')}</h1>
+          <p className="my-3 text-sm">{t(publishedQuotesStatusCopy({ status: request.status, quoteCount: responses.length }).text)}</p>
+          <Button asChild><Link to={newRequestPath}>{t('Skapa ett nytt ärende')}</Link></Button>
+        </section>
+      )
+    }
+
     return (
       <div className="sticker rounded-3xl bg-[hsl(var(--brand-mint)/0.12)] p-6 md:p-7 mb-8">
         <div className="flex items-center gap-3 mb-3">
@@ -347,9 +381,9 @@ const CustomerResponses = () => {
               <h2 id="request-summary-heading" className="font-display text-lg mb-3">{t('Ditt ärende')}</h2>
               <div className="flex flex-wrap gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium"><MapPin className="h-3.5 w-3.5 text-primary" /> {request.city}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium"><Bike className="h-3.5 w-3.5 text-primary" /> {request.bike_type}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium">{request.repair_category}</span>
-                {request.urgency && <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-sun/40 px-3 py-1.5 text-xs font-medium"><Clock3 className="h-3.5 w-3.5" /> {request.urgency}</span>}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium"><Bike className="h-3.5 w-3.5 text-primary" /> {t(request.bike_type)}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium">{t(request.repair_category)}</span>
+                {request.urgency && <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-sun/40 px-3 py-1.5 text-xs font-medium"><Clock3 className="h-3.5 w-3.5" /> {t(urgencyLabel(request.urgency))}</span>}
                 {request.wants_pickup && <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"><Truck className="h-3.5 w-3.5" /> {t('Önskar hämtning')}</span>}
               </div>
               <p className="text-sm whitespace-pre-wrap leading-relaxed">{request.description}</p>
@@ -370,7 +404,7 @@ const CustomerResponses = () => {
 
             <div className="flex items-center justify-between gap-3 mb-4">
               <h2 className="font-display text-xl">{t('Prisförslag ({count})', { count: responses.length })}</h2>
-              {request.admin_status === 'approved' && request.status !== 'closed_for_responses' && request.status !== 'full' && request.status !== 'expired' && request.status !== 'choice_expired' && request.status !== 'completed' && (
+              {request.admin_status === 'approved' && shouldRefresh && (
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(var(--brand-mint))] opacity-75" /><span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(var(--brand-mint))]" /></span>
                   {t('Uppdateras automatiskt')}
@@ -384,140 +418,147 @@ const CustomerResponses = () => {
                   <Clock3 className="h-6 w-6 text-muted-foreground" />
                 </span>
                 <p className="text-sm text-muted-foreground">
-                  {request.admin_status === 'approved'
+                  {expired ? t('Det finns inga prisförslag att visa för det här ärendet.') : request.admin_status === 'approved'
                     ? t('Inga prisförslag ännu. Verkstäderna svarar utifrån kapacitet och typ av reparation.')
                     : t('Prisförslag visas här efter att ärendet har godkänts och en verkstad har svarat.')}
                 </p>
               </div>
             ) : (
-              (() => {
-                const priceOf = (r: WorkshopResponse) => (
-                  r.estimated_price_min ?? r.estimated_price_max ?? Number.POSITIVE_INFINITY
-                )
-                const sorted = [...responses].sort((a, b) => priceOf(a) - priceOf(b))
-                const cheapestId = sorted.find((r) => priceOf(r) !== Number.POSITIVE_INFINITY)?.id
-                return (
-                  <ol className="space-y-4 list-none p-0">
-                    {sorted.map((response, index) => {
-                      const email = response.workshop?.email
-                      const phone = response.workshop?.phone
-                      const website = safeWebsite(response.workshop?.website)
-                      const company = response.workshop?.company_name
-                      const isWinner = response.status === 'won'
-                      const isLoser = hasWinner && !isWinner
-                      // Kontaktvägar visas bara för en vald verkstad vars vinst är reglerad.
-                      const contactUnlocked = isWinner && Boolean(response.contact_unlocked)
-                      const isCheapest = response.id === cheapestId && sorted.length > 1 && !hasWinner
+              <>
+                {!hasWinner && !expired && sortedResponses.length > 1 && (
+                  <details className="mb-5 rounded-2xl border-2 border-border bg-card px-4 sm:px-6">
+                    <summary className="cursor-pointer py-4 font-semibold">{t('Jämför pris, tid och hämtning')}</summary>
+                    <div className="overflow-x-auto pb-4">
+                      <table className="w-full text-left text-sm">
+                        <caption className="sr-only">{t('Jämför pris, tid och hämtning')}</caption>
+                        <thead><tr className="border-y">
+                          {[t('Verkstad'), t('Pris inkl. moms'), t('Beräknad tid'), t('Hämtning')].map(title =>
+                            <th key={title} scope="col" className="py-2 pr-3">{title}</th>)}
+                        </tr></thead>
+                        <tbody>{sortedResponses.map(quote => (
+                          <tr key={quote.id} className="border-b align-top">
+                            <th scope="row" className="py-3 pr-3 font-medium">{quote.workshop?.company_name || t('Cykelverkstad')}</th>
+                            <td className="py-3 pr-3">{formatQuotePrice(quote, t)}</td>
+                            <td className="py-3 pr-3">{quote.estimated_time || t('Ej angiven')}</td>
+                            <td className="py-3">{quote.can_pickup ? t('Erbjuds') : t('Ej erbjuden')}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  </details>
+                )}
+                <ol className="space-y-4 list-none p-0">
+                {sortedResponses.map((response, index) => {
+                  const email = response.workshop?.email
+                  const phone = response.workshop?.phone
+                  const website = safeWebsite(response.workshop?.website)
+                  const company = response.workshop?.company_name
+                  const isWinner = response.status === 'won'
+                  const isLoser = hasWinner && !isWinner
+                  // Kontaktvägar visas bara för en vald verkstad vars vinst är reglerad.
+                  const contactUnlocked = isWinner && Boolean(response.contact_unlocked)
 
-                      return (
-                        <motion.li
-                          key={response.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.4, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                          className={isLoser ? 'opacity-60' : ''}
-                        >
-                          <article className={`sticker rounded-3xl bg-card p-6 ${isWinner ? 'ring-2 ring-[hsl(var(--brand-mint))] ring-offset-2 ring-offset-background' : isCheapest ? 'ring-2 ring-[hsl(var(--brand-mint))] ring-offset-2 ring-offset-background' : ''}`}>
-                            <div className="flex justify-between items-start gap-3 mb-3">
-                              <div className="min-w-0 flex items-start gap-3">
-                                <span className="hidden sm:inline-flex shrink-0 items-center justify-center h-11 w-11 rounded-2xl bg-primary/10 font-display text-lg text-primary">
-                                  {(company || t('C')).charAt(0).toUpperCase()}
+                  return (
+                    <motion.li
+                      key={response.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                      className={isLoser ? 'opacity-60' : ''}
+                    >
+                      <article className={`sticker rounded-3xl bg-card p-6 ${isWinner ? 'ring-2 ring-[hsl(var(--brand-mint))] ring-offset-2 ring-offset-background' : ''}`}>
+                        <div className="flex justify-between items-start gap-3 mb-3">
+                          <div className="min-w-0 flex items-start gap-3">
+                            <span className="hidden sm:inline-flex shrink-0 items-center justify-center h-11 w-11 rounded-2xl bg-primary/10 font-display text-lg text-primary">
+                              {(company || t('C')).charAt(0).toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                              <h3 className="font-display text-xl leading-tight">{company || t('Cykelverkstad')}</h3>
+                              {reviewStatsFlag && response.workshop?.id && ratingStats[response.workshop.id] && (
+                                <WorkshopRatingBadge
+                                  avgRating={ratingStats[response.workshop.id].avg_rating}
+                                  publishedCount={ratingStats[response.workshop.id].published_count}
+                                  className="mt-1"
+                                />
+                              )}
+                              {isWinner && (
+                                <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-[hsl(var(--brand-mint)/0.15)] text-[hsl(var(--brand-mint))] px-2.5 py-1 rounded-full">
+                                  <CheckCircle2 className="h-3 w-3" /> {t('Ditt val')}
                                 </span>
-                                <div className="min-w-0">
-                                  <h3 className="font-display text-xl leading-tight">{company || t('Cykelverkstad')}</h3>
-                                  {reviewStatsFlag && response.workshop?.id && ratingStats[response.workshop.id] && (
-                                    <WorkshopRatingBadge
-                                      avgRating={ratingStats[response.workshop.id].avg_rating}
-                                      publishedCount={ratingStats[response.workshop.id].published_count}
-                                      className="mt-1"
-                                    />
-                                  )}
-                                  {isWinner && (
-                                    <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-[hsl(var(--brand-mint)/0.15)] text-[hsl(var(--brand-mint))] px-2.5 py-1 rounded-full">
-                                      <CheckCircle2 className="h-3 w-3" /> {t('Ditt val')}
-                                    </span>
-                                  )}
-                                  {isLoser && (
-                                    <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-muted text-muted-foreground px-2.5 py-1 rounded-full">
-                                      {t('Ej vald')}
-                                    </span>
-                                  )}
-                                  {isCheapest && (
-                                    <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-[hsl(var(--brand-mint)/0.15)] text-[hsl(var(--brand-mint))] px-2.5 py-1 rounded-full">
-                                      <Crown className="h-3 w-3" /> {t('Bästa pris')}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                              {response.estimated_price_min !== null && (
-                                <span className="text-right">
-                                  <span className="block font-display text-2xl text-accent whitespace-nowrap">
-                                    {response.estimated_price_min}{response.estimated_price_max ? `–${response.estimated_price_max}` : ''} kr
-                                  </span>
-                                  <span className="block text-[11px] text-muted-foreground mt-0.5">{t('inkl. moms')}</span>
+                              )}
+                              {isLoser && (
+                                <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-muted text-muted-foreground px-2.5 py-1 rounded-full">
+                                  {t('Ej vald')}
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm mb-3 whitespace-pre-wrap leading-relaxed">{response.message}</p>
-                            <div className="flex flex-wrap gap-2 mb-2">
-                              {response.estimated_time && (
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                                  <Clock3 className="h-3 w-3" /> {response.estimated_time}
-                                </span>
-                              )}
-                              {response.can_pickup && (
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                                  <Truck className="h-3 w-3" /> {t('Kan hämta cykeln')}
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-4 border-t border-border">
-                              {contactUnlocked && phone && (
-                                <Button asChild size="sm" className="rounded-full shadow-brand" onClick={() => handleContact(response, 'phone')}>
-                                  <a href={`tel:${phone}`} aria-label={t('Ring {name}', { name: company || t('verkstaden') })}><Phone className="h-4 w-4 mr-1.5" /> {t('Ring')}</a>
+                          </div>
+                          <span className="text-right">
+                            <span className="block font-display text-base sm:text-xl">{formatQuotePrice(response, t)}</span>
+                            {(response.estimated_price_min != null || response.estimated_price_max != null) && (
+                              <span className="block text-xs text-muted-foreground">{t('inkl. moms')}</span>
+                            )}
+                          </span>
+                        </div>
+                        <p className="text-sm mb-3 whitespace-pre-wrap leading-relaxed">{response.message}</p>
+                        <div className="flex flex-wrap gap-2 mb-2">
+                          {response.estimated_time && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                              <Clock3 className="h-3 w-3" /> {response.estimated_time}
+                            </span>
+                          )}
+                          {response.can_pickup && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                              <Truck className="h-3 w-3" /> {t('Kan hämta cykeln')}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-4 border-t border-border">
+                          {contactUnlocked && phone && (
+                            <Button asChild size="sm" className="rounded-full shadow-brand" onClick={() => handleContact(response, 'phone')}>
+                              <a href={`tel:${phone}`} aria-label={t('Ring {name}', { name: company || t('verkstaden') })}><Phone className="h-4 w-4 mr-1.5" /> {t('Ring')}</a>
+                            </Button>
+                          )}
+                          {contactUnlocked && email && (
+                            <Button asChild size="sm" variant="outline" className="rounded-full border-2" onClick={() => handleContact(response, 'email')}>
+                              <a href={`mailto:${email}?subject=${mailSubject(company)}`} aria-label={t('Mejla {name}', { name: company || t('verkstaden') })}><Mail className="h-4 w-4 mr-1.5" /> {t('Mejla')}</a>
+                            </Button>
+                          )}
+                          {contactUnlocked && website && (
+                            <Button asChild size="sm" variant="outline" className="rounded-full border-2" onClick={() => handleContact(response, 'website')}>
+                              <a href={website} target="_blank" rel="noreferrer" aria-label={t('Öppna webbplatsen för {name}', { name: company || t('verkstaden') })}><ExternalLink className="h-4 w-4 mr-1.5" /> {t('Webbplats')}</a>
+                            </Button>
+                          )}
+                          {isWinner && !contactUnlocked && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground">
+                              <Clock3 className="h-3.5 w-3.5" /> {t('Verkstaden har meddelats och hör av sig så snart uppdraget är aktiverat.')}
+                            </span>
+                          )}
+                          {!hasWinner && request.admin_status === 'approved' && request.status !== 'expired' && request.status !== 'choice_expired' && response.status === 'sent' && (
+                            confirmingId === response.id ? (
+                              <span className="flex w-full flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 rounded-2xl bg-[hsl(var(--brand-mint)/0.1)] px-3 py-3">
+                                <span className="text-sm font-medium">{t('Valet är slutgiltigt. Gå vidare med {name}?', { name: company || t('verkstaden') })}</span>
+                                <Button className="w-full sm:w-auto rounded-full shadow-brand font-semibold" disabled={selectingId === response.id} onClick={() => pickWinner(response)}>
+                                  {selectingId === response.id ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-1.5" />}
+                                  {t('Ja, välj verkstaden')}
                                 </Button>
-                              )}
-                              {contactUnlocked && email && (
-                                <Button asChild size="sm" variant="outline" className="rounded-full border-2" onClick={() => handleContact(response, 'email')}>
-                                  <a href={`mailto:${email}?subject=${mailSubject(company)}`} aria-label={t('Mejla {name}', { name: company || t('verkstaden') })}><Mail className="h-4 w-4 mr-1.5" /> {t('Mejla')}</a>
+                                <Button variant="ghost" className="w-full sm:w-auto rounded-full" disabled={selectingId === response.id} onClick={() => setConfirmingId(null)}>
+                                  {t('Avbryt')}
                                 </Button>
-                              )}
-                              {contactUnlocked && website && (
-                                <Button asChild size="sm" variant="outline" className="rounded-full border-2" onClick={() => handleContact(response, 'website')}>
-                                  <a href={website} target="_blank" rel="noreferrer" aria-label={t('Öppna webbplatsen för {name}', { name: company || t('verkstaden') })}><ExternalLink className="h-4 w-4 mr-1.5" /> {t('Webbplats')}</a>
-                                </Button>
-                              )}
-                              {isWinner && !contactUnlocked && (
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground">
-                                  <Clock3 className="h-3.5 w-3.5" /> {t('Verkstaden har meddelats och hör av sig så snart uppdraget är aktiverat.')}
-                                </span>
-                              )}
-                              {!hasWinner && request.admin_status === 'approved' && request.status !== 'expired' && request.status !== 'choice_expired' && response.status === 'sent' && (
-                                confirmingId === response.id ? (
-                                  <span className="flex w-full flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 rounded-2xl bg-[hsl(var(--brand-mint)/0.1)] px-3 py-3">
-                                    <span className="text-sm font-medium">{t('Valet är slutgiltigt. Gå vidare med {name}?', { name: company || t('verkstaden') })}</span>
-                                    <Button className="w-full sm:w-auto rounded-full shadow-brand font-semibold" disabled={selectingId === response.id} onClick={() => pickWinner(response)}>
-                                      {selectingId === response.id ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-1.5" />}
-                                      {t('Ja, välj verkstaden')}
-                                    </Button>
-                                    <Button variant="ghost" className="w-full sm:w-auto rounded-full" disabled={selectingId === response.id} onClick={() => setConfirmingId(null)}>
-                                      {t('Avbryt')}
-                                    </Button>
-                                  </span>
-                                ) : (
-                                  <Button className="w-full sm:w-auto rounded-full shadow-brand font-semibold" onClick={() => setConfirmingId(response.id)}>
-                                    <CheckCircle2 className="h-4 w-4 mr-1.5" /> {t('Välj denna verkstad')}
-                                  </Button>
-                                )
-                              )}
-                            </div>
-                          </article>
-                        </motion.li>
-                      )
-                    })}
-                  </ol>
-                )
-              })()
+                              </span>
+                            ) : (
+                              <Button className="w-full sm:w-auto rounded-full shadow-brand font-semibold" disabled={Boolean(selectingId)} onClick={() => setConfirmingId(response.id)}>
+                                <CheckCircle2 className="h-4 w-4 mr-1.5" /> {t('Välj denna verkstad')}
+                              </Button>
+                            )
+                          )}
+                        </div>
+                      </article>
+                    </motion.li>
+                  )
+                })}
+                </ol>
+              </>
             )}
 
             {responses.length > 0 && (

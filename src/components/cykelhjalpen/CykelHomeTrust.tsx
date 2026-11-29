@@ -9,7 +9,7 @@ import { useT, type TFunction } from '@/lib/i18n'
 // exports stay correct; the component passes the canonical v2 pricing value.
 export const buildCykelHomeFaqs = (t: TFunction = (s) => s, feeKr: string | number = LEAD_FEE_KR) => [
   { q: t('Vad kostar det att skicka en förfrågan?'), a: t('Det är helt gratis för dig som cyklist. Du förbinder dig inte att välja någon av verkstäderna som svarar.') },
-  { q: t('Vilka städer finns Cykelhjälpen i?'), a: t('Cykelhjälpen finns i Linköping, Norrköping, Uppsala och Lund.') },
+  { q: t('Vilka städer finns Cykelhjälpen i?'), a: t('Alla städer där du kan skicka ett ärende finns i formuläret. Vi har lokala guider för Linköping, Norrköping, Uppsala och Lund. Svar beror på vilka verkstäder som kan ta jobbet.') },
   { q: t('Hur snabbt får jag svar?'), a: t('Svarstiden beror på stad, säsong, typ av reparation och vilka verkstäder som har kapacitet. Du får ett mejl när ett nytt prisförslag finns.') },
   { q: t('Måste jag lämna in cykeln själv?'), a: t('Inte alltid. En del verkstäder kan erbjuda hämtning. Markera önskemålet i formuläret så ser verkstäderna det.') },
   { q: t('Hur väljs verkstäderna ut?'), a: t('Verkstäder granskas manuellt innan de kan ta emot ärenden och lämna prisförslag.') },

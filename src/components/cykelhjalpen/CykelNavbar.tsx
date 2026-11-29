@@ -8,7 +8,8 @@ import LanguageSwitcher from '@/components/LanguageSwitcher'
 import NotificationBell from '@/components/NotificationBell'
 import { useAuth } from '@/hooks/useAuth'
 import { trackClick } from '@/hooks/usePageTracking'
-import { useT } from '@/lib/i18n'
+import { useLanguage } from '@/lib/i18n'
+import { toEnglishPath } from '@/i18n/routes'
 
 const howItWorksLink = '/#sa-fungerar-det'
 const citiesLink = '/#stader'
@@ -18,7 +19,9 @@ const CykelNavbar = () => {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { isAuthenticated, isAdmin, signOut } = useAuth()
-  const t = useT()
+  const { lang, t } = useLanguage()
+  const requestLink = lang === 'en' ? toEnglishPath('/skicka-arende')! : '/skicka-arende'
+  const workshopLink = lang === 'en' ? toEnglishPath('/for-cykelverkstader')! : '/for-cykelverkstader'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -41,7 +44,7 @@ const CykelNavbar = () => {
           <NavLink to={citiesLink} className={navLinkClass}>{t('Städer')}</NavLink>
           <NavLink to={howItWorksLink} className={navLinkClass}>{t('Så fungerar det')}</NavLink>
           <NavLink to={faqLink} className={navLinkClass}>{t('Vanliga frågor')}</NavLink>
-          <NavLink to="/for-cykelverkstader" className={navLinkClass}>{t('För verkstäder')}</NavLink>
+          <NavLink to={workshopLink} className={navLinkClass}>{t('För verkstäder')}</NavLink>
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
@@ -56,7 +59,7 @@ const CykelNavbar = () => {
           ) : (
             <Button asChild variant="outline" size="sm"><Link to="/logga-in">{t('Logga in')}</Link></Button>
           )}
-          <Button asChild size="sm"><Link to="/skicka-arende" onClick={() => trackRequest('desktop')}>{t('Få prisförslag')}</Link></Button>
+          <Button asChild size="sm"><Link to={requestLink} onClick={() => trackRequest('desktop')}>{t('Få prisförslag')}</Link></Button>
         </div>
 
         <div className="md:hidden flex items-center gap-2">
@@ -74,7 +77,7 @@ const CykelNavbar = () => {
             <NavLink to={citiesLink} onClick={() => setOpen(false)} className={navLinkClass}>{t('Städer')}</NavLink>
             <NavLink to={howItWorksLink} onClick={() => setOpen(false)} className={navLinkClass}>{t('Så fungerar det')}</NavLink>
             <NavLink to={faqLink} onClick={() => setOpen(false)} className={navLinkClass}>{t('Vanliga frågor')}</NavLink>
-            <NavLink to="/for-cykelverkstader" onClick={() => setOpen(false)} className={navLinkClass}>{t('För verkstäder')}</NavLink>
+            <NavLink to={workshopLink} onClick={() => setOpen(false)} className={navLinkClass}>{t('För verkstäder')}</NavLink>
             <div className="flex flex-col gap-2 pt-3 border-t border-border">
               {isAuthenticated ? (
                 <>
@@ -84,7 +87,7 @@ const CykelNavbar = () => {
               ) : (
                 <Button asChild variant="outline" size="sm" onClick={() => setOpen(false)}><Link to="/logga-in">{t('Logga in')}</Link></Button>
               )}
-              <Button asChild size="sm" onClick={() => setOpen(false)}><Link to="/skicka-arende" onClick={() => trackRequest('mobile')}>{t('Få prisförslag')}</Link></Button>
+              <Button asChild size="sm" onClick={() => setOpen(false)}><Link to={requestLink} onClick={() => trackRequest('mobile')}>{t('Få prisförslag')}</Link></Button>
             </div>
           </div>
         </div>

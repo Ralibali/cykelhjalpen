@@ -23,7 +23,7 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
   if (route.path === '/') return {
     ...route,
     city: undefined,
-    description: 'Beskriv felet på din cykel och jämför svar från anslutna verkstäder i Linköping, Norrköping, Uppsala och Lund.',
+    description: 'Beskriv cykelfelet, välj stad och jämför verkstädernas pris, tid och möjlighet till hämtning. Gratis för cyklister och utan konto.',
     sections: [
       { h2: 'Så fungerar Cykelhjälpen', body: 'Beskriv cykeln och problemet en gång. Anslutna verkstäder kan svara med pris och möjlig tid när jobbet passar deras kapacitet.' },
       { h2: 'Välj din stad', body: 'Cykelhjälpen har lokala sidor för Linköping, Norrköping, Uppsala och Lund. Välj stad för guider och för att skicka ett kostnadsfritt ärende.' },
@@ -34,7 +34,7 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
   if (route.path === '/en') return {
     ...route,
     city: undefined,
-    description: 'Describe your bike problem for free and compare replies from partnered shops in Linköping, Norrköping, Uppsala and Lund.',
+    description: 'Describe the bike problem, choose a city and compare shop quotes, timing and pickup options. Free for cyclists with no account needed.',
     faq: [
       { q: 'What does it cost?', a: 'It is free for you as a cyclist and there is no obligation to buy.' },
       { q: 'Do I need an account?', a: 'No. You send the request and receive a personal link by email.' },
@@ -54,7 +54,7 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
     sections: [
       { h2: 'Lokala förfrågningar', body: 'Ni väljer själva vilka cykeljobb ni vill svara på.' },
       { h2: 'Två första vinsterna gratis', body: 'Registreringen har ingen månadsavgift. De två första vunna kunderna är gratis. Därefter tas avgiften ut först när kunden väljer verkstadens offert.' },
-      { h2: 'Fyra marknader', body: 'Partnerverkstäder rekryteras i Linköping, Norrköping, Uppsala och Lund.' },
+      { h2: 'Välj stad', body: 'Se vilka städer som är öppna i verkstadsregistreringen. Ni svarar på de lokala ärenden som passar er.' },
       { h2: 'Vad det kostar', body: honestTrustPrerender.workshopSv },
     ],
   }
@@ -65,7 +65,7 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
     sections: [
       { h2: 'Choose the jobs you want', body: 'You decide which local bike-repair requests you want to answer.' },
       { h2: 'First two wins are free', body: 'There is no monthly fee. Your first two won customers are free. After that the fee is charged only when the customer chooses your quote.' },
-      { h2: 'Four markets', body: 'Partner bike shops are being recruited in Linköping, Norrköping, Uppsala and Lund.' },
+      { h2: 'Choose your city', body: 'See the available cities in the workshop registration form. Reply to the local requests that suit your shop.' },
       { h2: 'What it costs', body: honestTrustPrerender.workshopEn },
     ],
   }

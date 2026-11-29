@@ -20,6 +20,9 @@ export const URGENCY_OPTIONS = [
   { value: 'flexible', label: 'Flexibel' },
 ] as const
 
+export const urgencyLabel = (value: string) =>
+  URGENCY_OPTIONS.find((option) => option.value === value)?.label ?? value
+
 const URGENCY_VALUES = ['asap', 'this_week', 'flexible'] as const
 
 export type BikeRequestCity = CykelCityName | ''
@@ -44,6 +47,17 @@ export interface BikeRequestFormState {
 
 type TFunction = (sv: string, vars?: Record<string, string | number>) => string
 
+const REQUEST_STEP_FIELDS: (keyof BikeRequestFormState)[][] = [
+  ['bike_type'],
+  ['repair_category', 'description'],
+  ['city', 'urgency', 'area', 'postcode', 'can_drop_off', 'wants_pickup'],
+  ['customer_name', 'customer_email', 'customer_phone', 'consent', 'reminder_opt_in'],
+]
+
+export function requestStepForField(field: unknown): number {
+  return REQUEST_STEP_FIELDS.findIndex(fields => fields.some(key => key === field))
+}
+
 export const makeBikeRequestSchema = (t: TFunction = (s) => s) => z.object({
   bike_type: z.enum(BIKE_TYPES, { errorMap: () => ({ message: t('Välj vilken typ av cykel du har') }) }),
   repair_category: z.enum(REPAIR_CATEGORIES, { errorMap: () => ({ message: t('Välj vad du behöver hjälp med') }) }),
@@ -57,8 +71,8 @@ export const makeBikeRequestSchema = (t: TFunction = (s) => s) => z.object({
   customer_name: z.string().trim().min(2, t('Ange ditt namn')).max(80),
   customer_email: z.string().trim().email(t('Ange en giltig e-postadress')).max(160),
   customer_phone: z.string().trim().max(40)
-    .refine((value) => /^(\+46|0046|0)\s?7[\d\s-]{8,}$/.test(value.replace(/\s+/g, ' ')), t('Ange ditt mobilnummer så vi kan sms:a dig när offerterna kommer')),
-  consent: z.literal(true, { errorMap: () => ({ message: t('Du måste godkänna integritetspolicyn') }) }),
+    .refine((value) => /^(?:\+46|0046|0)7\d{8}$/.test(value.replace(/[\s\-–]/g, '')), t('Ange ditt mobilnummer så vi kan sms:a dig när offerterna kommer')),
+  consent: z.literal(true, { errorMap: () => ({ message: t('Godkänn användarvillkoren och offertvillkoren för att fortsätta.') }) }),
   reminder_opt_in: z.boolean().optional().default(false),
 }).refine((value) => value.can_drop_off || value.wants_pickup, {
   message: t('Välj om du kan lämna cykeln eller behöver hämtning'),

@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
-import { HomeHero } from '@/components/HomeHero';
+import { HomeHero, HomeSteps } from '@/components/HomeHero'
 import { HomeReveal } from '@/components/HomeReveal'
 import { buildCykelHomeFaqs } from '@/components/cykelhjalpen/CykelHomeTrust'
-import { CYKEL_CITIES, cityLandingPath } from '@/lib/cykelCities'
+import { getCityImage } from '@/lib/cykelCityImages'
+import { CYKEL_CITIES, SERVICE_CITIES, cityLandingPath, requestPath } from '@/lib/cykelCities'
 import { trackClick } from '@/hooks/usePageTracking'
 import { usePageSeo } from '@/i18n/usePageSeo'
 import { useLanguage, useT } from '@/lib/i18n'
@@ -14,6 +15,7 @@ import '@/home-design.css'
 
 const CykelhjalpenIndexV3 = () => {
   const t = useT()
+  const navigate = useNavigate()
   const { lang } = useLanguage()
   const pageSeo = usePageSeo('/')
   const faqs = buildCykelHomeFaqs(t)
@@ -38,9 +40,9 @@ const CykelhjalpenIndexV3 = () => {
         '@id': 'https://cykelhjalpen.se/#service',
         name: text('Jämförelsetjänst för cykelreparationer', 'Bike repair comparison service'),
         serviceType: text('Jämförelse av lokala cykelverkstäder', 'Comparison of local bike shops'),
-        areaServed: ['Linköping', 'Norrköping', 'Uppsala', 'Lund'].map((name) => ({ '@type': 'City', name })),
+        areaServed: SERVICE_CITIES.map(({ name }) => ({ '@type': 'City', name })),
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'SEK' },
-        description: text('Jämför svar från lokala cykelverkstäder i Linköping, Norrköping, Uppsala och Lund.', 'Compare responses from local bike shops in Linköping, Norrköping, Uppsala and Lund.'),
+        description: text('Jämför prisförslag från verkstäder som kan ta emot din cykel.', 'Compare quotes from local workshops that can take your bike.'),
       },
       {
         '@type': 'FAQPage',
@@ -57,7 +59,7 @@ const CykelhjalpenIndexV3 = () => {
     <div className="home-page home-cycle">
       <Helmet>
         <title>{text('Cykelhjälpen – jämför lokala cykelverkstäder', 'Cykelhjälpen – compare local bike shops')}</title>
-        <meta name="description" content={text('Beskriv felet på din cykel och jämför pris och möjlig tid från lokala cykelverkstäder i Linköping, Norrköping, Uppsala och Lund.', 'Describe the problem with your bike and compare price and available time from local bike shops in Linköping, Norrköping, Uppsala and Lund.')} />
+        <meta name="description" content={text('Beskriv cykelfelet, välj stad och jämför verkstädernas pris, tid och möjlighet till hämtning. Gratis för cyklister och utan konto.', 'Describe the bike problem, choose a city and compare shop quotes, timing and pickup options. Free for cyclists with no account needed.')} />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <link rel="canonical" href={pageSeo.canonical} />
         <meta property="og:type" content="website" />
@@ -72,28 +74,22 @@ const CykelhjalpenIndexV3 = () => {
 
       <CykelNavbar />
       <main id="home-main">
-        <HomeHero lang={lang}>
-          <Link className="home-button" to={localized('/skicka-arende')} onClick={() => trackClick('home_primary_cta_clicked', 'Få prisförslag gratis')}>{text('Beskriv felet', 'Describe the problem')} <span aria-hidden="true">↗</span></Link>
-        </HomeHero>
-
-        <section id="sa-fungerar-det" className="home-section">
-          <HomeReveal className="home-container">
-            <h2 className="home-section-heading">{text('Så går det till', 'How it works')}</h2>
-            <div className="home-grid home-steps">
-              {[
-                [text('Berätta vad som är fel', 'Tell us what is wrong'), text('Kedjan hoppar, bromsen tar dåligt, det låter konstigt bak. Skriv det som du skulle säga det till en kompis.', 'The chain skips, the brakes feel weak, something rattles at the back. Explain it as you would to a friend.')],
-                [text('Verkstäderna svarar', 'The workshops reply'), text('De som har tid och kan jobbet skickar pris och när de kan ta emot cykeln.', 'Workshops that have time and can do the job send a price and when they can take the bike.')],
-                [text('Du väljer', 'You choose'), text('Jämför svaren och ta den som passar. Eller ingen alls.', 'Compare the replies and choose the one that suits you. Or none at all.')],
-              ].map(([title, body], index) => <div className="home-step" key={title}><span className="home-number">{index + 1}</span><h3>{title}</h3><p>{body}</p></div>)}
-            </div>
-          </HomeReveal>
-        </section>
+        <HomeHero lang={lang} onStart={(city) => {
+          trackClick('home_primary_cta_clicked', 'Få prisförslag gratis', { city })
+          navigate(requestPath({ city }, localized('/skicka-arende')))
+        }} />
+        <HomeSteps lang={lang} />
 
         <section id="stader" className="home-section home-soft">
           <HomeReveal className="home-container">
-            <h2 className="home-section-heading">{text('Var bor du?', 'Where do you live?')}</h2>
+            <h2 className="home-section-heading">{text('Lokala cykelguider', 'Local cycling guides')}</h2>
             <div className="home-grid home-cities">
-              {CYKEL_CITIES.map(city => <Link className="home-card home-city" key={city.name} to={localized(cityLandingPath(city.name))} onClick={() => trackClick('home_v3_city_clicked', city.name, { city: city.name })}><h3>{city.name}</h3><p>{text('Lokala tips och verkstäder', 'Local advice and workshops')}</p><span className="home-city-mark" aria-hidden="true">↗</span></Link>)}
+              {CYKEL_CITIES.map(city => (
+                <Link className="home-card home-city" key={city.slug} to={localized(cityLandingPath(city.name))} onClick={() => trackClick('home_v3_city_clicked', city.name, { city: city.name })}>
+                  <img className="home-city-image" src={getCityImage(city.name).small} alt="" loading="lazy" width="640" height="400" />
+                  <h3>{city.name}</h3>
+                </Link>
+              ))}
             </div>
           </HomeReveal>
         </section>
@@ -128,7 +124,7 @@ const CykelhjalpenIndexV3 = () => {
           <HomeReveal className="home-container">
             <div className="home-recruit">
               <div><p className="home-eyebrow">{text('För verkstäder', 'For workshops')}</p><h2>{text('Har du en cykelverkstad?', 'Do you run a bike workshop?')}</h2><p>{text('Få jobb från folk i stan som redan vet vad de vill ha hjälp med. Ingen månadsavgift. De två första kunderna du vinner är gratis, sen kostar det 50 kr exkl. moms per jobb.', 'Get jobs from people nearby who know what they need help with. No monthly fee. The first two customers you win are free, then it costs SEK 50 excluding VAT per job.')}</p></div>
-              <Link className="home-button" to="/for-cykelverkstader" onClick={() => trackClick('home_v3_workshop_cta', 'Founding Partner')}>{text('Läs mer och anslut', 'Learn more and join')} <span aria-hidden="true">↗</span></Link>
+              <Link className="home-button" to={localized('/for-cykelverkstader')} onClick={() => trackClick('home_v3_workshop_cta', 'Founding Partner')}>{text('Läs mer och anslut', 'Learn more and join')} <span aria-hidden="true">↗</span></Link>
             </div>
           </HomeReveal>
         </section>

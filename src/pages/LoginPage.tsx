@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,6 +21,7 @@ const LoginPage = () => {
   const { signIn, profile, user, loading: authLoading, profileError, refreshProfile } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const workshopPage = useLocation().state?.workshopPage
   const host = getCurrentHost()
   const isCykel = host === 'cykelhjalpen'
   const [email, setEmail] = useState('')
@@ -68,15 +69,21 @@ const LoginPage = () => {
     }
 
     if (isCykel) {
-      if (profile.role === 'supplier') navigate('/dashboard/verkstad', { replace: true })
-      else navigate('/', { replace: true })
+      if (profile.role !== 'supplier') {
+        navigate('/', { replace: true })
+        return
+      }
+      const path = workshopPage?.pathname
+      const knownPage = typeof path === 'string' && /^\/dashboard\/verkstad(?:\/(?:arenden|arbetsorder|betalningar|installningar))?\/?$/.test(path)
+      navigate(knownPage ? { pathname: path, search: typeof workshopPage.search === 'string' ? workshopPage.search : '' }
+        : '/dashboard/verkstad', { replace: true })
       return
     }
 
     if (profile.role === 'supplier') navigate('/dashboard/supplier', { replace: true })
     else if (profile.role === 'buyer') navigate('/dashboard/buyer', { replace: true })
     else navigate('/', { replace: true })
-  }, [profile, authLoading, profileError, navigate, isCykel])
+  }, [profile, authLoading, profileError, navigate, isCykel, workshopPage])
 
   const Header = isCykel ? CykelNavbar : Navbar
   const PageFooter = isCykel ? CykelFooter : Footer
