@@ -29,14 +29,20 @@ import {
   REPAIR_CATEGORIES,
   URGENCY_OPTIONS,
   makeBikeRequestSchema,
-  makeDefaultBikeRequest,
-  resolveWizardCity,
+  requestStepForField,
   type BikeRequestFormState,
 } from '@/lib/bikeRequestForm'
 import { useT, useLanguage } from '@/lib/i18n'
 import { getFunctionErrorMessage } from '@/lib/functionErrors'
 
-const DRAFT_KEY = 'cykelhjalpen_request_draft_v3'
+import { clearRequestDraft, readRequestDraft, saveRequestDraft } from '@/lib/bikeRequestDraft'
+
+const FIELD_IDS: Record<string, string> = {
+  bike_type: 'bike-type-first', repair_category: 'category-first', description: 'desc',
+  city: 'request-city', urgency: 'urgency-first', area: 'area', postcode: 'postcode',
+  can_drop_off: 'drop', customer_name: 'name', customer_phone: 'phone',
+  customer_email: 'email', consent: 'customer-terms',
+}
 
 /** V1 display name → ascii slug (for the v2 city-config lookup). */
 const CYKEL_CITY_SLUGS: Record<string, string> = Object.fromEntries(
@@ -65,7 +71,9 @@ const BikeRequestWizard = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const requestedCity = resolveCykelCityParam(searchParams.get('stad'))
-  const cityLocked = requestedCity !== null
+  const [showValidation, setShowValidation] = useState(false)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const submitLock = useRef(false)
   const [submitting, setSubmitting] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
@@ -77,26 +85,14 @@ const BikeRequestWizard = () => {
   const matchParam = (value: string | null, options: readonly string[]) => {
     if (!value) return ''
     const target = normalizeValue(value)
+    if (!target) return ''
     return options.find((option) => normalizeValue(option).startsWith(target)) || ''
   }
   const prefillBikeType = matchParam(searchParams.get('cykel'), BIKE_TYPES)
   const prefillCategory = matchParam(searchParams.get('problem'), REPAIR_CATEGORIES)
 
   const [form, setForm] = useState<BikeRequestFormState>(() => {
-    const defaults = makeDefaultBikeRequest(requestedCity || '')
-    let base = defaults
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem(DRAFT_KEY)
-        if (stored) {
-          const draft = JSON.parse(stored)
-          const city = resolveWizardCity(requestedCity, draft?.city)
-          base = { ...defaults, ...draft, city, consent: false, reminder_opt_in: false }
-        }
-      } catch {
-        localStorage.removeItem(DRAFT_KEY)
-      }
-    }
+    const base = readRequestDraft(requestedCity)
     return {
       ...base,
       bike_type: prefillBikeType || base.bike_type,
@@ -109,9 +105,10 @@ const BikeRequestWizard = () => {
 
   const STEP_HINTS = STEP_HINTS_SV.map((hint) => t(hint))
   const stepLabels = BIKE_REQUEST_STEPS.map((label) => t(label))
-  const visibleSteps = stepLabels
-    .map((label, index) => ({ label, index }))
-    .filter(({ index }) => !(cityLocked && index === 2))
+  const validation = useMemo(() => makeBikeRequestSchema(t).safeParse(form), [t, form])
+  const issues = validation.success ? [] : validation.error.issues
+  const stepIssue = issues.find(issue => requestStepForField(issue.path[0]) === step)
+  const invalidField = showValidation && stepIssue ? String(stepIssue.path[0]) : undefined
 
   const { data: stats } = useQuery({
     queryKey: ['cykel-public-stats'],
@@ -157,14 +154,15 @@ const BikeRequestWizard = () => {
     setFiles((current) => current.filter((file) => file !== target))
   }, [])
 
+  const initialCity = useRef(form.city)
   useEffect(() => {
-    trackClick('bike_request_started', 'Skicka cykelärende', { city: form.city })
-    trackGoogleEvent('begin_checkout', { item_name: 'Cykelärende', city: form.city })
-    trackEvent('Repair Request Started', { city: form.city, source: 'wizard' })
+    trackClick('bike_request_started', 'Skicka cykelärende', { city: initialCity.current })
+    trackGoogleEvent('begin_checkout', { item_name: 'Cykelärende', city: initialCity.current })
+    trackEvent('Repair Request Started', { city: initialCity.current, source: 'wizard' })
   }, [])
 
   useEffect(() => {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...form, consent: false }))
+    saveRequestDraft(form)
   }, [form])
 
   useEffect(() => () => imagePreviews.forEach((preview) => URL.revokeObjectURL(preview.url)), [imagePreviews])
@@ -174,36 +172,32 @@ const BikeRequestWizard = () => {
   }, [])
 
   const update = <K extends keyof BikeRequestFormState>(key: K, value: BikeRequestFormState[K]) => {
-    setForm((current) => ({ ...current, [key]: value }))
-  }
-
-  const canContinue = () => {
-    if (step === 0) return Boolean(form.bike_type)
-    if (step === 1) return Boolean(form.repair_category) && form.description.trim().length >= 15
-    if (step === 2) return Boolean(form.city) && Boolean(form.urgency) && (form.can_drop_off || form.wants_pickup)
-    return form.customer_name.trim().length >= 2 && /\S+@\S+\.\S+/.test(form.customer_email) && form.consent
+    setForm((current) => key === 'city' && value !== current.city
+      ? { ...current, city: value as BikeRequestFormState['city'], area: '', postcode: '' }
+      : { ...current, [key]: value })
   }
 
   const goToStep = (target: number) => {
-    setStep(target)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (submitLock.current) return
+    if (autoAdvanceRef.current) window.clearTimeout(autoAdvanceRef.current)
+    const firstInvalidStep = issues.length ? requestStepForField(issues[0].path[0]) : -1
+    const next = target > step && firstInvalidStep >= 0 ? Math.min(target, firstInvalidStep) : target
+    setShowValidation(next < target)
+    setStep(next)
+    titleRef.current?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 
-  // När staden kommer från ?stad= hoppar vi över platssteget (2).
-  const nextStepFrom = (current: number) => {
-    const next = Math.min(BIKE_REQUEST_STEPS.length - 1, current + 1)
-    return cityLocked && next === 2 ? Math.min(BIKE_REQUEST_STEPS.length - 1, next + 1) : next
-  }
-  const prevStepFrom = (current: number) => {
-    const prev = Math.max(0, current - 1)
-    return cityLocked && prev === 2 ? Math.max(0, prev - 1) : prev
+  const showIssue = (issue: (typeof issues)[number]) => {
+    setShowValidation(true)
+    setStep(requestStepForField(issue.path[0]))
+    window.requestAnimationFrame(() => document.getElementById(FIELD_IDS[String(issue.path[0])])?.focus())
   }
 
   const goNext = () => {
-    if (!canContinue()) return
+    if (stepIssue) return showIssue(stepIssue)
     trackClick('bike_request_step_completed', BIKE_REQUEST_STEPS[step], { step: step + 1, city: form.city })
-    setStep((current) => nextStepFrom(current))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    goToStep(step + 1)
   }
 
   const handleBikeTypeSelect = (type: string) => {
@@ -211,33 +205,38 @@ const BikeRequestWizard = () => {
     trackClick('bike_request_step_completed', BIKE_REQUEST_STEPS[0], { step: 1, city: form.city })
     if (autoAdvanceRef.current) window.clearTimeout(autoAdvanceRef.current)
     autoAdvanceRef.current = window.setTimeout(() => {
-      setStep((current) => (current === 0 ? 1 : current))
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      setShowValidation(false)
+      setStep(1)
+      titleRef.current?.focus({ preventScroll: true })
+      window.scrollTo({ top: 0, behavior: 'auto' })
     }, 380)
   }
 
   const handleFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
     const maxSize = 5 * 1024 * 1024
-    const combined = [...files, ...Array.from(event.target.files || [])].slice(0, 4)
-    const valid: File[] = []
+    const selected = Array.from(event.target.files || [])
+    const valid = [...files]
+    let overLimit = false
 
-    for (const file of combined) {
+    for (const file of selected) {
       if (!allowedTypes.includes(file.type)) {
         toast.error(t('{name}: endast JPEG, PNG eller WebP tillåts', { name: file.name }))
       } else if (file.size > maxSize) {
         toast.error(t('{name}: filen är större än fem MB', { name: file.name }))
       } else if (!valid.some((existing) => existing.name === file.name && existing.size === file.size)) {
-        valid.push(file)
+        if (valid.length < 4) valid.push(file)
+        else overLimit = true
       }
     }
 
+    if (overLimit) toast.info(t('Du kan bifoga högst fyra bilder.'))
     setFiles(valid)
     event.target.value = ''
   }
 
   const uploadImages = async (requestId: string, viewToken: string) => {
-    const results = await Promise.all(files.map(async (file) => {
+    const results = await Promise.allSettled(files.map(async (file) => {
       const body = new FormData()
       body.append('request_id', requestId)
       body.append('view_token', viewToken)
@@ -246,14 +245,15 @@ const BikeRequestWizard = () => {
       const { data, error } = await supabase.functions.invoke('upload-bike-image', { body })
       return error || !data?.success ? file.name : null
     }))
-    return results.filter((result): result is string => Boolean(result))
+    return results.filter(result => result.status === 'rejected' || result.value !== null).length
   }
 
 
   const submit = async () => {
-    const parsed = makeBikeRequestSchema(t).safeParse(form)
+    if (submitLock.current) return
+    const parsed = validation
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message || t('Kontrollera att alla obligatoriska uppgifter är ifyllda'))
+      showIssue(parsed.error.issues[0])
       return
     }
     if (!turnstileToken) {
@@ -261,6 +261,7 @@ const BikeRequestWizard = () => {
       return
     }
 
+    submitLock.current = true
     setSubmitting(true)
     trackClick('bike_request_submit_clicked', 'Skicka gratis', {
       bike_type: parsed.data.bike_type,
@@ -269,6 +270,7 @@ const BikeRequestWizard = () => {
       has_images: files.length > 0,
     })
 
+    let accepted: { id: string; view_token: string; admin_status?: string; auto_approved?: boolean }
     try {
       const { data: request, error } = await supabase.functions.invoke('submit-bike-request', {
         body: {
@@ -294,29 +296,33 @@ const BikeRequestWizard = () => {
       if (error) throw new Error(await getFunctionErrorMessage(error, t('Kunde inte skicka ärendet')))
       if (!request?.id || !request?.view_token) throw new Error(request?.error || t('Kunde inte skapa ärendet'))
 
-      const uploadErrors = files.length > 0 ? await uploadImages(request.id, request.view_token) : []
-      localStorage.removeItem(DRAFT_KEY)
-      trackClick('bike_request_submitted', 'Skicka ärende', {
-        bike_type: parsed.data.bike_type,
-        repair_category: parsed.data.repair_category,
-        city: parsed.data.city,
-        has_images: files.length > 0,
-      })
-      trackGoogleEvent('generate_lead', { currency: 'SEK', value: 0, lead_type: 'bike_repair_request', city: parsed.data.city })
-      trackEvent('Repair Request Submitted', { city: parsed.data.city, bike_type: parsed.data.bike_type })
-      trackAdsConversion('request_submitted')
-
-      toast.success(t('Tack! Ärendet i {city} är mottaget och granskas innan det skickas till verkstäder.', { city: parsed.data.city }))
-      if (uploadErrors.length > 0) toast.error(t('{count} bilder kunde inte laddas upp. Själva ärendet är ändå mottaget.', { count: uploadErrors.length }))
-      navigate(`/mitt-arende/${request.view_token}`)
+      accepted = request
     } catch (error) {
+      submitLock.current = false
+      setSubmitting(false)
       setTurnstileToken(null)
       setTurnstileResetKey((current) => current + 1)
       trackClick('bike_request_submission_failed', 'Skicka gratis', { step: step + 1, city: form.city })
       toast.error((error as Error)?.message || t('Något gick fel. Försök igen.'))
-    } finally {
-      setSubmitting(false)
+      return
     }
+
+    const failedUploads = await uploadImages(accepted.id, accepted.view_token)
+    clearRequestDraft()
+    navigate(`/mitt-arende/${encodeURIComponent(accepted.view_token)}`, { replace: true })
+    toast.success(accepted.admin_status === 'approved' || accepted.auto_approved
+      ? t('Ditt ärende i {city} är publicerat.', { city: parsed.data.city })
+      : t('Tack! Ärendet i {city} är mottaget och granskas innan det skickas till verkstäder.', { city: parsed.data.city }))
+    if (failedUploads) toast.error(t('{count} bilder kunde inte laddas upp. Själva ärendet är ändå mottaget.', { count: failedUploads }))
+    trackClick('bike_request_submitted', 'Skicka ärende', {
+      bike_type: parsed.data.bike_type,
+      repair_category: parsed.data.repair_category,
+      city: parsed.data.city,
+      has_images: files.length > 0,
+    })
+    trackGoogleEvent('generate_lead', { currency: 'SEK', value: 0, lead_type: 'bike_repair_request', city: parsed.data.city })
+    trackEvent('Repair Request Submitted', { city: parsed.data.city, bike_type: parsed.data.bike_type })
+    trackAdsConversion('request_submitted')
   }
 
   const urgencyLabel = URGENCY_OPTIONS.find((option) => option.value === form.urgency)?.label
@@ -326,7 +332,7 @@ const BikeRequestWizard = () => {
     {
       key: 'bike',
       label: t('Cykel'),
-      value: form.bike_type,
+      value: t(form.bike_type),
       filled: Boolean(form.bike_type),
       icon: BIKE_TYPE_ICONS[form.bike_type] || Bike,
       targetStep: 0,
@@ -334,7 +340,7 @@ const BikeRequestWizard = () => {
     {
       key: 'problem',
       label: t('Problem'),
-      value: form.repair_category,
+      value: t(form.repair_category),
       filled: Boolean(form.repair_category),
       icon: REPAIR_CATEGORY_ICONS[form.repair_category] || REPAIR_CATEGORY_ICONS['Annat'],
       targetStep: 1,
@@ -388,7 +394,7 @@ const BikeRequestWizard = () => {
           <div className="flex items-center gap-3 mb-3">
             <div className="sticker bg-brand-sun p-2 rounded-xl"><Bike className="h-5 w-5" /></div>
             <div>
-              <h1 className="font-display text-3xl md:text-4xl">{t('Få pris på cykelreparation')}</h1>
+              <h1 ref={titleRef} tabIndex={-1} className="font-display text-3xl md:text-4xl">{t('Få pris på cykelreparation')}</h1>
               <p className="text-sm text-muted-foreground">{STEP_HINTS[step]}</p>
             </div>
           </div>
@@ -401,7 +407,7 @@ const BikeRequestWizard = () => {
           {/* Stepper */}
           <nav aria-label={t('Steg {n} av {total}', { n: step + 1, total: BIKE_REQUEST_STEPS.length })} className="mb-8">
             <ol className="flex items-center gap-2 sm:gap-3">
-              {visibleSteps.map(({ label, index }, position) => {
+              {stepLabels.map((label, index) => {
                 const done = index < step
                 const active = index === step
                 return (
@@ -409,7 +415,8 @@ const BikeRequestWizard = () => {
                     <button
                       type="button"
                       onClick={() => done && goToStep(index)}
-                      disabled={!done && !active}
+                      aria-label={label}
+                      disabled={submitting || (!done && !active)}
                       aria-current={active ? 'step' : undefined}
                       className={`flex items-center gap-2 ${done ? 'cursor-pointer' : 'cursor-default'}`}
                     >
@@ -422,7 +429,7 @@ const BikeRequestWizard = () => {
                               : 'border-border bg-muted text-muted-foreground'
                         }`}
                       >
-                        {done ? <Check className="h-4 w-4" strokeWidth={3} /> : position + 1}
+                        {done ? <Check className="h-4 w-4" strokeWidth={3} /> : index + 1}
                       </span>
                       <span
                         className={`hidden md:block text-sm font-medium ${
@@ -432,7 +439,7 @@ const BikeRequestWizard = () => {
                         {label}
                       </span>
                     </button>
-                    {position < visibleSteps.length - 1 && (
+                    {index < stepLabels.length - 1 && (
                       <span className="relative h-1 flex-1 overflow-hidden rounded-full bg-muted">
                         <motion.span
                           className="absolute inset-y-0 left-0 rounded-full bg-[hsl(var(--brand-mint))]"
@@ -471,6 +478,7 @@ const BikeRequestWizard = () => {
                 <BikeRequestStepContent
                   step={step}
                   form={form}
+                  invalidField={invalidField}
                   files={files}
                   imagePreviews={imagePreviews}
                   turnstileResetKey={turnstileResetKey}
@@ -505,23 +513,28 @@ const BikeRequestWizard = () => {
                 <div className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
                   <Users className="h-4 w-4 mt-0.5 text-primary shrink-0" />
                   <p>
-                    {t('{n} godkända verkstäder · svar brukar komma inom 1–2 dagar · ingen köpplikt', { n: stats.workshops })}
+                    {t('{n} godkända verkstäder är anslutna till Cykelhjälpen.', { n: stats.workshops })}
                   </p>
                 </div>
               )}
 
+              {invalidField && stepIssue && (
+                <p id="request-validation" role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm font-medium text-destructive">
+                  {stepIssue.message}
+                </p>
+              )}
               <div className="flex justify-between gap-3 mt-6 sticky bottom-3 z-10 rounded-2xl bg-background/95 backdrop-blur p-2 border-2 border-border shadow-md lg:static lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0">
-                <Button variant="outline" onClick={() => goToStep(prevStepFrom(step))} disabled={step === 0 || submitting} className="rounded-xl border-2">
+                <Button variant="outline" onClick={() => goToStep(step - 1)} disabled={step === 0 || submitting} className="rounded-xl border-2">
                   <ArrowLeft className="h-4 w-4 mr-1" /> {t('Tillbaka')}
                 </Button>
                 {step < BIKE_REQUEST_STEPS.length - 1 ? (
-                  <Button onClick={goNext} disabled={!canContinue()} className="min-w-32 rounded-xl shadow-brand">
+                  <Button onClick={goNext} disabled={submitting} className="min-w-32 rounded-xl shadow-brand">
                     {t('Fortsätt')} <ArrowRight className="h-4 w-4 ml-1" />
                   </Button>
                 ) : (
                   <Button
                     onClick={submit}
-                    disabled={submitting || !canContinue() || !turnstileToken}
+                    disabled={submitting || !turnstileToken}
                     className="cta-playful bg-accent text-accent-foreground hover:bg-accent/90 min-w-44 rounded-xl h-11 text-base"
                   >
                     {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
@@ -563,7 +576,7 @@ const BikeRequestWizard = () => {
                 </ul>
                 <div className="mt-5 rounded-2xl bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">
                   <ShieldCheck className="mb-2 h-4 w-4 text-primary" />
-                  {t('Uppgifterna delas bara med granskade verkstäder i din stad. Du väljer själv om du vill tacka ja till något prisförslag.')}
+                  {t('Granskade verkstäder kan läsa din felbeskrivning. Du bestämmer om du vill gå vidare med ett prisförslag.')}
                 </div>
               </div>
             </aside>

@@ -3,8 +3,6 @@ import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import WorkshopRequests from '@/pages/cykelhjalpen/workshop/WorkshopRequests'
 
-type Result = { data?: unknown; error: { message: string } | null }
-
 const mock = vi.hoisted(() => ({
   invoke: vi.fn(),
   readResponses: vi.fn(),
@@ -17,15 +15,14 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: mock.invoke },
     from: () => ({
-      select: () => ({ eq: () => mock.readResponses() }),
-      insert: (values: unknown) => ({ select: () => ({ single: () => mock.insert(values) }) }),
+      select: () => ({ eq: () => ({ in: () => mock.readResponses() }) }),
+      insert: (values: unknown) => ({ select: () => ({ maybeSingle: () => mock.insert(values) }) }),
       update: (values: unknown) => {
         const filters: Record<string, unknown> = {}
         const query = {
           eq: (column: string, value: unknown) => { filters[column] = value; return query },
           in: (column: string, value: unknown) => { filters[column] = value; return query },
-          then: (resolve: (value: Result) => unknown, reject: (reason: unknown) => unknown) =>
-            Promise.resolve(mock.update(values, filters)).then(resolve, reject),
+          select: () => ({ maybeSingle: () => mock.update(values, filters) }),
         }
         return query
       },
@@ -52,7 +49,7 @@ const App = () => <MemoryRouter><Routes>
 const submitCalls = () => mock.invoke.mock.calls.filter(([name]) => name === 'submit-bike-response')
 
 const fillOffer = (values: { min?: string; max?: string } = {}) => {
-  fireEvent.click(screen.getByRole('button', { name: 'Lämna offert' }))
+  fireEvent.click(screen.getByRole('button', { name: /^(Lämna offert|Fortsätt med utkast)$/ }))
   fireEvent.change(screen.getByLabelText('Pris från (kr, inkl. moms)'), { target: { value: values.min ?? '300' } })
   fireEvent.change(screen.getByLabelText('Pris till (kr, inkl. moms)'), { target: { value: values.max ?? '450' } })
   fireEvent.change(screen.getByLabelText('Beräknad tid'), { target: { value: 'Två arbetsdagar' } })
@@ -75,8 +72,8 @@ beforeEach(() => {
     ? { data: { requests: [request] }, error: null }
     : { data: { ok: true }, error: null })
   mock.readResponses.mockResolvedValue({ data: [], error: null })
-  mock.insert.mockResolvedValue({ data: { id: 'response-new', request_id: request.id, paid: false, status: 'draft' }, error: null })
-  mock.update.mockReturnValue({ error: null })
+  mock.insert.mockImplementation(async values => ({ data: { ...values, id: 'response-new', paid: false }, error: null }))
+  mock.update.mockImplementation(async (values, filters) => ({ data: { ...values, id: filters.id, request_id: request.id, paid: false, status: 'draft' }, error: null }))
 })
 afterEach(cleanup)
 
@@ -115,13 +112,38 @@ describe('workshop requests', () => {
     expect(screen.getByLabelText('Meddelande till kunden')).toHaveValue(typedOffer.message)
   })
 
-  it('does not update a response in any other status', async () => {
+  it('keeps a lost response closed', async () => {
     mock.readResponses.mockResolvedValue({ data: [{ id: 'response-1', request_id: request.id, paid: false, status: 'lost' }], error: null })
+    render(<App />)
+    expect(await screen.findByText('Kunden valde en annan')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Lämna offert' })).not.toBeInTheDocument()
+    expect(submitCalls()).toHaveLength(0)
+  })
+
+  it('saves a partial draft without sending, then reopens its price, time and pickup choices', async () => {
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Lämna offert' }))
+    fireEvent.change(screen.getByLabelText('Pris till (kr, inkl. moms)'), { target: { value: '0' } })
+    fireEvent.change(screen.getByLabelText('Beräknad tid'), { target: { value: 'På tisdag' } })
+    fireEvent.click(screen.getByLabelText('Vi kan hämta cykeln'))
+    fireEvent.click(screen.getByRole('button', { name: 'Spara utkast' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Fortsätt med utkast' }))
+    expect(screen.getByLabelText('Pris till (kr, inkl. moms)')).toHaveValue(0)
+    expect(screen.getByLabelText('Pris från (kr, inkl. moms)')).toHaveValue(null)
+    expect(screen.getByLabelText('Beräknad tid')).toHaveValue('På tisdag')
+    expect(screen.getByLabelText('Vi kan hämta cykeln')).toBeChecked()
+    expect(submitCalls()).toHaveLength(0)
+  })
+
+  it('never sends if another tab has already moved the draft out of its editable state', async () => {
+    mock.readResponses.mockResolvedValueOnce({ data: [{ id: 'response-1', request_id: request.id, paid: false, status: 'draft' }], error: null })
+      .mockResolvedValue({ data: [{ id: 'response-1', request_id: request.id, paid: false, status: 'sent' }], error: null })
+    mock.update.mockResolvedValue({ data: null, error: null })
     render(<App />)
     await screen.findByText('Elcykel')
     fillOffer()
-    await waitFor(() => expect(submitCalls()).toHaveLength(1))
-    expect(mock.update).not.toHaveBeenCalled()
+    expect(await screen.findByText('Offert skickad')).toBeInTheDocument()
+    expect(submitCalls()).toHaveLength(0)
   })
 
   it('asks for whole kronor instead of sending a decimal price', async () => {

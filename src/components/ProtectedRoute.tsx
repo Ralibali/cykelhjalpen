@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import type { UserRole } from '@/types'
@@ -25,6 +25,7 @@ const Spinner = () => {
 
 const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
   const { isAuthenticated, loading, profile, user, profileError, refreshProfile } = useAuth()
+  const location = useLocation()
   const [attempt, setAttempt] = useState(0)
   const [workshopCheck, setWorkshopCheck] = useState<{
     userId: string; attempt: number; exists: boolean; error: boolean
@@ -61,7 +62,9 @@ const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
   // refreshProfile() also sets loading. Keep the page mounted while a profile is
   // already shown, or a page that refreshes on mount unmounts and loops.
   if (loading && !profile) return <Spinner />
-  if (!isAuthenticated) return <Navigate to="/logga-in" replace />
+  if (!isAuthenticated) return <Navigate to="/logga-in" replace state={role === 'workshop'
+    ? { workshopPage: { pathname: location.pathname, search: location.search } }
+    : undefined} />
   if (profileError) return (
     <main className="min-h-screen flex items-center justify-center p-4">
       <AuthLoadError message={profileError} onRetry={() => void refreshProfile()} />

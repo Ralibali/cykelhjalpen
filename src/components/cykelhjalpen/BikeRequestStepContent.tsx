@@ -77,6 +77,7 @@ const SYMPTOM_SUGGESTIONS_SV = [
 
 interface Props {
   step: number
+  invalidField?: string
   form: BikeRequestFormState
   files: File[]
   imagePreviews: { file: File; url: string }[]
@@ -96,7 +97,9 @@ const ChoiceCard = ({
   icon: Icon,
   children,
   compact = false,
+  id,
 }: {
+  id?: string
   selected: boolean
   onClick: () => void
   icon?: LucideIcon
@@ -104,6 +107,7 @@ const ChoiceCard = ({
   compact?: boolean
 }) => (
   <motion.button
+    id={id}
     type="button"
     onClick={onClick}
     aria-pressed={selected}
@@ -156,6 +160,7 @@ const stepTransition = {
 
 const BikeRequestStepContent = ({
   step,
+  invalidField,
   form,
   files,
   imagePreviews,
@@ -169,6 +174,9 @@ const BikeRequestStepContent = ({
   onBikeTypeSelect,
 }: Props) => {
   const t = useT()
+  const validationProps = (field: keyof BikeRequestFormState) => invalidField === field
+    ? { 'aria-invalid': true as const, 'aria-describedby': 'request-validation' }
+    : {}
   const selectedCity = isCykelCity(form.city) ? getCykelCity(form.city) : null
   const SYMPTOM_SUGGESTIONS = SYMPTOM_SUGGESTIONS_SV.map((symptom) => t(symptom))
 
@@ -181,6 +189,7 @@ const BikeRequestStepContent = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {BIKE_TYPES.map((type) => (
             <ChoiceCard
+              id={type === BIKE_TYPES[0] ? 'bike-type-first' : undefined}
               key={type}
               selected={form.bike_type === type}
               onClick={() => (onBikeTypeSelect ? onBikeTypeSelect(type) : update('bike_type', type))}
@@ -204,6 +213,7 @@ const BikeRequestStepContent = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {REPAIR_CATEGORIES.map((category) => (
               <ChoiceCard
+                id={category === REPAIR_CATEGORIES[0] ? 'category-first' : undefined}
                 key={category}
                 compact
                 selected={form.repair_category === category}
@@ -256,6 +266,7 @@ const BikeRequestStepContent = ({
           </div>
           <Textarea
             id="desc"
+            {...validationProps('description')}
             rows={5}
             value={form.description}
             onChange={(event) => update('description', event.target.value)}
@@ -278,14 +289,14 @@ const BikeRequestStepContent = ({
           <StepLabel hint={t('En bild kan ge snabbare och mer träffsäkra prisförslag.')}>
             {t('Bilder')} <span className="font-normal text-sm text-muted-foreground">({t('valfritt')})</span>
           </StepLabel>
-          <label className="group flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-muted/40 p-6 transition hover:border-foreground hover:bg-muted">
+          <label className="group flex cursor-pointer items-center justify-center focus-within:ring-2 focus-within:ring-ring gap-3 rounded-2xl border-2 border-dashed border-border bg-muted/40 p-6 transition hover:border-foreground hover:bg-muted">
             <span className="inline-flex items-center justify-center rounded-xl bg-background p-2.5 shadow-sm transition group-hover:scale-110">
               <Camera className="h-5 w-5 text-primary" />
             </span>
             <span className="text-sm font-medium">
               {files.length ? t('Lägg till fler bilder ({count} valda)', { count: files.length }) : t('Välj upp till fyra bilder')}
             </span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={onFiles} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={onFiles} />
           </label>
           {imagePreviews.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -318,21 +329,18 @@ const BikeRequestStepContent = ({
     return (
       <motion.div key="step-2" {...stepTransition} className="space-y-6">
         <div className="space-y-4">
-          <StepLabel hint={t('Ärendet matchas endast med verkstäder i den valda staden.')}>
-            {t('Vilken stad finns cykeln i?')}
-          </StepLabel>
-          <div className="grid grid-cols-2 gap-3">
-            {SERVICE_CITIES.map((city) => (
-              <ChoiceCard
-                key={city.name}
-                selected={form.city === city.name}
-                onClick={() => update('city', city.name)}
-                icon={MapPin}
-              >
-                {city.name}
-              </ChoiceCard>
-            ))}
-          </div>
+          <Label htmlFor="request-city" className="font-display text-xl">{t('Vilken stad finns cykeln i?')}</Label>
+          <select
+            id="request-city"
+            value={form.city}
+            {...validationProps('city')}
+            onChange={event => { if (isCykelCity(event.target.value)) update('city', event.target.value) }}
+            className="block min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 text-base"
+          >
+            <option value="" disabled>{t('Välj stad')}</option>
+            {SERVICE_CITIES.map(city => <option key={city.slug} value={city.name}>{city.name}</option>)}
+          </select>
+          <p className="text-sm text-muted-foreground">{t('Ärendet matchas endast med verkstäder i den valda staden.')}</p>
         </div>
 
         <div className="space-y-4">
@@ -340,6 +348,7 @@ const BikeRequestStepContent = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {URGENCY_OPTIONS.map((urgency) => (
               <ChoiceCard
+                id={urgency === URGENCY_OPTIONS[0] ? 'urgency-first' : undefined}
                 key={urgency.value}
                 compact
                 selected={form.urgency === urgency.value}
@@ -357,6 +366,8 @@ const BikeRequestStepContent = ({
             <Label htmlFor="area">{t('Område')} <span className="font-normal text-muted-foreground">({t('valfritt')})</span></Label>
             <Input
               id="area"
+              {...validationProps('area')}
+              maxLength={80}
               value={form.area}
               onChange={(event) => update('area', event.target.value)}
               placeholder={selectedCity?.exampleArea || t('t.ex. område eller stadsdel')}
@@ -367,6 +378,8 @@ const BikeRequestStepContent = ({
             <Label htmlFor="postcode">{t('Postnummer')} <span className="font-normal text-muted-foreground">({t('valfritt')})</span></Label>
             <Input
               id="postcode"
+              {...validationProps('postcode')}
+              maxLength={10}
               inputMode="numeric"
               autoComplete="postal-code"
               value={form.postcode}
@@ -379,44 +392,16 @@ const BikeRequestStepContent = ({
 
         <div className="space-y-3 border-t-2 border-dashed border-border pt-6">
           <StepLabel>{t('Hur får verkstaden tag i cykeln?')}</StepLabel>
-          <button
-            type="button"
-            onClick={() => update('can_drop_off', !form.can_drop_off)}
-            aria-pressed={form.can_drop_off}
-            className={`w-full flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition ${
-              form.can_drop_off ? 'border-foreground bg-primary/5 shadow-[3px_3px_0_hsl(var(--ink)/0.3)]' : 'border-border hover:border-foreground'
-            }`}
-          >
-            <Checkbox
-              id="drop"
-              checked={form.can_drop_off}
-              onCheckedChange={(value) => update('can_drop_off', value === true)}
-              onClick={(event) => event.stopPropagation()}
-              className="mt-0.5"
-            />
-            <Label htmlFor="drop" className="cursor-pointer leading-snug" onClick={(event) => event.stopPropagation()}>
-              {t('Jag kan lämna in cykeln på verkstaden')}
-            </Label>
-          </button>
-          <button
-            type="button"
-            onClick={() => update('wants_pickup', !form.wants_pickup)}
-            aria-pressed={form.wants_pickup}
-            className={`w-full flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition ${
-              form.wants_pickup ? 'border-foreground bg-primary/5 shadow-[3px_3px_0_hsl(var(--ink)/0.3)]' : 'border-border hover:border-foreground'
-            }`}
-          >
-            <Checkbox
-              id="pick"
-              checked={form.wants_pickup}
-              onCheckedChange={(value) => update('wants_pickup', value === true)}
-              onClick={(event) => event.stopPropagation()}
-              className="mt-0.5"
-            />
-            <Label htmlFor="pick" className="cursor-pointer leading-snug" onClick={(event) => event.stopPropagation()}>
-              {t('Jag vill helst att verkstaden hämtar cykeln')}
-            </Label>
-          </button>
+          {([
+            ['can_drop_off', 'drop', t('Jag kan lämna in cykeln på verkstaden')],
+            ['wants_pickup', 'pick', t('Jag vill helst att verkstaden hämtar cykeln')],
+          ] as const).map(([field, id, label]) => (
+            <label key={field} className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 text-sm font-medium ${form[field] ? 'border-foreground bg-primary/5' : 'border-border'}`}>
+              <input type="checkbox" id={id} className="h-5 w-5 accent-primary" checked={form[field]}
+                onChange={event => update(field, event.target.checked)} {...validationProps(field)} />
+              {label}
+            </label>
+          ))}
           {!form.can_drop_off && !form.wants_pickup && (
             <p className="text-sm text-destructive font-medium">{t('Välj minst ett av alternativen ovan.')}</p>
           )}
@@ -431,8 +416,8 @@ const BikeRequestStepContent = ({
         <div className="text-xs uppercase tracking-[0.15em] text-background/60 font-semibold mb-3">{t('Din förfrågan')}</div>
         <div className="grid sm:grid-cols-3 gap-3">
           {[
-            { label: t('Cykel'), value: form.bike_type, icon: BIKE_TYPE_ICONS[form.bike_type] || Bike, step: 0 },
-            { label: t('Problem'), value: form.repair_category, icon: REPAIR_CATEGORY_ICONS[form.repair_category] || Wrench, step: 1 },
+            { label: t('Cykel'), value: t(form.bike_type), icon: BIKE_TYPE_ICONS[form.bike_type] || Bike, step: 0 },
+            { label: t('Problem'), value: t(form.repair_category), icon: REPAIR_CATEGORY_ICONS[form.repair_category] || Wrench, step: 1 },
             { label: t('Stad'), value: form.city, icon: MapPin, step: 2 },
           ].map(({ label, value, icon: Icon, step: targetStep }) => (
             <button
@@ -455,6 +440,9 @@ const BikeRequestStepContent = ({
           <Label htmlFor="name">{t('Namn')}</Label>
           <Input
             id="name"
+            {...validationProps('customer_name')}
+            required
+            maxLength={80}
             autoComplete="name"
             value={form.customer_name}
             onChange={(event) => update('customer_name', event.target.value)}
@@ -466,6 +454,9 @@ const BikeRequestStepContent = ({
           <Label htmlFor="phone">{t('Mobilnummer')}</Label>
           <Input
             id="phone"
+            {...validationProps('customer_phone')}
+            required
+            maxLength={40}
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -480,6 +471,9 @@ const BikeRequestStepContent = ({
         <Label htmlFor="email">{t('E-post')}</Label>
         <Input
           id="email"
+          {...validationProps('customer_email')}
+          required
+          maxLength={160}
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -505,7 +499,7 @@ const BikeRequestStepContent = ({
       </div>
 
       <p className="text-xs text-muted-foreground leading-relaxed">
-        {t('Uppgifterna delas med anslutna cykelverkstäder i {city} som vill lämna offert, enligt', { city: form.city || t('din stad') })}{' '}
+        {t('Verkstäderna ser felbeskrivningen. Dina kontaktuppgifter blir tillgängliga för den verkstad du väljer när uppdraget aktiverats. Läs mer i')}{' '}
         <a href="/integritetspolicy" target="_blank" rel="noreferrer" className="underline font-medium">{t('integritetspolicyn')}</a>.
       </p>
 

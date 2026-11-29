@@ -76,13 +76,13 @@ export const resolveCykelCityParam = (value: unknown): CykelCityName | null => {
 }
 
 /** Generic request URL. City is added only when the caller already chose one. */
-export const requestPath = (opts?: { city?: string | null; problem?: string | null }) => {
+export const requestPath = (opts?: { city?: string | null; problem?: string | null }, base = '/skicka-arende') => {
   const params = new URLSearchParams()
   const city = resolveCykelCityParam(opts?.city)
   if (city) params.set('stad', getCykelCity(city).slug)
   if (opts?.problem) params.set('problem', opts.problem)
   const query = params.toString()
-  return query ? `/skicka-arende?${query}` : '/skicka-arende'
+  return query ? `${base}?${query}` : base
 }
 
 export const slugify = (value: string) =>
