@@ -19,12 +19,14 @@ class MemoryStorage implements Storage {
   setItem(key: string, value: string) { this.items.set(key, String(value)) }
 }
 
+/**
+ * True when the storage can be read. Only a failing read counts as blocked: a
+ * full storage still holds the visitor's saved session, and replacing it would
+ * hide that. Writes are already guarded where they matter.
+ */
 export const storageWorks = (read: () => Storage): boolean => {
   try {
-    const storage = read()
-    const key = '__cykelhjalpen_storage_probe__'
-    storage.setItem(key, key)
-    storage.removeItem(key)
+    read().getItem('__cykelhjalpen_storage_probe__')
     return true
   } catch {
     return false

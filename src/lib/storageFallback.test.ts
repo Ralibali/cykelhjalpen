@@ -23,8 +23,13 @@ describe('storageFallback', () => {
     expect(target.localStorage.getItem('a')).toBeNull()
   })
 
-  it('räknar lagring som kastar vid skrivning som blockerad', () => {
-    const throwingWrite = { setItem: blocked, removeItem: () => {} } as unknown as Storage
-    expect(storageWorks(() => throwingWrite)).toBe(false)
+  it('behåller lagring som går att läsa även om den är full', () => {
+    const full = { getItem: () => 'session', setItem: () => { throw new DOMException('full', 'QuotaExceededError') } } as unknown as Storage
+    expect(storageWorks(() => full)).toBe(true)
+  })
+
+  it('räknar lagring som kastar vid läsning som blockerad', () => {
+    const throwingRead = { getItem: blocked } as unknown as Storage
+    expect(storageWorks(() => throwingRead)).toBe(false)
   })
 })
