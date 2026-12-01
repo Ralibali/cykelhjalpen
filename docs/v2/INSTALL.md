@@ -79,6 +79,9 @@ ACTIVE betyder dagens regel: ärendet publiceras direkt bara om en godkänd
 verkstad i staden har lämnat offert de senaste 30 dagarna. Annars väntar det
 på manuell granskning.
 
+Med PR #43 mergad kan du byta status under Admin → Funktioner (V2) i stället.
+Sidan visar samma regel i klartext och varnar för städer utan verkstad.
+
 ## Vad som ändras direkt
 
 - **Kunder får påminnelser om att välja verkstad.** `bike-choice-reminders`
@@ -133,7 +136,9 @@ som hjälper kedjan kund → verkstad:
 3. `v2.reviews.outcome_lifecycle` och `v2.reviews.verified_reviews` – utfall
    och recensioner efter jobbet.
 
-SMS-offertlänken slår du på under Admin → verkstad → SMS-offert.
+Flaggorna slår du på under Admin → Funktioner (V2) (PR #43), som visar
+grinden för varje flagga. SMS-offertlänken finns också under Admin → verkstad
+→ SMS-offert.
 
 ## När nya migrationer kommer via GitHub
 
