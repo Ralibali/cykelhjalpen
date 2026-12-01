@@ -82,7 +82,7 @@ const CykelAdminLayout = ({ children }: { children: ReactNode }) => {
     .filter(Boolean) as AdminNavItem[]
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted/30">
+    <div data-app-layout className="min-h-screen flex flex-col bg-muted/30">
       <CykelNavbar />
       <div className="flex-1 flex">
         <aside className="hidden md:flex w-60 border-r bg-card flex-col p-3 shrink-0 sticky top-0 h-[calc(100vh)] overflow-y-auto">

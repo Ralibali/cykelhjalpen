@@ -110,6 +110,15 @@ const LegacyWorkshopRedirect = () => {
 };
 
 /** /for-cykelverkstader under /en är en dubblett av /en/for-bike-shops. */
+/**
+ * /registrera is Updro's buyer sign-up. On Cykelhjälpen a workshop that lands
+ * there (old links, guessed URL) would get a buyer account it cannot use, so
+ * send it to the workshop form instead.
+ */
+const RegisterEntry = () => (
+  getCurrentHost() === "cykelhjalpen" ? <RedirectKeepSearch to="/registrera/verkstad" /> : <RegisterPage />
+);
+
 const WorkshopPageOrEnRedirect = () => {
   const { lang } = useLanguage();
   if (lang === "en") return <RedirectKeepSearch to="/for-bike-shops" />;
@@ -164,6 +173,7 @@ const AdminNotificationEvents = lazy(() => import("./pages/admin/AdminNotificati
 const AdminProspects = lazy(() => import("./pages/admin/AdminProspects"));
 const AdminInbox = lazy(() => import("./pages/admin/AdminInbox"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+const AdminV2Switchboard = lazy(() => import("./pages/admin/AdminV2Switchboard"));
 const AdminWorkshopFlyer = lazy(() => import("./pages/admin/AdminWorkshopFlyer"));
 const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
 const AdminGuides = lazy(() => import("./pages/admin/AdminGuides"));
@@ -376,6 +386,9 @@ const AppRoutes = () => {
               {/* Alias: äldre/felaktig länk till kundens ärendesida */}
               <Route path="/mina-svar/:token" element={<CustomerResponses />} />
               <Route path="/registrera/verkstad" element={<RegisterWorkshopPage />} />
+              {/* Updro-sökvägar som verkstäder gissar sig till – samma formulär */}
+              <Route path="/registrera/byra" element={<RedirectKeepSearch to="/registrera/verkstad" />} />
+              <Route path="/register" element={<RedirectKeepSearch to="/registrera/verkstad" />} />
               <Route path="/for-cykelverkstader" element={<WorkshopPageOrEnRedirect />} />
               {/* Gammal länk från rekryteringsmejl – behåll query (utm) vid redirect */}
               <Route path="/for-verkstader" element={<LegacyWorkshopRedirect />} />
@@ -431,6 +444,7 @@ const AppRoutes = () => {
               <Route path="/admin/marketplace-health" element={<ProtectedRoute role="admin"><AdminMarketplaceHealth /></ProtectedRoute>} />
               <Route path="/admin/analytics" element={<ProtectedRoute role="admin"><AdminAnalytics /></ProtectedRoute>} />
               <Route path="/admin/innehall" element={<ProtectedRoute role="admin"><CykelAdminContent /></ProtectedRoute>} />
+              <Route path="/admin/v2" element={<ProtectedRoute role="admin"><AdminV2Switchboard /></ProtectedRoute>} />
 
               {/* Local SEO — dynamiska routes från CYKEL_SEO_PAGES (sv + en) */}
               {CYKEL_SEO_PAGES.map((p) => (
@@ -457,8 +471,10 @@ const AppRoutes = () => {
 
           {/* Shared auth + admin entry — rendered on both hosts */}
           <Route path="/logga-in" element={<LoginPage />} />
-          <Route path="/registrera" element={<RegisterPage />} />
+          <Route path="/registrera" element={<RegisterEntry />} />
           <Route path="/aterstall-losenord" element={<ForgotPasswordPage />} />
+          <Route path="/glomt-losenord" element={<RedirectKeepSearch to="/aterstall-losenord" />} />
+          <Route path="/forgot-password" element={<RedirectKeepSearch to="/aterstall-losenord" />} />
           <Route path="/nytt-losenord" element={<ResetPasswordPage />} />
           <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
 

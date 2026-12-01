@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { useT } from '@/lib/i18n'
+import { readStorage, writeStorage } from '@/lib/safeStorage'
 
 type Theme = 'light' | 'dark'
 
 const getInitial = (): Theme => {
   if (typeof window === 'undefined') return 'light'
-  const stored = localStorage.getItem('cykel-theme') as Theme | null
+  const stored = readStorage('cykel-theme') as Theme | null
   if (stored === 'light' || stored === 'dark') return stored
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
@@ -22,7 +23,7 @@ export default function ThemeToggle() {
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('cykel-theme', theme)
+    writeStorage('cykel-theme', theme)
   }, [theme])
 
   const toggle = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))

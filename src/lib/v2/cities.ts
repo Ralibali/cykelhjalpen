@@ -3,6 +3,7 @@
 // directory/prisindex render gating. Fails to null (unknown city = no V2
 // behavior change).
 
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type { V2CityConfigRow, V2CityState } from './contracts'
 import type { V2Client } from './flags'
 import { asV2Client } from './optionalClient'
@@ -51,6 +52,27 @@ export async function getV2CityConfigs(
   } catch {
     return []
   }
+}
+
+/**
+ * Admin-only (RLS policy "V2 admin manages city configs"). Writes the state
+ * with its default demand_open / auto_approve_requests. RLS filters a
+ * non-admin update to zero rows without an error, so that case throws too.
+ */
+export async function setV2CityState(
+  citySlug: string,
+  config: { state: V2CityState; demand_open: boolean; auto_approve_requests: boolean },
+  client?: V2Client,
+): Promise<void> {
+  // V2Client is typed read-only on purpose; this is the one write path for cities.
+  const writable = (await db(client)) as unknown as SupabaseClient
+  const { data, error } = await writable
+    .from('v2_city_configs')
+    .update({ ...config, updated_at: new Date().toISOString() })
+    .eq('city_slug', citySlug)
+    .select('city_slug')
+  if (error) throw error
+  if (!data || data.length === 0) throw new Error(`City ${citySlug} was not updated (missing row or not admin).`)
 }
 
 export async function getV2CityConfig(

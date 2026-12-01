@@ -45,6 +45,28 @@ describe('renderStaticHtml – head-hygien (inga dubletter)', () => {
     expect(html).toContain('<meta name="robots" content="noindex, follow"')
     expect(html).toContain('<link rel="canonical" href="https://cykelhjalpen.se/for-cykelverkstader"')
   })
+
+  it('gammal verkstadslänk visar live-sidans titel, inte en tom flik', () => {
+    const live = routeFor('/for-cykelverkstader')
+    for (const path of ['/for-verkstader', '/en/for-verkstader', '/en/for-cykelverkstader']) {
+      const alias = routeFor(path)
+      const target = routeFor(alias.canonicalPath!)
+      expect(alias.title, path).toBe(target.title)
+      expect(alias.title, path).not.toBe('')
+    }
+    const html = renderStaticHtml(template, routeFor('/for-verkstader'), 'cykelhjalpen')
+    expect(html).toContain(`<title>${live.title}</title>`)
+  })
+
+  it('inloggning, registrering och lösenordssidor har riktiga titlar', () => {
+    expect(routeFor('/logga-in').title).toBe('Logga in | Cykelhjälpen')
+    expect(routeFor('/registrera').title).toBe('Registrera cykelverkstad | Cykelhjälpen')
+    expect(routeFor('/registrera/byra').title).toBe('Registrera cykelverkstad | Cykelhjälpen')
+    expect(routeFor('/aterstall-losenord').title).toBe('Glömt lösenord | Cykelhjälpen')
+    expect(routeFor('/nytt-losenord').title).toBe('Nytt lösenord | Cykelhjälpen')
+    const html = renderStaticHtml(template, routeFor('/logga-in'), 'cykelhjalpen')
+    expect(html).not.toContain('<title></title>')
+  })
 })
 
 describe('OG-bilder – dedikerade bilder per route', () => {

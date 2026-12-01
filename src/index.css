@@ -368,3 +368,17 @@
     border-image: linear-gradient(135deg, hsl(18 85% 55%), hsl(35 75% 55%)) 1;
   }
 }
+
+/* The floating cookie button sits on top of a sticky bottom bar on small
+   screens (the request form's Back button) and on the side menu of the admin
+   and workshop pages. Hide it there; the choice can still be changed from the
+   cookie page in the footer. */
+@media (max-width: 1023px) {
+  body:has([data-bottom-bar]) .cookie-preferences {
+    display: none;
+  }
+}
+
+body:has([data-app-layout]) .cookie-preferences {
+  display: none;
+}

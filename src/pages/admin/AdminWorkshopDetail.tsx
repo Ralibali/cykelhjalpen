@@ -14,6 +14,7 @@ import CykelAdminLayout from '@/components/cykelhjalpen/CykelAdminLayout'
 import { CopyQuoteSmsCard } from '@/components/admin/CopyQuoteSmsCard'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { bikeResponseLabel, bikeResponseSummary } from '@/lib/bikeResponseSummary'
 
 interface WorkshopDetail {
   id: string
@@ -192,7 +193,7 @@ const AdminWorkshopDetail = () => {
     }
   }
 
-  const paidResponses = responses.filter((r) => r.paid).length
+  const responseSummary = bikeResponseSummary(responses)
   const revenue = charges.filter((c) => c.status === 'paid').reduce((sum, c) => sum + (c.amount || 0), 0)
 
   return (
@@ -326,7 +327,7 @@ const AdminWorkshopDetail = () => {
           <div className="rounded-xl border bg-card p-5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-display font-semibold">{t('Senaste offerter')}</h2>
-              <span className="text-sm text-muted-foreground">{paidResponses} {t('skickade')} · {formatMoney(revenue)} {t('intäkt')}</span>
+              <span className="text-sm text-muted-foreground">{responseSummary.sent} {t('skickade')} · {responseSummary.won} {t('vunna')} · {formatMoney(revenue)} {t('intäkt')}</span>
             </div>
             {responses.length === 0 ? (
               <p className="text-sm text-muted-foreground py-4 text-center">{t('Inga offerter ännu.')}</p>
@@ -343,10 +344,18 @@ const AdminWorkshopDetail = () => {
                         {row.estimated_price_min ? ` · ${row.estimated_price_min}${row.estimated_price_max ? `–${row.estimated_price_max}` : ''} kr` : ''}
                       </p>
                     </div>
-                    <span className={cn('text-xs font-semibold rounded-full px-2.5 py-1 shrink-0',
-                      row.paid ? 'bg-emerald-100 text-emerald-800' : row.status === 'closed_for_responses' ? 'bg-muted text-muted-foreground' : 'bg-amber-100 text-amber-800')}>
-                      {row.paid ? (row.used_free_lead ? t('Skickad · gratis') : t('Skickad')) : row.status === 'closed_for_responses' ? t('Stängd') : t('Ej skickad')}
-                    </span>
+                    {(() => {
+                      const { label, tone } = bikeResponseLabel(row)
+                      return (
+                        <span className={cn('text-xs font-semibold rounded-full px-2.5 py-1 shrink-0',
+                          tone === 'settled' ? 'bg-emerald-100 text-emerald-800'
+                            : tone === 'waiting' ? 'bg-amber-100 text-amber-800'
+                              : tone === 'sent' ? 'bg-sky-100 text-sky-800'
+                                : 'bg-muted text-muted-foreground')}>
+                          {t(label)}
+                        </span>
+                      )
+                    })()}
                   </div>
                 ))}
               </div>

@@ -235,7 +235,7 @@ const CykelAdminOverview = () => {
     [workshops],
   )
   const paidResponses = useMemo(
-    () => requests.reduce((sum, request) => sum + (request.workshop_responses || []).filter((response) => response.status === 'won' || response.paid).length, 0),
+    () => requests.reduce((sum, request) => sum + (request.workshop_responses || []).filter((response) => response.status === 'won' && response.paid).length, 0),
     [requests],
   )
   const revenue30d = useMemo(() => {
