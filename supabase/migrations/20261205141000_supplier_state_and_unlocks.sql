@@ -51,7 +51,7 @@ BEGIN
       AND COALESCE(offer_count,0) < COALESCE(NULLIF(max_offers,0),5)) THEN
     RAISE EXCEPTION 'Project is not accepting offers' USING ERRCODE='42501';
   END IF;
-  SELECT * INTO supplier FROM public.supplier_profiles WHERE id=NEW.supplier_id FOR UPDATE;
+  SELECT * INTO supplier FROM public.supplier_profiles WHERE id=NEW.supplier_id FOR NO KEY UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Supplier account not found' USING ERRCODE='42501';
   END IF;
