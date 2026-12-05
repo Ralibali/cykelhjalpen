@@ -362,12 +362,12 @@ export const EN_SEO: Record<string, string> = {
   'Ingen månadskostnad, ingen bindning.': 'No monthly fee, no commitment.',
   'Anslut din verkstad gratis': 'Connect your bike shop for free',
   'Läs mer om upplägget': 'Read more about how it works',
-  'Två gratis leads när du blir godkänd · Godkännande sker inom ett dygn': 'Two free leads once you\u2019re approved · Approval within one business day',
+  'De två första uppdragen ni vinner är gratis.': 'The first two jobs you win are free.',
   'Cykelmekaniker i sin verkstad': 'Bike mechanic in their shop',
   'per vunnet ärende, exkl. moms': 'per won request, excl. VAT',
   'Godkända verkstäder': 'Approved bike shops',
   'Förfrågningar hittills': 'Requests so far',
-  'Öppna jobb i {city}': 'Open jobs in {city}',
+  'Öppna jobb i {city} från de senaste 14 dagarna': 'Open jobs in {city} from the last 14 days',
   'Fördelar': 'Benefits',
   'Vad du vinner hos oss': 'What you gain with us',
   'Cykelhjälpen är gjort för verkstäder som vill växa i {city} utan att lägga tid och pengar på marknadsföring.':
@@ -392,19 +392,16 @@ export const EN_SEO: Record<string, string> = {
     'Approved bike shops are listed on our city pages, which rank highly for searches like "bike repair {city}".',
   'Kom igång': 'Get started',
   'Så fungerar det': 'How it works',
-  'Fyll i uppgifterna om din verkstad i {city}. Vi granskar och godkänner inom ett dygn.':
-    'Fill in the details of your bike shop in {city}. We review and approve within one business day.',
+  'Fyll i verkstadens uppgifter i {city}. Ni får besked när ansökan har granskats.': 'Enter your shop details in {city}. We will let you know when your application has been reviewed.',
   'Få förfrågningar': 'Get requests',
   'Vi mejlar (och SMS:ar om du vill) så fort en cyklist i ditt område behöver hjälp.':
     'We\u2019ll email you (and text you if you want) as soon as a cyclist in your area needs help.',
   'Svara på det som passar': 'Respond to what suits you',
-  'Lämna offert med ett klick – helt kostnadsfritt. Vinner du ärendet kostar det {fee} kr exkl. moms, eller så dras ett gratis-lead.':
-    'Send a quote with one click – completely free. If you win the request it costs {fee} SEK excl. VAT, or a free lead is used instead.',
+  'Lämna prisförslag och ange när ni kan ta emot cykeln. Om kunden väljer er används en kredit eller så betalar ni {fee} kr exkl. moms.': 'Send a quote and say when you can take the bike. If the customer chooses you, a credit is used or you pay SEK {fee} excluding VAT.',
   'Ta jobbet': 'Take the job',
-  'Kunden hör av sig direkt till dig – du fakturerar som vanligt, vi tar ingen provision.':
-    'The customer contacts you directly – you invoice as usual, and we take no commission.',
+  'När uppdraget är upplåst kan ni kontakta kunden och avtala om reparationen.': 'Once the job is unlocked, you can contact the customer to arrange the repair.',
   'Ingen bindning · Ingen månadskostnad': 'No commitment · No monthly fee',
-  'per vunnet ärende – att svara är gratis': 'per won request – responding is free',
+  'exkl. moms per vunnet ärende efter de två första': 'excluding VAT per job won after the first two',
   'Två gratis leads när du blir godkänd': 'Two free leads once you\u2019re approved',
   'Bara kunder i {city} och närområdet': 'Only customers in {city} and the surrounding area',
   'Full kontroll: du väljer vilka du svarar på': 'Full control: you choose who you respond to',

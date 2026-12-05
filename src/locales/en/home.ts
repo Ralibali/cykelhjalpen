@@ -72,7 +72,8 @@ export const EN_HOME: Record<string, string> = {
   // CykelOpenRequestsTeaser
   'Alla': 'All',
   'Bråttom': 'Urgent',
-  'Ett urval av manuellt granskade cykelärenden som verkstäder kan svara på just nu.': 'A selection of manually reviewed bike requests that bike shops can respond to right now.',
+  'Antalet gäller öppna ärenden från de senaste 14 dagarna. Här visas exempel från de tolv senaste i alla städer.': 'The count covers open requests from the last 14 days. The examples come from the twelve most recent across all cities.',
+  'Inga exempel att visa för det här urvalet.': 'No examples to show for this selection.',
   'Kom igång': 'Get started',
   'Registrera verkstaden gratis för att se detaljer och svara': 'Register your bike shop for free to see details and respond',
   'idag': 'today',

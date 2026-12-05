@@ -30,7 +30,7 @@ const ForVerkstaderPageV4 = () => {
   const benefits = [
     [Users, text('Lokala kunder', 'Local customers'), text('Ta emot förfrågningar från personer som redan beskrivit vad som behöver lagas.', 'Receive requests from people who have already described what needs repairing.')],
     [Wrench, text('Välj jobben själv', 'Choose the jobs yourself'), text('Svara bara när jobbet passar er tid, kompetens och kapacitet.', 'Respond only when the job fits your time, skills and capacity.')],
-    [ShieldCheck, text('Manuellt granskat', 'Manually reviewed'), text('Verkstäder och kundärenden granskas innan de släpps in i flödet.', 'Bike shops and customer requests are reviewed before entering the flow.')],
+    [ShieldCheck, text('Godkänd verkstad', 'Approved bike shop'), text('När er verkstad har godkänts kan ni svara på öppna ärenden.', 'Once your shop is approved, you can respond to open requests.')],
   ] as const
 
   return (
