@@ -115,22 +115,15 @@ const ProjectUnlock = () => {
     }
 
     const isTrialCredit = supplierProfile.plan === 'trial'
-    const { error } = await supabase.from('unlocked_leads').insert({
+    const { error } = await supabase.from('unlocked_leads').upsert({
       supplier_id: user.id,
       project_id: id,
       used_trial_credit: isTrialCredit,
-    })
+    }, { onConflict: 'supplier_id,project_id', ignoreDuplicates: true })
 
     if (error) {
       toast.error('Kunde inte låsa upp uppdraget.')
       return
-    }
-
-    if (!hasActiveSubscription) {
-      await supabase.from('supplier_profiles').update({
-        lead_credits: Math.max(0, credits - 1),
-        ...(isTrialCredit ? { trial_leads_used: (supplierProfile.trial_leads_used || 0) + 1 } : {}),
-      }).eq('id', user.id)
     }
 
     setIsUnlocked(true)
