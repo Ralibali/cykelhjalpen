@@ -433,11 +433,41 @@ const UPDRO_NOINDEX_PATHS = [
   '/dashboard', '/admin', '/logga-in', '/registrera', '/aterstall-losenord', '/nytt-losenord',
 ]
 
-const noindexRoutesFor = (paths: string[]): StaticSeoRoute[] => paths.map((routePath) => ({
+type PageText = { title: string; description: string; h1: string }
+
+/**
+ * First-byte text for Cykelhjälpen's sign-in pages. They are noindex, but an
+ * empty <title> shows the bare URL in the tab until the app has loaded.
+ */
+const CYKEL_ACCOUNT_PAGE_TEXT: Record<string, PageText> = {
+  '/logga-in': {
+    title: 'Logga in | Cykelhjälpen',
+    description: 'Logga in på verkstadssidan hos Cykelhjälpen.',
+    h1: 'Logga in',
+  },
+  '/registrera': {
+    title: 'Registrera cykelverkstad | Cykelhjälpen',
+    description: 'Registrera din cykelverkstad. Ingen månadsavgift – ni lämnar offert gratis och betalar först när kunden väljer er.',
+    h1: 'Anslut din verkstad',
+  },
+  '/aterstall-losenord': {
+    title: 'Glömt lösenord | Cykelhjälpen',
+    description: 'Återställ lösenordet till ditt konto hos Cykelhjälpen.',
+    h1: 'Glömt lösenord',
+  },
+  '/nytt-losenord': {
+    title: 'Nytt lösenord | Cykelhjälpen',
+    description: 'Välj ett nytt lösenord till ditt konto hos Cykelhjälpen.',
+    h1: 'Nytt lösenord',
+  },
+}
+CYKEL_ACCOUNT_PAGE_TEXT['/registrera/byra'] = CYKEL_ACCOUNT_PAGE_TEXT['/registrera']
+
+const noindexRoutesFor = (paths: string[], text: Record<string, PageText> = {}): StaticSeoRoute[] => paths.map((routePath) => ({
   path: routePath,
-  title: '',
-  description: '',
-  h1: '',
+  title: text[routePath]?.title ?? '',
+  description: text[routePath]?.description ?? '',
+  h1: text[routePath]?.h1 ?? '',
   priority: 0.1,
   changefreq: 'yearly' as const,
   noindex: true,
@@ -469,9 +499,23 @@ const legacyAliasRoutes = (): StaticSeoRoute[] => LEGACY_ALIAS_ROUTES.map((alias
 const indexableFor = (host: SiteHost): StaticSeoRoute[] => host === 'updro'
   ? updroIndexableRoutes()
   : [...cykelIndexableRoutes(), ...englishRoutes()]
+
+/** An old link shows the live page's title while the app redirects to it. */
+const withTargetText = (aliases: StaticSeoRoute[], live: StaticSeoRoute[]): StaticSeoRoute[] => {
+  const byPath = new Map(live.map((route) => [route.path, route]))
+  return aliases.map((alias) => {
+    const target = alias.canonicalPath ? byPath.get(alias.canonicalPath) : undefined
+    return target ? { ...alias, title: target.title, description: target.description, h1: target.h1 } : alias
+  })
+}
+
 const noindexFor = (host: SiteHost): StaticSeoRoute[] => host === 'updro'
   ? noindexRoutesFor(UPDRO_NOINDEX_PATHS)
-  : [...noindexRoutesFor(CYKEL_NOINDEX_PATHS), ...cykelGatedDirectoryRoutes(), ...legacyAliasRoutes()]
+  : [
+      ...noindexRoutesFor(CYKEL_NOINDEX_PATHS, CYKEL_ACCOUNT_PAGE_TEXT),
+      ...cykelGatedDirectoryRoutes(),
+      ...withTargetText(legacyAliasRoutes(), indexableFor(host)),
+    ]
 
 
 export const getAllStaticSeoRoutes = (host: SiteHost = 'cykelhjalpen') => {

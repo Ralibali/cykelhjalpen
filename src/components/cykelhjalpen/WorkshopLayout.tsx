@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import { useT } from '@/lib/i18n'
 import { withAuthTimeout } from '@/lib/authErrors'
 import ServiceConnectionError from '@/components/ServiceConnectionError'
+import { readStorage, removeStorage, writeStorage } from '@/lib/safeStorage'
 
 const PENDING_CITY_KEY = 'cykelhjalpen_pending_workshop_city'
 const confirmedCityKey = (userId: string) => `cykelhjalpen_workshop_city_confirmed_${userId}`
@@ -88,13 +89,13 @@ const WorkshopLayout = () => {
         let nextWorkshop = data
           ? { bio_short: null, public_profile_opt_in: false, ...data } as unknown as WorkshopContext
           : null
-        const pendingCity = localStorage.getItem(PENDING_CITY_KEY)
+        const pendingCity = readStorage(PENDING_CITY_KEY)
         const confirmationKey = confirmedCityKey(userId)
 
         if (nextWorkshop?.approved && pendingCity) {
           // The database locks an approved workshop's city; a leftover sign-up
           // choice would only fail on every load and skew the profile city.
-          localStorage.removeItem(PENDING_CITY_KEY)
+          removeStorage(PENDING_CITY_KEY)
         } else if (nextWorkshop && isCykelCity(pendingCity)) {
           const [{ error: workshopError }, { error: profileError }] = await Promise.all([
             supabase.from('workshops').update({ city: pendingCity }).eq('id', nextWorkshop.id),
@@ -103,8 +104,8 @@ const WorkshopLayout = () => {
 
           if (!workshopError && !profileError) {
             nextWorkshop = { ...nextWorkshop, city: pendingCity }
-            localStorage.removeItem(PENDING_CITY_KEY)
-            localStorage.setItem(confirmationKey, '1')
+            removeStorage(PENDING_CITY_KEY)
+            writeStorage(confirmationKey, '1')
           } else {
             console.error('Could not sync workshop city', workshopError || profileError)
             toast.error(t('Staden kunde inte sparas automatiskt. Bekräfta den innan du fortsätter.'))
@@ -119,7 +120,7 @@ const WorkshopLayout = () => {
           // need to confirm. Approved workshops are city-locked by the database and
           // were reviewed with their city; later sign-ups chose it in the form.
           const cityIsSettled = nextWorkshop.approved || (isCykelCity(nextWorkshop.city) && signupCity === nextWorkshop.city)
-          setNeedsCityConfirmation(!cityIsSettled && localStorage.getItem(confirmationKey) !== '1')
+          setNeedsCityConfirmation(!cityIsSettled && readStorage(confirmationKey) !== '1')
         }
 
         setWorkshop(nextWorkshop)
@@ -151,8 +152,8 @@ const WorkshopLayout = () => {
     }
 
     setWorkshop({ ...workshop, city: cityChoice })
-    localStorage.setItem(confirmedCityKey(user.id), '1')
-    localStorage.removeItem(PENDING_CITY_KEY)
+    writeStorage(confirmedCityKey(user.id), '1')
+    removeStorage(PENDING_CITY_KEY)
     setNeedsCityConfirmation(false)
     toast.success(t('Verkstaden är kopplad till {city}.', { city: cityChoice }))
   }
@@ -224,7 +225,7 @@ const WorkshopLayout = () => {
   const disabledNavCls = workshop.approved ? '' : 'pointer-events-none opacity-50'
 
   return (
-    <div className="min-h-screen bg-background">
+    <div data-app-layout className="min-h-screen bg-background">
       <header className="border-b border-border bg-card sticky top-0 z-40">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <CykelLogo size="sm" />

@@ -1,3 +1,5 @@
+// Must stay first: replaces blocked storage before anything reads it.
+import './lib/storageFallback';
 import './lib/initGa4';
 import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";

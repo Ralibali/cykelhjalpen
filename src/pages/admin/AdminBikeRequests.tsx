@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import CykelAdminLayout from '@/components/cykelhjalpen/CykelAdminLayout'
 import { exportCsv } from '@/lib/exportCsv'
 import { useT } from '@/lib/i18n'
+import { bikeResponseSummary } from '@/lib/bikeResponseSummary'
 
 interface BikeRequestRow {
   id: string
@@ -23,7 +24,7 @@ interface BikeRequestRow {
   status: string
   admin_status: string
   rejected_reason?: string | null
-  workshop_responses?: { id: string; paid: boolean; workshop_id: string }[]
+  workshop_responses?: { id: string; paid: boolean; workshop_id: string; status: string }[]
 }
 
 type FilterKey = 'pending' | 'approved' | 'rejected' | 'all'
@@ -55,7 +56,7 @@ const AdminBikeRequests = () => {
     setLoading(true)
     const { data, error } = await supabase
       .from('bike_repair_requests')
-      .select('id, view_token, created_at, customer_name, customer_email, bike_type, repair_category, description, city, status, admin_status, rejected_reason, workshop_responses(id, paid, workshop_id)')
+      .select('id, view_token, created_at, customer_name, customer_email, bike_type, repair_category, description, city, status, admin_status, rejected_reason, workshop_responses(id, paid, workshop_id, status)')
       .order('created_at', { ascending: false })
 
     if (error) {
@@ -190,6 +191,7 @@ const AdminBikeRequests = () => {
         granskning: item.admin_status,
         status: item.status,
         offerter: (item.workshop_responses || []).length,
+        skickade_offerter: bikeResponseSummary(item.workshop_responses).sent,
         betalda: (item.workshop_responses || []).filter((r) => r.paid).length,
       })),
       'cykelarenden',
@@ -276,7 +278,7 @@ const AdminBikeRequests = () => {
             <tbody>
               {visible.map((item) => {
                 const responses = item.workshop_responses || []
-                const paidResponses = responses.filter((response) => response.paid).length
+                const summary = bikeResponseSummary(responses)
                 const isBusy = busy === item.id
                 return (
                   <tr key={item.id} className="border-t align-top">
@@ -313,7 +315,7 @@ const AdminBikeRequests = () => {
                         {item.admin_status === 'approved' ? t('Godkänd') : item.admin_status === 'rejected' ? t('Avvisad') : t('Väntar')}
                       </span>
                     </td>
-                    <td className="p-3">{t('{paid} betalda / {total} totalt', { paid: paidResponses, total: responses.length })}</td>
+                    <td className="p-3">{summary.sent === 0 && summary.drafts === 0 ? '–' : t('{sent} skickade · {drafts} utkast · {won} vunna', { sent: summary.sent, drafts: summary.drafts, won: summary.won })}</td>
                     <td className="p-3">
                       <div className="flex justify-end gap-2">
                         {item.view_token && (
@@ -324,7 +326,7 @@ const AdminBikeRequests = () => {
                             </Link>
                           </Button>
                         )}
-                        {item.admin_status === 'approved' && responses.length === 0 && (
+                        {item.admin_status === 'approved' && !summary.hasReply && (
                           <Button size="sm" variant="outline" onClick={() => nudge(item)} disabled={isBusy}>
                             {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4 mr-1" />}
                             {t('Puffa verkstäder')}

@@ -1,6 +1,6 @@
 import {
   Activity, Bell, Bike, BookOpen, CreditCard, FileText, Home, Mail, Newspaper, Search,
-  Settings, Sparkles, Star, Users, Wrench, BarChart3, ScrollText, Link2, Eye, QrCode,
+  Settings, Sparkles, Star, Users, Wrench, BarChart3, ScrollText, Link2, Eye, QrCode, ToggleRight,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { AdminCounts } from '@/hooks/useAdminCounts'
@@ -60,7 +60,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: 'Notisloggen', href: '/admin/notifieringar-logg', icon: Bell, badge: 'failedNotifications', danger: true, keywords: 'sms mejl fel' },
       { label: 'Redirects', href: '/admin/redirects', icon: Link2, keywords: 'länkar 404' },
       { label: 'Audit-logg', href: '/admin/audit', icon: Activity, keywords: 'historik ändringar' },
-      { label: 'Inställningar', href: '/admin/installningar', icon: Settings, keywords: 'konfiguration' },
+      { label: 'Funktioner (V2)', href: '/admin/v2', icon: ToggleRight, keywords: 'flaggor feature flags stadsstatus städer v2 slå på' },
+      { label: 'Inställningar', href: '/admin/installningar', icon: Settings, keywords: 'konfiguration prismodell' },
     ],
   },
 ]
