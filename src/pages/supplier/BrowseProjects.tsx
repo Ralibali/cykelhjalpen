@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 const BrowseProjects = () => {
-  const { user, supplierProfile, refreshProfile } = useAuth()
+  const { user, supplierProfile, refreshProfile, hasActiveSubscription } = useAuth()
   const [projects, setProjects] = useState<any[]>([])
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set())
   const [filterCat, setFilterCat] = useState<string>('all')
@@ -34,28 +34,23 @@ const BrowseProjects = () => {
   const handleUnlock = async (projectId: string) => {
     if (!user || !supplierProfile) return
     const credits = supplierProfile.lead_credits || 0
-    if (credits <= 0) {
+    if (credits <= 0 && !hasActiveSubscription) {
       toast.error('Du har inga lead-krediter. Uppgradera din plan.')
       return
     }
 
     const isTrialCredit = supplierProfile.plan === 'trial'
 
-    const { error } = await supabase.from('unlocked_leads').insert({
+    const { error } = await supabase.from('unlocked_leads').upsert({
       supplier_id: user.id,
       project_id: projectId,
       used_trial_credit: isTrialCredit,
-    })
+    }, { onConflict: 'supplier_id,project_id', ignoreDuplicates: true })
 
     if (error) {
       toast.error('Kunde inte låsa upp uppdraget.')
       return
     }
-
-    await supabase.from('supplier_profiles').update({
-      lead_credits: credits - 1,
-      ...(isTrialCredit ? { trial_leads_used: (supplierProfile.trial_leads_used || 0) + 1 } : {}),
-    }).eq('id', user.id)
 
     setUnlocked(prev => new Set([...prev, projectId]))
     await refreshProfile()
@@ -118,9 +113,9 @@ const BrowseProjects = () => {
                       size="sm"
                       className="mt-3"
                       variant="outline"
-                      onClick={() => creditsLeft > 0 ? setConfirmProject(p) : toast.error('Inga lead-krediter kvar. Uppgradera din plan.')}
+                      onClick={() => (creditsLeft > 0 || hasActiveSubscription) ? setConfirmProject(p) : toast.error('Inga lead-krediter kvar. Uppgradera din plan.')}
                     >
-                      🔓 Lås upp kontaktuppgifter ({numWord(creditsLeft)} krediter kvar)
+                      🔓 Lås upp kontaktuppgifter ({hasActiveSubscription ? 'månadskort' : `${numWord(creditsLeft)} krediter kvar`})
                     </Button>
                   )}
                 </div>
@@ -135,8 +130,7 @@ const BrowseProjects = () => {
           <DialogHeader>
             <DialogTitle>Lås upp kontaktuppgifter?</DialogTitle>
             <DialogDescription>
-              Använd en lead-kredit för att få tillgång till beställarens kontaktuppgifter för "{confirmProject?.title}" och kunna skicka offert.
-              Du har {numWord(creditsLeft)} krediter kvar.
+              {hasActiveSubscription ? 'Med ditt månadskort kan du låsa upp' : 'Använd en lead-kredit för att låsa upp'} beställarens kontaktuppgifter för "{confirmProject?.title}".
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-3 mt-4">
