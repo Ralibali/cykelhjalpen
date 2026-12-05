@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { useT } from '@/lib/i18n'
 import { getFunctionErrorBody } from '@/lib/functionErrors'
 import { formatKrFromOre, useV2Pricing } from '@/lib/v2/pricing'
+import { supportsWorkshopAppointments } from '@/lib/workshopQuoteAvailability'
 import { validateQuoteForm } from '@/lib/workshopMagicQuote'
 
 interface MagicRequest {
@@ -35,8 +36,8 @@ type PageState =
   | { kind: 'loading' }
   | { kind: 'disabled'; message: string }
   | { kind: 'error'; message: string }
-  | { kind: 'ready'; request: MagicRequest; workshopName: string; alreadyQuoted: boolean }
-  | { kind: 'success' }
+  | { kind: 'ready'; request: MagicRequest; workshopName: string; alreadyQuoted: boolean; appointmentsAvailable: boolean }
+  | { kind: 'success'; unconfirmedTime: boolean }
 
 // Svar som aldrig går att rätta i formuläret: länken eller ärendet är förbrukat.
 const isTerminalSubmitError = (payload: { reason?: unknown; error?: unknown } | null) =>
@@ -62,9 +63,10 @@ const QuoteMagicLinkPage = () => {
   useEffect(() => {
     let cancelled = false
     const load = async () => {
-      const { data, error } = await supabase.functions.invoke('get-workshop-quote-link', {
-        body: { token },
-      })
+      const [{ data, error }, appointmentsAvailable] = await Promise.all([
+        supabase.functions.invoke('get-workshop-quote-link', { body: { token } }),
+        supportsWorkshopAppointments(),
+      ])
       // Vid icke-2xx är data null; serverns svar finns bara i felets kropp.
       const payload = data ?? (await getFunctionErrorBody(error))
       if (cancelled) return
@@ -86,6 +88,7 @@ const QuoteMagicLinkPage = () => {
         kind: 'ready',
         request: payload.request as MagicRequest,
         workshopName: payload.workshop?.company_name || t('din verkstad'),
+        appointmentsAvailable,
         alreadyQuoted: Boolean(payload.already_quoted),
       })
     }
@@ -113,7 +116,7 @@ const QuoteMagicLinkPage = () => {
         message: parsed.message,
         estimated_price_min: parsed.estimated_price_min,
         estimated_price_max: parsed.estimated_price_max,
-        available_from_local: form.available_from_local || null,
+        ...(form.available_from_local && { available_from_local: form.available_from_local }),
         can_pickup: form.can_pickup,
       },
     })
@@ -131,7 +134,7 @@ const QuoteMagicLinkPage = () => {
       setFormError(payload?.error || t('Kunde inte skicka offerten. Försök igen om en stund.'))
       return
     }
-    setState({ kind: 'success' })
+    setState({ kind: 'success', unconfirmedTime: Boolean(form.available_from_local && payload?.available_from_local !== form.available_from_local) })
   }
 
   return (
@@ -172,7 +175,7 @@ const QuoteMagicLinkPage = () => {
               </div>
               <h1 className="font-display text-2xl font-bold">{t('Offerten är skickad')}</h1>
               <p className="text-sm text-muted-foreground">
-                {t('Kunden har fått den. Du betalar bara om kunden väljer dig.')}
+                {state.unconfirmedTime ? t('Första lediga tid kunde inte bekräftas.') : t('Kunden har fått den. Du betalar bara om kunden väljer dig.')}
               </p>
             </div>
           )}
@@ -258,11 +261,11 @@ const QuoteMagicLinkPage = () => {
                       />
                     </div>
                   </div>
-                  <div className="space-y-1.5">
+                  {state.appointmentsAvailable && <div className="space-y-1.5">
                     <Label htmlFor="magic-availability">{t('Första lediga tid (svensk tid)')}</Label>
                     <Input id="magic-availability" type="datetime-local" value={form.available_from_local}
                       onChange={event => setForm({ ...form, available_from_local: event.target.value })} className="min-w-0 rounded-xl border-2 bg-background" />
-                  </div>
+                  </div>}
                   <label className="flex items-center gap-2 text-sm font-medium">
                     <input type="checkbox" checked={form.can_pickup} onChange={event => setForm({ ...form, can_pickup: event.target.checked })} />
                     {t('Vi kan hämta cykeln')}

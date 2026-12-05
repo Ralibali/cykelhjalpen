@@ -15,7 +15,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: mock.invoke },
     from: () => ({
-      select: () => ({ eq: () => ({ in: () => mock.readResponses() }) }),
+      select: (fields: string) => ({ eq: () => ({ in: () => mock.readResponses(fields) }) }),
       insert: (values: unknown) => ({ select: () => ({ maybeSingle: () => mock.insert(values) }) }),
       update: (values: unknown) => {
         const filters: Record<string, unknown> = {}
@@ -72,7 +72,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mock.invoke.mockImplementation(async (name: string) => name === 'list-open-bike-requests'
     ? { data: { requests: [request] }, error: null }
-    : { data: { ok: true }, error: null })
+    : { data: { ok: true, available_from_local: true }, error: null })
   mock.readResponses.mockResolvedValue({ data: [], error: null })
   mock.insert.mockImplementation(async values => ({ data: { ...values, id: 'response-new', paid: false }, error: null }))
   mock.update.mockImplementation(async (values, filters) => ({ data: { ...values, id: filters.id, request_id: request.id, paid: false, status: 'draft' }, error: null }))
@@ -80,6 +80,22 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('workshop requests', () => {
+  it('reads and sends quotes without selecting or writing the new column on an older deployment', async () => {
+    mock.invoke.mockImplementation(async (name: string) => {
+      if (name === 'list-open-bike-requests') return { data: { requests: [request] }, error: null }
+      if (name === 'submit-workshop-quote-link') return { data: null, error: new Error('Method not allowed') }
+      return { data: { ok: true }, error: null }
+    })
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Lämna offert' }))
+    expect(mock.readResponses.mock.calls[0][0]).not.toContain('available_from_local')
+    expect(screen.queryByLabelText('Första lediga tid (svensk tid)')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Meddelande till kunden'), { target: { value: 'Vi byter bromsarna på din cykel.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Skicka offerten – kostnadsfritt' }))
+    await waitFor(() => expect(submitCalls()).toHaveLength(1))
+    expect(mock.insert.mock.calls[0][0]).not.toHaveProperty('available_from_local')
+  })
+
   it('saves a new offer as a draft and sends it', async () => {
     render(<App />)
     await screen.findByText('Elcykel')

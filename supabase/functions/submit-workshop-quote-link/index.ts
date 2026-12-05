@@ -35,7 +35,7 @@ const BodySchema = z.object({
 Deno.serve(async (req) => {
   const corsHeaders = corsFor(req)
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
-  if (req.method !== 'POST') return json({ error: 'Metoden stöds inte.' }, 405, corsHeaders)
+  if (req.method !== 'POST' && req.method !== 'GET') return json({ error: 'Metoden stöds inte.' }, 405, corsHeaders)
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
@@ -43,6 +43,11 @@ Deno.serve(async (req) => {
     if (!supabaseUrl || !serviceRoleKey) throw new Error('backend configuration missing')
 
     const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } })
+    if (req.method === 'GET') {
+      // Readiness shared by both quote forms. This query reads no customer data.
+      const { error } = await admin.from('workshop_responses').select('available_from_local', { head: true }).limit(0)
+      return json({ available_from_local: !error }, 200, corsHeaders)
+    }
     if (!(await isWorkshopMagicQuoteEnabled(admin))) {
       return json({
         error: WORKSHOP_QUOTE_TOKEN_ERROR_SV.flag_off,
@@ -116,6 +121,7 @@ Deno.serve(async (req) => {
     return json({
       ok: true,
       already_sent: result.already_sent ?? false,
+      available_from_local: result.already_sent ? null : parsed.data.available_from_local ?? null,
     }, 200, corsHeaders)
   } catch (error) {
     const rawMessage = error instanceof Error ? error.message : 'Okänt fel'

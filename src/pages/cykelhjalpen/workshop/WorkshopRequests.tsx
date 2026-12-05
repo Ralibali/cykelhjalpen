@@ -13,6 +13,7 @@ import { trackEvent } from '@/lib/analytics'
 import type { WorkshopContext } from '@/components/cykelhjalpen/WorkshopLayout'
 import { urgencyLabel } from '@/lib/bikeRequestForm'
 import { getFunctionErrorMessage } from '@/lib/functionErrors'
+import { supportsWorkshopAppointments } from '@/lib/workshopQuoteAvailability'
 import { useT } from '@/lib/i18n'
 
 interface RequestImage {
@@ -37,13 +38,14 @@ interface RequestRow {
   images?: RequestImage[]
 }
 
-const OFFER_FIELDS = 'id, request_id, paid, status, message, estimated_price_min, estimated_price_max, estimated_time, available_from_local, can_pickup'
+const OFFER_FIELDS = 'id, request_id, paid, status, message, estimated_price_min, estimated_price_max, estimated_time, can_pickup'
+const OFFER_FIELDS_WITH_TIME = `${OFFER_FIELDS}, available_from_local` as const
 
 interface ExistingResponse {
   message: string
   estimated_price_min: number | null
   estimated_price_max: number | null
-  available_from_local: string | null
+  available_from_local?: string | null
   estimated_time: string | null
   can_pickup: boolean
   id: string
@@ -83,6 +85,7 @@ const WorkshopRequests = () => {
   const [active, setActive] = useState<string | null>(null)
   const [responses, setResponses] = useState<ExistingResponse[]>([])
   const [form, setForm] = useState(emptyForm)
+  const [appointmentsAvailable, setAppointmentsAvailable] = useState(false)
   const [busy, setBusy] = useState<'draft' | 'send' | null>(null)
   const busyRef = useRef(false)
   const loadSequence = useRef(0)
@@ -101,13 +104,18 @@ const WorkshopRequests = () => {
     setLoading(true)
     setLoadError(null)
     try {
-      const open = await supabase.functions.invoke('list-open-bike-requests')
+      const [open, supportsTime] = await Promise.all([
+        supabase.functions.invoke('list-open-bike-requests'), supportsWorkshopAppointments(),
+      ])
       if (open.error || open.data?.error) throw new Error(open.data?.error || await getFunctionErrorMessage(open.error, t('Kunde inte läsa öppna ärenden.')))
       const rows: RequestRow[] = open.data?.requests || []
-      const mine = rows.length ? await supabase.from('workshop_responses').select(OFFER_FIELDS)
+      const table = supabase.from('workshop_responses')
+      const select = supportsTime ? table.select(OFFER_FIELDS_WITH_TIME) : table.select(OFFER_FIELDS)
+      const mine = rows.length ? await select
         .eq('workshop_id', workshop.id).in('request_id', rows.map(row => row.id)) : { data: [], error: null }
       if (sequence !== loadSequence.current) return
       if (mine.error) throw new Error(t('Kunde inte läsa dina tidigare offerter.'))
+      setAppointmentsAvailable(supportsTime)
       setRequests(rows)
       setResponses(mine.data || [])
     } catch (error) {
@@ -198,7 +206,7 @@ const WorkshopRequests = () => {
         message: form.message.trim(),
         estimated_price_min: form.estimated_price_min ? Number(form.estimated_price_min) : null,
         estimated_price_max: form.estimated_price_max ? Number(form.estimated_price_max) : null,
-        available_from_local: form.available_from_local || null,
+        ...(appointmentsAvailable && { available_from_local: form.available_from_local || null }),
         estimated_time: form.estimated_time.trim() || null,
         can_pickup: form.can_pickup,
       }
@@ -206,7 +214,8 @@ const WorkshopRequests = () => {
       const write = existing
         ? table.update(offer).eq('id', existing.id).in('status', ['draft', 'pending_payment'])
         : table.insert({ request_id: requestId, workshop_id: workshop.id, ...offer, status: 'draft' })
-      const { data: saved, error } = await write.select(OFFER_FIELDS).maybeSingle()
+      const select = appointmentsAvailable ? write.select(OFFER_FIELDS_WITH_TIME) : write.select(OFFER_FIELDS)
+      const { data: saved, error } = await select.maybeSingle()
       if (error || !saved) {
         if (!error || error.code === '23505') {
           setActive(null)
@@ -361,11 +370,11 @@ const WorkshopRequests = () => {
                         <Input id={`max-${request.id}`} type="number" min="0" step="1" value={form.estimated_price_max} onChange={(event) => setForm({ ...form, estimated_price_max: event.target.value })} className="rounded-xl border-2 bg-background" />
                       </div>
                     </div>
-                    <div className="space-y-1.5">
+                    {appointmentsAvailable && <div className="space-y-1.5">
                       <Label htmlFor={`available-${request.id}`}>{t('Första lediga tid (svensk tid)')}</Label>
                       <Input id={`available-${request.id}`} type="datetime-local" value={form.available_from_local}
                         onChange={event => setForm({ ...form, available_from_local: event.target.value })} className="min-w-0 rounded-xl border-2 bg-background" />
-                    </div>
+                    </div>}
                     <div className="space-y-1.5">
                       <Label htmlFor={`time-${request.id}`}>{t('Beräknad tid')}</Label>
                       <Input id={`time-${request.id}`} value={form.estimated_time} onChange={(event) => setForm({ ...form, estimated_time: event.target.value })} placeholder={t('Exempel: cirka en timme eller två arbetsdagar')} className="rounded-xl border-2 bg-background" />
