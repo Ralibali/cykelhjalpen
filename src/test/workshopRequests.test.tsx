@@ -52,6 +52,7 @@ const fillOffer = (values: { min?: string; max?: string } = {}) => {
   fireEvent.click(screen.getByRole('button', { name: /^(Lämna offert|Fortsätt med utkast)$/ }))
   fireEvent.change(screen.getByLabelText('Pris från (kr, inkl. moms)'), { target: { value: values.min ?? '300' } })
   fireEvent.change(screen.getByLabelText('Pris till (kr, inkl. moms)'), { target: { value: values.max ?? '450' } })
+  fireEvent.change(screen.getByLabelText('Första lediga tid (svensk tid)'), { target: { value: '2027-03-15T09:15' } })
   fireEvent.change(screen.getByLabelText('Beräknad tid'), { target: { value: 'Två arbetsdagar' } })
   fireEvent.change(screen.getByLabelText('Meddelande till kunden'), { target: { value: 'Vi byter bromsbelägg och justerar bromsarna.' } })
   fireEvent.click(screen.getByLabelText('Vi kan hämta cykeln'))
@@ -63,6 +64,7 @@ const typedOffer = {
   estimated_price_min: 300,
   estimated_price_max: 450,
   estimated_time: 'Två arbetsdagar',
+  available_from_local: '2027-03-15T09:15',
   can_pickup: true,
 }
 
@@ -124,12 +126,14 @@ describe('workshop requests', () => {
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'Lämna offert' }))
     fireEvent.change(screen.getByLabelText('Pris till (kr, inkl. moms)'), { target: { value: '0' } })
+    fireEvent.change(screen.getByLabelText('Första lediga tid (svensk tid)'), { target: { value: '2027-03-15T09:15' } })
     fireEvent.change(screen.getByLabelText('Beräknad tid'), { target: { value: 'På tisdag' } })
     fireEvent.click(screen.getByLabelText('Vi kan hämta cykeln'))
     fireEvent.click(screen.getByRole('button', { name: 'Spara utkast' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Fortsätt med utkast' }))
     expect(screen.getByLabelText('Pris till (kr, inkl. moms)')).toHaveValue(0)
     expect(screen.getByLabelText('Pris från (kr, inkl. moms)')).toHaveValue(null)
+    expect(screen.getByLabelText('Första lediga tid (svensk tid)')).toHaveValue('2027-03-15T09:15')
     expect(screen.getByLabelText('Beräknad tid')).toHaveValue('På tisdag')
     expect(screen.getByLabelText('Vi kan hämta cykeln')).toBeChecked()
     expect(submitCalls()).toHaveLength(0)

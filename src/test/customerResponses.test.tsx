@@ -56,13 +56,14 @@ afterEach(cleanup)
 describe('customer responses', () => {
   it('compares a ceiling, an open-ended range and an unpriced quote without declaring a cheapest shop', async () => {
     mock.invoke.mockResolvedValue({ data: { request, images: [], responses: [
-      { ...quote, estimated_price_min: null, estimated_price_max: 450, can_pickup: true },
+      { ...quote, estimated_price_min: null, estimated_price_max: 450, available_from_local: '2027-03-15T09:15:00', can_pickup: true },
       { ...quote, id: 'q2', workshop: { ...workshop, company_name: 'Andra verkstaden' }, estimated_price_min: 0, estimated_price_max: null },
       { ...quote, id: 'q3', workshop: { ...workshop, company_name: 'Tredje verkstaden' }, estimated_price_min: null, estimated_price_max: null },
     ] }, error: null })
     mount()
-    fireEvent.click(await screen.findByText('Jämför pris, tid och hämtning', { selector: 'summary' }))
-    const table = within(screen.getByRole('table'))
+    const table = within(await screen.findByRole('region', { name: 'Jämför pris, tid och hämtning' }))
+    expect(table.getByText(/09:15/)).toHaveAttribute('datetime', '2027-03-15T09:15:00')
+    expect(table.getAllByText('Ej angiven')).toHaveLength(2)
     expect(table.getByText('Högst 450 kr')).toBeInTheDocument()
     expect(table.getByText('Från 0 kr')).toBeInTheDocument()
     expect(table.getByText('Pris ej angivet')).toBeInTheDocument()

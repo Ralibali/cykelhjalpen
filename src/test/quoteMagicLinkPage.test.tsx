@@ -46,6 +46,18 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('quote magic link page', () => {
+  it('sends the workshop appointment and pickup choice with its quote', async () => {
+    mock.invoke.mockImplementation(async (name: string) => name === 'submit-workshop-quote-link' ? { data: { ok: true } } : quoteLink)
+    mount()
+    fireEvent.change(await screen.findByLabelText('Kort meddelande till kunden'), { target: { value: 'Vi byter bromsbelägg och justerar bromsarna.' } })
+    fireEvent.change(screen.getByLabelText('Första lediga tid (svensk tid)'), { target: { value: '2027-03-15T09:15' } })
+    fireEvent.click(screen.getByLabelText('Vi kan hämta cykeln'))
+    fireEvent.click(screen.getByRole('button', { name: 'Skicka offerten – kostnadsfritt' }))
+    expect(mock.invoke).toHaveBeenCalledWith('submit-workshop-quote-link', { body: expect.objectContaining({
+      available_from_local: '2027-03-15T09:15', can_pickup: true,
+    }) })
+  })
+
   it('shows the disabled state when the feature is switched off', async () => {
     mock.invoke.mockResolvedValue(failed({ error: 'Funktionen är avstängd just nu.', reason: 'flag_off', disabled: true }, 403))
     mount()

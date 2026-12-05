@@ -29,6 +29,7 @@ interface WorkshopResponse {
   message: string
   estimated_price_min: number | null
   estimated_price_max: number | null
+  available_from_local?: string | null
   estimated_time: string | null
   can_pickup: boolean
   status: string
@@ -85,6 +86,14 @@ const CustomerResponses = () => {
 
 const CustomerRequestDetails = ({ token }: { token: string }) => {
   const { lang, t } = useLanguage()
+  const availability = (value?: string | null) => {
+    if (!value) return t('Ej angiven')
+    // Use the workshop's wall-clock time, regardless of the visitor's time zone.
+    const date = new Date(value + 'Z')
+    if (!Number.isFinite(date.getTime())) return t('Ej angiven')
+    return <time dateTime={value}>{date.toLocaleString(lang === 'en' ? 'en-GB' : 'sv-SE',
+      { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })}</time>
+  }
   const loadSequence = useRef(0)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -426,26 +435,21 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
             ) : (
               <>
                 {!hasWinner && !expired && sortedResponses.length > 1 && (
-                  <details className="mb-5 rounded-2xl border-2 border-border bg-card px-4 sm:px-6">
-                    <summary className="cursor-pointer py-4 font-semibold">{t('Jämför pris, tid och hämtning')}</summary>
-                    <div className="overflow-x-auto pb-4">
-                      <table className="w-full text-left text-sm">
-                        <caption className="sr-only">{t('Jämför pris, tid och hämtning')}</caption>
-                        <thead><tr className="border-y">
-                          {[t('Verkstad'), t('Pris inkl. moms'), t('Beräknad tid'), t('Hämtning')].map(title =>
-                            <th key={title} scope="col" className="py-2 pr-3">{title}</th>)}
-                        </tr></thead>
-                        <tbody>{sortedResponses.map(quote => (
-                          <tr key={quote.id} className="border-b align-top">
-                            <th scope="row" className="py-3 pr-3 font-medium">{quote.workshop?.company_name || t('Cykelverkstad')}</th>
-                            <td className="py-3 pr-3">{formatQuotePrice(quote, t)}</td>
-                            <td className="py-3 pr-3">{quote.estimated_time || t('Ej angiven')}</td>
-                            <td className="py-3">{quote.can_pickup ? t('Erbjuds') : t('Ej erbjuden')}</td>
-                          </tr>
-                        ))}</tbody>
-                      </table>
-                    </div>
-                  </details>
+                  <section aria-labelledby="compare-quotes" className="mb-5 rounded-2xl border-2 border-border bg-card px-4 sm:px-6">
+                    <h3 id="compare-quotes" className="border-b py-3 font-semibold">{t('Jämför pris, tid och hämtning')}</h3>
+                    <ul className="divide-y">
+                      {sortedResponses.map(quote => (
+                        <li key={quote.id} className="py-3 [overflow-wrap:anywhere]">
+                          <h4 className="font-semibold">{quote.workshop?.company_name || t('Cykelverkstad')}</h4>
+                          <dl className="mt-2 grid grid-cols-3 gap-x-2 text-sm">
+                            <div><dt className="text-xs text-muted-foreground">{t('Pris inkl. moms')}</dt><dd>{formatQuotePrice(quote, t)}</dd></div>
+                            <div><dt className="text-xs text-muted-foreground">{t('Första lediga tid')}</dt><dd>{availability(quote.available_from_local)}</dd></div>
+                            <div><dt className="text-xs text-muted-foreground">{t('Hämtning')}</dt><dd>{quote.can_pickup ? t('Erbjuds') : t('Ej erbjuden')}</dd></div>
+                          </dl>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
                 )}
                 <ol className="space-y-4 list-none p-0">
                 {sortedResponses.map((response, index) => {
@@ -473,7 +477,7 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
                               {(company || t('C')).charAt(0).toUpperCase()}
                             </span>
                             <div className="min-w-0">
-                              <h3 className="font-display text-xl leading-tight">{company || t('Cykelverkstad')}</h3>
+                              <h3 className="font-display text-xl leading-tight [overflow-wrap:anywhere]">{company || t('Cykelverkstad')}</h3>
                               {reviewStatsFlag && response.workshop?.id && ratingStats[response.workshop.id] && (
                                 <WorkshopRatingBadge
                                   avgRating={ratingStats[response.workshop.id].avg_rating}
@@ -502,9 +506,12 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
                         </div>
                         <p className="text-sm mb-3 whitespace-pre-wrap leading-relaxed">{response.message}</p>
                         <div className="flex flex-wrap gap-2 mb-2">
+                          {response.available_from_local && (
+                            <span className="text-sm">{t('Första lediga tid')} · {availability(response.available_from_local)}</span>
+                          )}
                           {response.estimated_time && (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                              <Clock3 className="h-3 w-3" /> {response.estimated_time}
+                              <Clock3 className="h-3 w-3" /> {t('Beräknad tid')} · {response.estimated_time}
                             </span>
                           )}
                           {response.can_pickup && (

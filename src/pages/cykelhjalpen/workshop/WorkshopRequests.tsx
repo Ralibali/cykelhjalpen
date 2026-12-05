@@ -37,12 +37,13 @@ interface RequestRow {
   images?: RequestImage[]
 }
 
-const OFFER_FIELDS = 'id, request_id, paid, status, message, estimated_price_min, estimated_price_max, estimated_time, can_pickup'
+const OFFER_FIELDS = 'id, request_id, paid, status, message, estimated_price_min, estimated_price_max, estimated_time, available_from_local, can_pickup'
 
 interface ExistingResponse {
   message: string
   estimated_price_min: number | null
   estimated_price_max: number | null
+  available_from_local: string | null
   estimated_time: string | null
   can_pickup: boolean
   id: string
@@ -55,6 +56,7 @@ const emptyForm = {
   message: '',
   estimated_price_min: '',
   estimated_price_max: '',
+  available_from_local: '',
   estimated_time: '',
   can_pickup: false,
 }
@@ -65,6 +67,7 @@ const draftForm = (row?: ExistingResponse) => row && isDraft(row) ? {
   message: row.message ?? '',
   estimated_price_min: row.estimated_price_min?.toString() ?? '',
   estimated_price_max: row.estimated_price_max?.toString() ?? '',
+  available_from_local: row.available_from_local?.slice(0, 16) ?? '',
   estimated_time: row.estimated_time ?? '',
   can_pickup: row.can_pickup ?? false,
 } : emptyForm
@@ -195,6 +198,7 @@ const WorkshopRequests = () => {
         message: form.message.trim(),
         estimated_price_min: form.estimated_price_min ? Number(form.estimated_price_min) : null,
         estimated_price_max: form.estimated_price_max ? Number(form.estimated_price_max) : null,
+        available_from_local: form.available_from_local || null,
         estimated_time: form.estimated_time.trim() || null,
         can_pickup: form.can_pickup,
       }
@@ -356,6 +360,11 @@ const WorkshopRequests = () => {
                         <Label htmlFor={`max-${request.id}`}>{t('Pris till (kr, inkl. moms)')}</Label>
                         <Input id={`max-${request.id}`} type="number" min="0" step="1" value={form.estimated_price_max} onChange={(event) => setForm({ ...form, estimated_price_max: event.target.value })} className="rounded-xl border-2 bg-background" />
                       </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`available-${request.id}`}>{t('Första lediga tid (svensk tid)')}</Label>
+                      <Input id={`available-${request.id}`} type="datetime-local" value={form.available_from_local}
+                        onChange={event => setForm({ ...form, available_from_local: event.target.value })} className="min-w-0 rounded-xl border-2 bg-background" />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor={`time-${request.id}`}>{t('Beräknad tid')}</Label>

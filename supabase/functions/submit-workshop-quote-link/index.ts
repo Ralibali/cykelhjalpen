@@ -26,6 +26,8 @@ const BodySchema = z.object({
   message: z.string(),
   estimated_price_min: z.union([z.number(), z.string(), z.null()]).optional(),
   estimated_price_max: z.union([z.number(), z.string(), z.null()]).optional(),
+  available_from_local: z.string().regex(/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/)
+    .refine(value => z.string().date().safeParse(value.slice(0, 10)).success).nullish(),
   estimated_time: z.string().max(120).optional().nullable(),
   can_pickup: z.boolean().optional(),
 })
@@ -106,6 +108,7 @@ Deno.serve(async (req) => {
       estimated_price_max: form.estimated_price_max,
       estimated_time: parsed.data.estimated_time?.trim() || null,
       can_pickup: parsed.data.can_pickup,
+      available_from_local: parsed.data.available_from_local,
     })
 
     await markQuoteTokenUsed(admin, resolved.record.token_hash)

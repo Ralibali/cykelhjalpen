@@ -202,6 +202,7 @@ export async function upsertAndSendWorkshopQuote(input: {
   message: string
   estimated_price_min: number | null
   estimated_price_max: number | null
+  available_from_local?: string | null
   estimated_time?: string | null
   can_pickup?: boolean
 }): Promise<{ ok: true; already_sent?: boolean; response_id: string }> {
@@ -228,6 +229,7 @@ export async function upsertAndSendWorkshopQuote(input: {
     message: input.message,
     estimated_price_min: input.estimated_price_min,
     estimated_price_max: input.estimated_price_max,
+    ...(input.available_from_local !== undefined && { available_from_local: input.available_from_local }),
     estimated_time: input.estimated_time ?? null,
     can_pickup: Boolean(input.can_pickup),
     status: 'draft',
@@ -248,6 +250,7 @@ export async function upsertAndSendWorkshopQuote(input: {
         message: payload.message,
         estimated_price_min: payload.estimated_price_min,
         estimated_price_max: payload.estimated_price_max,
+        ...(input.available_from_local !== undefined && { available_from_local: input.available_from_local }),
         estimated_time: payload.estimated_time,
         can_pickup: payload.can_pickup,
       })

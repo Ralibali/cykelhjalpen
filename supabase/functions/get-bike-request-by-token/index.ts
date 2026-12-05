@@ -63,7 +63,7 @@ serve(async (req) => {
     const [{ data: responses, error: responseError }, { data: imageRows, error: imageError }] = await Promise.all([
       admin
         .from("workshop_responses")
-        .select("id, message, estimated_price_min, estimated_price_max, estimated_time, can_pickup, status, paid, created_at, workshops(id, company_name, phone, email, website)")
+        .select("id, message, estimated_price_min, estimated_price_max, estimated_time, available_from_local, can_pickup, status, paid, created_at, workshops(id, company_name, phone, email, website)")
         .eq("request_id", request.id)
         .in("status", ["sent", "won", "lost"])
         .order("created_at", { ascending: true })

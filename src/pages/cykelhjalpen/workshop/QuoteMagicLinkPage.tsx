@@ -46,6 +46,8 @@ const emptyForm = {
   message: '',
   estimated_price_min: '',
   estimated_price_max: '',
+  available_from_local: '',
+  can_pickup: false,
 }
 
 const QuoteMagicLinkPage = () => {
@@ -111,6 +113,8 @@ const QuoteMagicLinkPage = () => {
         message: parsed.message,
         estimated_price_min: parsed.estimated_price_min,
         estimated_price_max: parsed.estimated_price_max,
+        available_from_local: form.available_from_local || null,
+        can_pickup: form.can_pickup,
       },
     })
     const payload = data ?? (await getFunctionErrorBody(error))
@@ -254,6 +258,15 @@ const QuoteMagicLinkPage = () => {
                       />
                     </div>
                   </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="magic-availability">{t('Första lediga tid (svensk tid)')}</Label>
+                    <Input id="magic-availability" type="datetime-local" value={form.available_from_local}
+                      onChange={event => setForm({ ...form, available_from_local: event.target.value })} className="min-w-0 rounded-xl border-2 bg-background" />
+                  </div>
+                  <label className="flex items-center gap-2 text-sm font-medium">
+                    <input type="checkbox" checked={form.can_pickup} onChange={event => setForm({ ...form, can_pickup: event.target.checked })} />
+                    {t('Vi kan hämta cykeln')}
+                  </label>
                   <div className="space-y-1.5">
                     <Label htmlFor="magic-message">{t('Kort meddelande till kunden')}</Label>
                     <Textarea

@@ -13,6 +13,8 @@ export const EN_WIZARD: Record<string, string> = {
   "Skapa ett nytt ärende": "Start a new request",
   "Det finns inga prisförslag att visa för det här ärendet.": "There are no quotes to show for this request.",
   "Jämför pris, tid och hämtning": "Compare price, time and pickup",
+  "Första lediga tid": "Earliest appointment",
+  "Första lediga tid (svensk tid)": "Earliest appointment (Swedish time)",
   "Pris inkl. moms": "Price incl. VAT",
   "Hämtning": "Pickup",
   "Ej angiven": "Not specified",
