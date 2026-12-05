@@ -3051,6 +3051,7 @@ export type Database = {
           estimated_price_max: number | null
           estimated_price_min: number | null
           estimated_time: string | null
+          available_from_local: string | null
           id: string
           message: string
           paid: boolean
@@ -3072,6 +3073,7 @@ export type Database = {
           estimated_price_max?: number | null
           estimated_price_min?: number | null
           estimated_time?: string | null
+          available_from_local?: string | null
           id?: string
           message: string
           paid?: boolean
@@ -3093,6 +3095,7 @@ export type Database = {
           estimated_price_max?: number | null
           estimated_price_min?: number | null
           estimated_time?: string | null
+          available_from_local?: string | null
           id?: string
           message?: string
           paid?: boolean

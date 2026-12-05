@@ -15,7 +15,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: mock.invoke },
     from: () => ({
-      select: () => ({ eq: () => ({ in: () => mock.readResponses() }) }),
+      select: (fields: string) => ({ eq: () => ({ in: () => mock.readResponses(fields) }) }),
       insert: (values: unknown) => ({ select: () => ({ maybeSingle: () => mock.insert(values) }) }),
       update: (values: unknown) => {
         const filters: Record<string, unknown> = {}
@@ -52,6 +52,7 @@ const fillOffer = (values: { min?: string; max?: string } = {}) => {
   fireEvent.click(screen.getByRole('button', { name: /^(Lämna offert|Fortsätt med utkast)$/ }))
   fireEvent.change(screen.getByLabelText('Pris från (kr, inkl. moms)'), { target: { value: values.min ?? '300' } })
   fireEvent.change(screen.getByLabelText('Pris till (kr, inkl. moms)'), { target: { value: values.max ?? '450' } })
+  fireEvent.change(screen.getByLabelText('Första lediga tid (svensk tid)'), { target: { value: '2027-03-15T09:15' } })
   fireEvent.change(screen.getByLabelText('Beräknad tid'), { target: { value: 'Två arbetsdagar' } })
   fireEvent.change(screen.getByLabelText('Meddelande till kunden'), { target: { value: 'Vi byter bromsbelägg och justerar bromsarna.' } })
   fireEvent.click(screen.getByLabelText('Vi kan hämta cykeln'))
@@ -63,6 +64,7 @@ const typedOffer = {
   estimated_price_min: 300,
   estimated_price_max: 450,
   estimated_time: 'Två arbetsdagar',
+  available_from_local: '2027-03-15T09:15',
   can_pickup: true,
 }
 
@@ -70,7 +72,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mock.invoke.mockImplementation(async (name: string) => name === 'list-open-bike-requests'
     ? { data: { requests: [request] }, error: null }
-    : { data: { ok: true }, error: null })
+    : { data: { ok: true, available_from_local: true }, error: null })
   mock.readResponses.mockResolvedValue({ data: [], error: null })
   mock.insert.mockImplementation(async values => ({ data: { ...values, id: 'response-new', paid: false }, error: null }))
   mock.update.mockImplementation(async (values, filters) => ({ data: { ...values, id: filters.id, request_id: request.id, paid: false, status: 'draft' }, error: null }))
@@ -78,6 +80,22 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('workshop requests', () => {
+  it('reads and sends quotes without selecting or writing the new column on an older deployment', async () => {
+    mock.invoke.mockImplementation(async (name: string) => {
+      if (name === 'list-open-bike-requests') return { data: { requests: [request] }, error: null }
+      if (name === 'submit-workshop-quote-link') return { data: null, error: new Error('Method not allowed') }
+      return { data: { ok: true }, error: null }
+    })
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Lämna offert' }))
+    expect(mock.readResponses.mock.calls[0][0]).not.toContain('available_from_local')
+    expect(screen.queryByLabelText('Första lediga tid (svensk tid)')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Meddelande till kunden'), { target: { value: 'Vi byter bromsarna på din cykel.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Skicka offerten – kostnadsfritt' }))
+    await waitFor(() => expect(submitCalls()).toHaveLength(1))
+    expect(mock.insert.mock.calls[0][0]).not.toHaveProperty('available_from_local')
+  })
+
   it('saves a new offer as a draft and sends it', async () => {
     render(<App />)
     await screen.findByText('Elcykel')
@@ -124,12 +142,14 @@ describe('workshop requests', () => {
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'Lämna offert' }))
     fireEvent.change(screen.getByLabelText('Pris till (kr, inkl. moms)'), { target: { value: '0' } })
+    fireEvent.change(screen.getByLabelText('Första lediga tid (svensk tid)'), { target: { value: '2027-03-15T09:15' } })
     fireEvent.change(screen.getByLabelText('Beräknad tid'), { target: { value: 'På tisdag' } })
     fireEvent.click(screen.getByLabelText('Vi kan hämta cykeln'))
     fireEvent.click(screen.getByRole('button', { name: 'Spara utkast' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Fortsätt med utkast' }))
     expect(screen.getByLabelText('Pris till (kr, inkl. moms)')).toHaveValue(0)
     expect(screen.getByLabelText('Pris från (kr, inkl. moms)')).toHaveValue(null)
+    expect(screen.getByLabelText('Första lediga tid (svensk tid)')).toHaveValue('2027-03-15T09:15')
     expect(screen.getByLabelText('Beräknad tid')).toHaveValue('På tisdag')
     expect(screen.getByLabelText('Vi kan hämta cykeln')).toBeChecked()
     expect(submitCalls()).toHaveLength(0)

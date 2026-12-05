@@ -18,6 +18,7 @@ export type RawResponseRow = {
   message: string
   estimated_price_min: number | null
   estimated_price_max: number | null
+  available_from_local?: string | null
   estimated_time: string | null
   can_pickup: boolean
   status: string
@@ -36,6 +37,7 @@ export const toCustomerResponse = (row: RawResponseRow) => {
     message: row.message,
     estimated_price_min: row.estimated_price_min,
     estimated_price_max: row.estimated_price_max,
+    available_from_local: row.available_from_local ?? null,
     estimated_time: row.estimated_time,
     can_pickup: row.can_pickup,
     status: row.status,
