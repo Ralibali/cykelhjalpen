@@ -1,3 +1,4 @@
+import { mailboxLink } from './customer-mailbox.ts';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { notifyWorkshopsOfApprovedRequest, logSmsAttempt } from './notifications.ts'
 import { v2FlagEnabledFor } from './v2/flags.ts'
@@ -121,7 +122,7 @@ export async function publishApprovedBikeRequest(opts: {
     ? `https://cykelhjalpen.se/mitt-arende/${encodeURIComponent(requestRow.view_token)}`
     : 'https://cykelhjalpen.se/'
   // V2 attribution (S6): lifecycle email links carry UTM (dim02 fix).
-  const customerEmailUrl = withUtmParams(requestUrl, { source: 'email', campaign: 'request_approved' })
+  const customerEmailUrl = await mailboxLink(withUtmParams(requestUrl, { source: 'email', campaign: 'request_approved' }), requestRow.id, requestRow.customer_email, serviceRoleKey)
   const safeName = escapeHtml(requestRow.customer_name)
   const safeBikeType = escapeHtml(requestRow.bike_type)
   const safeCategory = escapeHtml(requestRow.repair_category)

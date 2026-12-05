@@ -1,3 +1,4 @@
+import { mailboxLink } from '../_shared/customer-mailbox.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { corsFor } from "../_shared/cors.ts";
@@ -274,10 +275,10 @@ Deno.serve(async (req) => {
 
     if (!autoApproved) {
       // V2 attribution (S6): lifecycle email links carry UTM (dim02 fix).
-      const requestUrl = withUtmParams(`https://cykelhjalpen.se/mitt-arende/${encodeURIComponent(row.view_token)}`, {
+      const requestUrl = await mailboxLink(withUtmParams(`https://cykelhjalpen.se/mitt-arende/${encodeURIComponent(row.view_token)}`, {
         source: "email",
         campaign: "request_confirmation",
-      });
+      }), row.id, body.customer_email, serviceRoleKey);
       // Honest city-state messaging: SUPPLY_BUILDING cities get "vi bygger upp
       // verkstadstätheten här" copy instead of a dead-end generic review note.
       const statusParagraph =
