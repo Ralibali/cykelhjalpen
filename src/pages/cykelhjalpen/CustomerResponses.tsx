@@ -149,8 +149,9 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
     const sequence = ++loadSequence.current
     if (showSpinner) setRefreshing(true)
     try {
+      const mailbox = new URLSearchParams(window.location.hash.slice(1)).get('mailbox')
       const { data, error } = await supabase.functions.invoke('get-bike-request-by-token', {
-        body: { token },
+        body: { token, ...(mailbox ? { mailbox } : {}) },
       })
       if (sequence !== loadSequence.current) return
       if (error) throw error

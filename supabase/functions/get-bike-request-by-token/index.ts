@@ -1,3 +1,4 @@
+import { verifiedMailbox } from '../_shared/customer-mailbox.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { z } from "https://esm.sh/zod@3.25.76";
@@ -6,7 +7,7 @@ import { toCustomerResponse } from "../_shared/token-view.ts";
 import { v2FlagEnabled } from "../_shared/v2/flags.ts";
 import { RETENTION_LIFECYCLE_FLAG } from "../_shared/v2/retention.ts";
 
-const BodySchema = z.object({ token: z.string().uuid() });
+const BodySchema = z.object({ token: z.string().uuid(), mailbox: z.string().max(80).optional() });
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -107,9 +108,9 @@ serve(async (req) => {
     let outcome: unknown = null;
     let retention: { reminder_opt_in: boolean } | null = null;
     try {
-      if (await v2FlagEnabled(admin, RETENTION_LIFECYCLE_FLAG)) {
-        // Identitet = e-postmatchning bakom ett giltigt view_token (kontraktets
-        // kontolösa modell). Samma e-post → kundens tidigare ärenden.
+      if (await verifiedMailbox(parsed.data.mailbox, request.id, customerEmail, serviceRoleKey) &&
+          await v2FlagEnabled(admin, RETENTION_LIFECYCLE_FLAG)) {
+        // The separate mailbox proof was delivered only to the address above.
         const [{ data: historyRows }, { data: contactRow }] = await Promise.all([
           admin
             .from("bike_repair_requests")

@@ -54,8 +54,9 @@ const CustomerRetentionSection = ({ token, request, history, retention }: Props)
   const toggleOptIn = async (next: boolean) => {
     setSaving(true)
     try {
+      const mailbox = new URLSearchParams(window.location.hash.slice(1)).get('mailbox')
       const { data, error } = await supabase.functions.invoke('v2-customer-preferences', {
-        body: { token, action: 'set', reminder_opt_in: next },
+        body: { token, ...(mailbox ? { mailbox } : {}), action: 'set', reminder_opt_in: next },
       })
       if (error) throw error
       if (!data?.ok) throw new Error(data?.error || 'failed')

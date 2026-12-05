@@ -1,3 +1,4 @@
+import { verifyBillingCustomer, activePlan } from "../_shared/stripe-customer.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
@@ -34,12 +35,13 @@ serve(async (req) => {
     if (userError) throw new Error(`Auth error: ${userError.message}`);
     const user = userData.user;
     if (!user?.email) throw new Error("User not authenticated");
-    logStep("User authenticated", { email: user.email });
+    logStep("User authenticated");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-
-    if (customers.data.length === 0) {
+    const { data: supplier, error: lookupError } = await supabaseClient.from("supplier_profiles")
+      .select("stripe_customer_id").eq("id", user.id).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (!supplier?.stripe_customer_id) {
       logStep("No Stripe customer found");
       return new Response(JSON.stringify({ subscribed: false, plan: null }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -47,16 +49,10 @@ serve(async (req) => {
       });
     }
 
-    const customerId = customers.data[0].id;
-    logStep("Customer found", { customerId });
+    const customerId = await verifyBillingCustomer(stripe, supplier.stripe_customer_id, user.id);
+    const sub = await activePlan(stripe, customerId, new Set(["price_1TOcX1HzffTezY8204n36Q31"]));
 
-    const subscriptions = await stripe.subscriptions.list({
-      customer: customerId,
-      status: "active",
-      limit: 1,
-    });
-
-    if (subscriptions.data.length === 0) {
+    if (!sub) {
       logStep("No active subscription");
       return new Response(JSON.stringify({ subscribed: false, plan: null }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -64,7 +60,6 @@ serve(async (req) => {
       });
     }
 
-    const sub = subscriptions.data[0];
     const productId = sub.items.data[0].price.product;
     const subscriptionEnd = new Date(sub.current_period_end * 1000).toISOString();
     logStep("Active subscription", { productId, subscriptionEnd });
@@ -72,7 +67,7 @@ serve(async (req) => {
     // Update supplier_profiles plan to 'monthly' if they have an active sub
     await supabaseClient
       .from('supplier_profiles')
-      .update({ plan: 'monthly', lead_credits: 9999 })
+      .update({ plan: 'monthly' })
       .eq('id', user.id);
 
     return new Response(JSON.stringify({

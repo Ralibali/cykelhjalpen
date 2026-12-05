@@ -1,3 +1,4 @@
+import { verifiedMailbox } from '../_shared/customer-mailbox.ts';
 // v2-customer-preferences — token-gated samtyckeshantering för kunder (S8).
 // Kunder är kontolösa: åtkomst sker via ärendets view_token (samma mönster som
 // get-bike-request-by-token). Opt-in lagras som v2_retention_contacts-rad med
@@ -14,8 +15,8 @@ import { z } from 'npm:zod@3'
 import { corsFor } from '../_shared/cors.ts'
 
 const BodySchema = z.discriminatedUnion('action', [
-  z.object({ token: z.string().uuid(), action: z.literal('get') }),
-  z.object({ token: z.string().uuid(), action: z.literal('set'), reminder_opt_in: z.boolean() }),
+  z.object({ token: z.string().uuid(), mailbox: z.string().max(80).optional(), action: z.literal('get') }),
+  z.object({ token: z.string().uuid(), mailbox: z.string().max(80).optional(), action: z.literal('set'), reminder_opt_in: z.boolean() }),
 ])
 
 async function sha256Hex(value: string): Promise<string> {
@@ -49,6 +50,10 @@ Deno.serve(async (req) => {
       .eq('view_token', parsed.data.token)
       .maybeSingle()
     if (!request) return json({ ok: false, error: 'invalid_token' }, 404)
+
+    if (!(await verifiedMailbox(parsed.data.mailbox, request.id, request.customer_email, serviceRoleKey))) {
+      return json({ ok: false, error: 'Öppna bekräftelsen i din e-post för att hantera påminnelser.' }, 403)
+    }
 
     const subjectKey = await sha256Hex(request.customer_email.trim().toLowerCase())
     const { data: contact } = await admin.from('v2_retention_contacts')

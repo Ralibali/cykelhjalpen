@@ -1,3 +1,4 @@
+import { verifyBillingCustomer } from "../_shared/stripe-customer.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
@@ -32,13 +33,14 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    if (customers.data.length === 0) throw new Error("No Stripe customer found");
-
-    const origin = req.headers.get("origin") || "https://updro.se";
+    const { data: supplier, error: lookupError } = await supabaseClient.from("supplier_profiles")
+      .select("stripe_customer_id").eq("id", user.id).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (!supplier?.stripe_customer_id) throw new Error("Kundkoppling saknas.");
+    const customerId = await verifyBillingCustomer(stripe, supplier.stripe_customer_id, user.id);
     const portalSession = await stripe.billingPortal.sessions.create({
-      customer: customers.data[0].id,
-      return_url: `${origin}/dashboard/supplier/fakturering`,
+      customer: customerId,
+      return_url: "https://updro.se/dashboard/supplier/fakturering",
     });
 
     return new Response(JSON.stringify({ url: portalSession.url }), {
