@@ -8,7 +8,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { SERVICE_CITIES, getCykelCity, type CykelCityName } from '@/lib/cykelCities'
 import { trackClick } from '@/hooks/usePageTracking'
 import { useLanguage, useT } from '@/lib/i18n'
-import { openRequestsSummary, summarizeOpenRequestCounts, type OpenRequestCountRow } from '@/lib/openRequestCounts'
+import { useOpenRequestCounts } from '@/lib/useOpenRequestCounts'
+import { openRequestsSummary } from '@/lib/openRequestCounts'
 
 type TeaserRow = {
   repair_category: string
@@ -46,26 +47,14 @@ const CykelOpenRequestsTeaser = ({ trackCta, selectedCity }: Props) => {
     retry: false,
   })
 
-  // Exakta antal per stad; teasern ovan visar bara de 12 senaste ärendena.
-  const { data: countRows } = useQuery({
-    queryKey: ['cykel-open-request-counts'],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_cykel_open_request_counts')
-      if (error) throw error
-      return (data || []) as OpenRequestCountRow[]
-    },
-    staleTime: 5 * 60 * 1000,
-    retry: false,
-  })
-  const counts = summarizeOpenRequestCounts(countRows)
-
+  const { data: counts } = useOpenRequestCounts()
   const rows = data || []
 
   const filtered = cityFilter ? rows.filter((row) => row.city === cityFilter) : rows
 
-  if (isError || rows.length === 0) return null
+  if ((isError || rows.length === 0) && !counts?.total) return null
 
-  const summary = openRequestsSummary(counts, cityFilter, t)
+  const summary = counts && openRequestsSummary(counts, cityFilter, t)
   const targetCity = cityFilter ? getCykelCity(cityFilter) : null
   const registerHref = targetCity ? `/registrera/verkstad?stad=${targetCity.slug}` : '/registrera/verkstad'
 
@@ -79,7 +68,7 @@ const CykelOpenRequestsTeaser = ({ trackCta, selectedCity }: Props) => {
       <div className="text-center mb-8">
         <h2 className="font-display text-3xl md:text-4xl font-bold mb-3">{t('Öppna ärenden just nu')}</h2>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          {t('Ett urval av manuellt granskade cykelärenden som verkstäder kan svara på just nu.')}
+          {t('Antalet gäller öppna ärenden från de senaste 14 dagarna. Här visas exempel från de tolv senaste i alla städer.')}
         </p>
         {summary && (
           <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary" aria-live="polite">
@@ -92,7 +81,7 @@ const CykelOpenRequestsTeaser = ({ trackCta, selectedCity }: Props) => {
       <div className="flex flex-wrap justify-center gap-2 mb-8">
         {['', ...SERVICE_CITIES.map((c) => c.name)].map((city) => {
           const active = cityFilter === city
-          const cityCount = city ? counts.byCity.get(city) ?? 0 : 0
+          const cityCount = city ? counts?.byCity.get(city) ?? 0 : 0
           return (
             <button
               key={city}
@@ -117,14 +106,12 @@ const CykelOpenRequestsTeaser = ({ trackCta, selectedCity }: Props) => {
       </div>
 
       {filtered.length === 0 && (
-        <p className="text-center text-muted-foreground mb-6">{t('Inga öppna ärenden visas i den valda staden just nu.')}</p>
+        <p className="text-center text-muted-foreground mb-6">{t('Inga exempel att visa för det här urvalet.')}</p>
       )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((row, idx) => {
           const when = formatDistanceToNow(new Date(row.created_at), { addSuffix: true, locale: lang === 'en' ? enUS : sv })
-          const relativeLabel =
-            Date.now() - new Date(row.created_at).getTime() < 24 * 60 * 60 * 1000 ? t('idag') : when
           return (
             <div key={`${row.created_at}-${idx}`} className="sticker rounded-2xl bg-card p-5 flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2">
@@ -141,7 +128,7 @@ const CykelOpenRequestsTeaser = ({ trackCta, selectedCity }: Props) => {
                 {row.city}
                 {row.area ? ` · ${row.area}` : ''}
               </p>
-              <p className="text-xs text-muted-foreground mt-auto pt-2">{relativeLabel}</p>
+              <p className="text-xs text-muted-foreground mt-auto pt-2"><time dateTime={row.created_at}>{when}</time></p>
             </div>
           )
         })}

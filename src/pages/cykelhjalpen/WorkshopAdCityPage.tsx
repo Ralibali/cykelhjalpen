@@ -6,13 +6,11 @@ import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
 import Reveal from '@/components/cykelhjalpen/Reveal'
 import { CYKEL_CITIES } from '@/lib/cykelCities'
+import { useOpenRequestCounts } from '@/lib/useOpenRequestCounts'
 import { formatKrFromOre, useV2Pricing } from '@/lib/v2/pricing'
 import {
   CheckCircle2,
-  ShieldCheck,
-  Clock,
   MapPin,
-  BadgeCheck,
   Sparkles,
   Wrench,
   TrendingUp,
@@ -31,18 +29,14 @@ const WorkshopAdCityPage = () => {
   const { citySlug } = useParams<{ citySlug: string }>()
   const city = useMemo(() => CYKEL_CITIES.find((c) => c.slug === citySlug), [citySlug])
   const [stats, setStats] = useState<Stats | null>(null)
-  const [openCount, setOpenCount] = useState<number | null>(null)
+  const { data: counts } = useOpenRequestCounts()
+  const openCount = city && counts?.byCity.get(city.name)
 
   useEffect(() => {
     supabase.rpc('get_cykel_public_stats').then(({ data }) => {
       if (data) setStats(data as unknown as Stats)
     })
-    supabase.rpc('get_cykel_open_requests_teaser').then(({ data }) => {
-      if (Array.isArray(data) && city) {
-        setOpenCount(data.filter((r: { city: string }) => r.city === city.name).length)
-      }
-    })
-  }, [city])
+  }, [])
 
   if (!city) return <Navigate to="/" replace />
 
@@ -54,17 +48,14 @@ const WorkshopAdCityPage = () => {
   const benefits = [
     { icon: Sparkles, title: t('Två gratis leads'), body: t('Dina två första vunna ärenden regleras med gratis-leads när du är godkänd. Fungerar det – fortsätt. Passar det inte – ingen bindning.') },
     { icon: Wrench, title: t('Kunder i {city}', { city: city.name }), body: t('Vi visar dig bara förfrågningar från cyklister i {city} och närområdet. Ingen tid slösas på fel jobb.', { city: city.name }) },
-    { icon: Clock, title: t('Svara på tio sekunder'), body: t('Ring, mejla eller lämna en offert direkt från dashboarden. Kunden ser ditt svar med logotyp och recensioner.') },
     { icon: TrendingUp, title: t('Bara {fee} kr vid vinst', { fee: feeKr }), body: t('Ingen månadskostnad. Ingen provision. Det kostar inget att svara – du betalar bara när kunden väljer dig.') },
-    { icon: ShieldCheck, title: t('Kvalitetsgranskade förfrågningar'), body: t('Varje förfrågan granskas av oss innan den skickas till dig – inga botar, inga skämt, bara riktiga cyklister som behöver hjälp.') },
-    { icon: BadgeCheck, title: t('Bli synlig i sökningar'), body: t('Godkända verkstäder listas på våra stadssidor som rankar högt för sökningar som "cykelreparation {city}".', { city: city.name }) },
   ]
 
   const steps = [
-    { title: t('Anslut din verkstad'), body: t('Fyll i uppgifterna om din verkstad i {city}. Vi granskar och godkänner inom ett dygn.', { city: city.name }) },
+    { title: t('Anslut din verkstad'), body: t('Fyll i verkstadens uppgifter i {city}. Ni får besked när ansökan har granskats.', { city: city.name }) },
     { title: t('Få förfrågningar'), body: t('Vi mejlar (och SMS:ar om du vill) så fort en cyklist i ditt område behöver hjälp.') },
-    { title: t('Svara på det som passar'), body: t('Lämna offert med ett klick – helt kostnadsfritt. Vinner du ärendet kostar det {fee} kr exkl. moms, eller så dras ett gratis-lead.', { fee: feeKr }) },
-    { title: t('Ta jobbet'), body: t('Kunden hör av sig direkt till dig – du fakturerar som vanligt, vi tar ingen provision.') },
+    { title: t('Svara på det som passar'), body: t('Lämna prisförslag och ange när ni kan ta emot cykeln. Om kunden väljer er används en kredit eller så betalar ni {fee} kr exkl. moms.', { fee: feeKr }) },
+    { title: t('Ta jobbet'), body: t('När uppdraget är upplåst kan ni kontakta kunden och avtala om reparationen.') },
   ]
 
   return (
@@ -114,7 +105,7 @@ const WorkshopAdCityPage = () => {
                 </Button>
               </div>
               <p className="text-sm text-muted-foreground mt-5">
-                {t('Två gratis leads när du blir godkänd · Godkännande sker inom ett dygn')}
+                {t('De två första uppdragen ni vinner är gratis.')}
               </p>
             </motion.div>
 
@@ -149,7 +140,7 @@ const WorkshopAdCityPage = () => {
               {[
                 { label: t('Godkända verkstäder'), value: stats.workshops },
                 { label: t('Förfrågningar hittills'), value: stats.requests },
-                ...(openCount && openCount > 0 ? [{ label: t('Öppna jobb i {city}', { city: city.name }), value: openCount }] : []),
+                ...(openCount && openCount > 0 ? [{ label: t('Öppna jobb i {city} från de senaste 14 dagarna', { city: city.name }), value: openCount }] : []),
               ].map((s) => (
                 <div key={s.label} className="sticker rounded-2xl bg-card p-4 md:p-5">
                   <div className="font-display text-2xl md:text-3xl text-primary">{s.value}</div>
@@ -221,7 +212,7 @@ const WorkshopAdCityPage = () => {
                 <Sparkles className="w-4 h-4 text-[hsl(var(--brand-sun))]" /> {t('Ingen bindning · Ingen månadskostnad')}
               </div>
               <div className="font-display text-6xl mb-2">{feeKr} kr</div>
-              <div className="text-background/70 mb-8">{t('per vunnet ärende – att svara är gratis')}</div>
+              <div className="text-background/70 mb-8">{t('exkl. moms per vunnet ärende efter de två första')}</div>
               <ul className="text-left space-y-3 mb-9 max-w-sm mx-auto">
                 {[
                   t('Två gratis leads när du blir godkänd'),
