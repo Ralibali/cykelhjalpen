@@ -14,1224 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      // __V2GEN_TABLES_START__
-      v2_city_clusters: {
-        Row: {
-          active: boolean
-          cluster_slug: string
-          created_at: string
-          name: string
-        }
-        Insert: {
-          active?: boolean
-          cluster_slug: string
-          created_at?: string
-          name: string
-        }
-        Update: {
-          active?: boolean
-          cluster_slug?: string
-          created_at?: string
-          name?: string
-        }
-        Relationships: []
-      }
-      v2_city_configs: {
-        Row: {
-          auto_approve_requests: boolean
-          city_name: string
-          city_slug: string
-          cluster_slug: string | null
-          created_at: string
-          demand_open: boolean
-          directory_indexable: boolean
-          notes: string | null
-          price_index_public: boolean
-          state: Database["public"]["Enums"]["v2_city_state"]
-          target_active_workshops: number
-          updated_at: string
-        }
-        Insert: {
-          auto_approve_requests?: boolean
-          city_name: string
-          city_slug: string
-          cluster_slug?: string | null
-          created_at?: string
-          demand_open?: boolean
-          directory_indexable?: boolean
-          notes?: string | null
-          price_index_public?: boolean
-          state?: Database["public"]["Enums"]["v2_city_state"]
-          target_active_workshops?: number
-          updated_at?: string
-        }
-        Update: {
-          auto_approve_requests?: boolean
-          city_name?: string
-          city_slug?: string
-          cluster_slug?: string | null
-          created_at?: string
-          demand_open?: boolean
-          directory_indexable?: boolean
-          notes?: string | null
-          price_index_public?: boolean
-          state?: Database["public"]["Enums"]["v2_city_state"]
-          target_active_workshops?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_city_configs_cluster_slug_fkey"
-            columns: ["cluster_slug"]
-            isOneToOne: false
-            referencedRelation: "v2_city_clusters"
-            referencedColumns: ["cluster_slug"]
-          },
-        ]
-      }
-      v2_content_pages: {
-        Row: {
-          author_name: string | null
-          author_title: string | null
-          body_markdown: string | null
-          city_slugs: string[]
-          created_at: string
-          data_modules: Json
-          description: string | null
-          host: string
-          id: string
-          indexability: string
-          page_type: string
-          path: string
-          published_at: string | null
-          related_paths: string[]
-          reviewed_at: string | null
-          reviewer_name: string | null
-          reviewer_title: string | null
-          service_categories: string[]
-          status: string
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          author_name?: string | null
-          author_title?: string | null
-          body_markdown?: string | null
-          city_slugs?: string[]
-          created_at?: string
-          data_modules?: Json
-          description?: string | null
-          host?: string
-          id?: string
-          indexability?: string
-          page_type: string
-          path: string
-          published_at?: string | null
-          related_paths?: string[]
-          reviewed_at?: string | null
-          reviewer_name?: string | null
-          reviewer_title?: string | null
-          service_categories?: string[]
-          status?: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          author_name?: string | null
-          author_title?: string | null
-          body_markdown?: string | null
-          city_slugs?: string[]
-          created_at?: string
-          data_modules?: Json
-          description?: string | null
-          host?: string
-          id?: string
-          indexability?: string
-          page_type?: string
-          path?: string
-          published_at?: string | null
-          related_paths?: string[]
-          reviewed_at?: string | null
-          reviewer_name?: string | null
-          reviewer_title?: string | null
-          service_categories?: string[]
-          status?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      v2_entitlement_overrides: {
-        Row: {
-          created_at: string
-          entitlement_key: string
-          expires_at: string | null
-          granted_by: string | null
-          id: string
-          reason: string
-          value: Json
-          workshop_id: string
-        }
-        Insert: {
-          created_at?: string
-          entitlement_key: string
-          expires_at?: string | null
-          granted_by?: string | null
-          id?: string
-          reason: string
-          value?: Json
-          workshop_id: string
-        }
-        Update: {
-          created_at?: string
-          entitlement_key?: string
-          expires_at?: string | null
-          granted_by?: string | null
-          id?: string
-          reason?: string
-          value?: Json
-          workshop_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_entitlement_overrides_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_events: {
-        Row: {
-          actor_id: string | null
-          actor_type: string
-          city_slug: string | null
-          consent_scope: string
-          event_name: string
-          host: string
-          id: number
-          occurred_at: string
-          payload: Json
-          request_id: string | null
-          response_id: string | null
-          session_id: string | null
-          workshop_id: string | null
-        }
-        Insert: {
-          actor_id?: string | null
-          actor_type?: string
-          city_slug?: string | null
-          consent_scope?: string
-          event_name: string
-          host?: string
-          id?: number
-          occurred_at?: string
-          payload?: Json
-          request_id?: string | null
-          response_id?: string | null
-          session_id?: string | null
-          workshop_id?: string | null
-        }
-        Update: {
-          actor_id?: string | null
-          actor_type?: string
-          city_slug?: string | null
-          consent_scope?: string
-          event_name?: string
-          host?: string
-          id?: number
-          occurred_at?: string
-          payload?: Json
-          request_id?: string | null
-          response_id?: string | null
-          session_id?: string | null
-          workshop_id?: string | null
-        }
-        Relationships: []
-      }
-      v2_feature_flags: {
-        Row: {
-          created_at: string
-          description: string
-          enabled: boolean
-          key: string
-          rollout: Json
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          created_at?: string
-          description?: string
-          enabled?: boolean
-          key: string
-          rollout?: Json
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          created_at?: string
-          description?: string
-          enabled?: boolean
-          key?: string
-          rollout?: Json
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
-      }
-      v2_ghosted_lead_claims: {
-        Row: {
-          admin_note: string | null
-          created_at: string
-          customer_unreachable_since: string | null
-          evidence_note: string | null
-          id: string
-          resolved_at: string | null
-          resolved_by: string | null
-          response_id: string
-          status: string
-          updated_at: string
-          workshop_id: string
-        }
-        Insert: {
-          admin_note?: string | null
-          created_at?: string
-          customer_unreachable_since?: string | null
-          evidence_note?: string | null
-          id?: string
-          resolved_at?: string | null
-          resolved_by?: string | null
-          response_id: string
-          status?: string
-          updated_at?: string
-          workshop_id: string
-        }
-        Update: {
-          admin_note?: string | null
-          created_at?: string
-          customer_unreachable_since?: string | null
-          evidence_note?: string | null
-          id?: string
-          resolved_at?: string | null
-          resolved_by?: string | null
-          response_id?: string
-          status?: string
-          updated_at?: string
-          workshop_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_ghosted_lead_claims_response_id_fkey"
-            columns: ["response_id"]
-            isOneToOne: false
-            referencedRelation: "workshop_responses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_ghosted_lead_claims_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_guide_prices: {
-        Row: {
-          bike_type: string | null
-          city_slug: string | null
-          created_at: string
-          id: string
-          label: string
-          price_max_sek: number
-          price_min_sek: number
-          repair_category: string
-          source_note: string | null
-          typical_sek: number | null
-          updated_at: string
-        }
-        Insert: {
-          bike_type?: string | null
-          city_slug?: string | null
-          created_at?: string
-          id?: string
-          label?: string
-          price_max_sek: number
-          price_min_sek: number
-          repair_category: string
-          source_note?: string | null
-          typical_sek?: number | null
-          updated_at?: string
-        }
-        Update: {
-          bike_type?: string | null
-          city_slug?: string | null
-          created_at?: string
-          id?: string
-          label?: string
-          price_max_sek?: number
-          price_min_sek?: number
-          repair_category?: string
-          source_note?: string | null
-          typical_sek?: number | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      v2_job_outcomes: {
-        Row: {
-          completion_evidence: Json
-          created_at: string
-          customer_confirmed_at: string | null
-          customer_invited_at: string | null
-          final_price_sek: number | null
-          id: string
-          invite_count: number
-          request_id: string
-          response_id: string
-          state: Database["public"]["Enums"]["v2_outcome_state"]
-          updated_at: string
-          workshop_id: string
-          workshop_reported_at: string | null
-        }
-        Insert: {
-          completion_evidence?: Json
-          created_at?: string
-          customer_confirmed_at?: string | null
-          customer_invited_at?: string | null
-          final_price_sek?: number | null
-          id?: string
-          invite_count?: number
-          request_id: string
-          response_id: string
-          state?: Database["public"]["Enums"]["v2_outcome_state"]
-          updated_at?: string
-          workshop_id: string
-          workshop_reported_at?: string | null
-        }
-        Update: {
-          completion_evidence?: Json
-          created_at?: string
-          customer_confirmed_at?: string | null
-          customer_invited_at?: string | null
-          final_price_sek?: number | null
-          id?: string
-          invite_count?: number
-          request_id?: string
-          response_id?: string
-          state?: Database["public"]["Enums"]["v2_outcome_state"]
-          updated_at?: string
-          workshop_id?: string
-          workshop_reported_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_job_outcomes_request_id_fkey"
-            columns: ["request_id"]
-            isOneToOne: false
-            referencedRelation: "bike_repair_requests"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_job_outcomes_response_id_fkey"
-            columns: ["response_id"]
-            isOneToOne: false
-            referencedRelation: "workshop_responses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_job_outcomes_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_lifecycle_messages: {
-        Row: {
-          channel: string
-          contact_id: string
-          created_at: string
-          dedupe_key: string
-          id: string
-          kind: string
-          meta: Json
-          scheduled_for: string
-          sent_at: string | null
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          channel: string
-          contact_id: string
-          created_at?: string
-          dedupe_key: string
-          id?: string
-          kind: string
-          meta?: Json
-          scheduled_for: string
-          sent_at?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          channel?: string
-          contact_id?: string
-          created_at?: string
-          dedupe_key?: string
-          id?: string
-          kind?: string
-          meta?: Json
-          scheduled_for?: string
-          sent_at?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_lifecycle_messages_contact_id_fkey"
-            columns: ["contact_id"]
-            isOneToOne: false
-            referencedRelation: "v2_retention_contacts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_maintenance_reminder_rules: {
-        Row: {
-          created_at: string
-          enabled: boolean
-          followup_days: number
-          id: string
-          kind: string
-          notes: string | null
-          remind_after_months: number
-          repair_category: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          enabled?: boolean
-          followup_days?: number
-          id?: string
-          kind?: string
-          notes?: string | null
-          remind_after_months: number
-          repair_category: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          enabled?: boolean
-          followup_days?: number
-          id?: string
-          kind?: string
-          notes?: string | null
-          remind_after_months?: number
-          repair_category?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      v2_nudge_log: {
-        Row: {
-          channel: string
-          created_at: string
-          dedupe_key: string
-          id: string
-          kind: string
-          meta: Json
-          request_id: string | null
-          response_id: string | null
-          sent_count: number
-          workshop_id: string | null
-        }
-        Insert: {
-          channel?: string
-          created_at?: string
-          dedupe_key: string
-          id?: string
-          kind: string
-          meta?: Json
-          request_id?: string | null
-          response_id?: string | null
-          sent_count?: number
-          workshop_id?: string | null
-        }
-        Update: {
-          channel?: string
-          created_at?: string
-          dedupe_key?: string
-          id?: string
-          kind?: string
-          meta?: Json
-          request_id?: string | null
-          response_id?: string | null
-          sent_count?: number
-          workshop_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_nudge_log_request_id_fkey"
-            columns: ["request_id"]
-            isOneToOne: false
-            referencedRelation: "bike_repair_requests"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_nudge_log_response_id_fkey"
-            columns: ["response_id"]
-            isOneToOne: false
-            referencedRelation: "workshop_responses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_nudge_log_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_plans: {
-        Row: {
-          active: boolean
-          code: string
-          created_at: string
-          currency: string
-          entitlements: Json
-          name: string
-          price_ore_monthly: number
-          stripe_price_id: string | null
-          trial_days: number
-          updated_at: string
-        }
-        Insert: {
-          active?: boolean
-          code: string
-          created_at?: string
-          currency?: string
-          entitlements?: Json
-          name: string
-          price_ore_monthly?: number
-          stripe_price_id?: string | null
-          trial_days?: number
-          updated_at?: string
-        }
-        Update: {
-          active?: boolean
-          code?: string
-          created_at?: string
-          currency?: string
-          entitlements?: Json
-          name?: string
-          price_ore_monthly?: number
-          stripe_price_id?: string | null
-          trial_days?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      v2_price_index_stats: {
-        Row: {
-          city_slug: string
-          computed_at: string
-          confidence: Database["public"]["Enums"]["v2_price_confidence"]
-          id: string
-          max_sek: number | null
-          median_sek: number | null
-          min_sek: number | null
-          outliers_removed: number
-          p25_sek: number | null
-          p75_sek: number | null
-          repair_category: string
-          sample_count: number
-          source: string
-          window_end: string
-          window_start: string
-        }
-        Insert: {
-          city_slug: string
-          computed_at?: string
-          confidence?: Database["public"]["Enums"]["v2_price_confidence"]
-          id?: string
-          max_sek?: number | null
-          median_sek?: number | null
-          min_sek?: number | null
-          outliers_removed?: number
-          p25_sek?: number | null
-          p75_sek?: number | null
-          repair_category: string
-          sample_count?: number
-          source?: string
-          window_end: string
-          window_start: string
-        }
-        Update: {
-          city_slug?: string
-          computed_at?: string
-          confidence?: Database["public"]["Enums"]["v2_price_confidence"]
-          id?: string
-          max_sek?: number | null
-          median_sek?: number | null
-          min_sek?: number | null
-          outliers_removed?: number
-          p25_sek?: number | null
-          p75_sek?: number | null
-          repair_category?: string
-          sample_count?: number
-          source?: string
-          window_end?: string
-          window_start?: string
-        }
-        Relationships: []
-      }
-      v2_pricing_config: {
-        Row: {
-          active: boolean
-          amount_ore: number
-          commission_bps: number
-          created_at: string
-          credit_pack_max: number
-          credit_pack_min: number
-          credit_unit_ore: number
-          currency: string
-          effective_from: string
-          free_wins_on_signup: number
-          key: string
-          notes: string | null
-          vat_rate: number
-        }
-        Insert: {
-          active?: boolean
-          amount_ore: number
-          commission_bps?: number
-          created_at?: string
-          credit_pack_max?: number
-          credit_pack_min?: number
-          credit_unit_ore?: number
-          currency?: string
-          effective_from?: string
-          free_wins_on_signup?: number
-          key: string
-          notes?: string | null
-          vat_rate?: number
-        }
-        Update: {
-          active?: boolean
-          amount_ore?: number
-          commission_bps?: number
-          created_at?: string
-          credit_pack_max?: number
-          credit_pack_min?: number
-          credit_unit_ore?: number
-          currency?: string
-          effective_from?: string
-          free_wins_on_signup?: number
-          key?: string
-          notes?: string | null
-          vat_rate?: number
-        }
-        Relationships: []
-      }
-      v2_pricing_experiments: {
-        Row: {
-          active: boolean
-          created_at: string
-          ended_at: string | null
-          key: string
-          started_at: string | null
-          updated_at: string
-          variants: Json
-        }
-        Insert: {
-          active?: boolean
-          created_at?: string
-          ended_at?: string | null
-          key: string
-          started_at?: string | null
-          updated_at?: string
-          variants: Json
-        }
-        Update: {
-          active?: boolean
-          created_at?: string
-          ended_at?: string | null
-          key?: string
-          started_at?: string | null
-          updated_at?: string
-          variants?: Json
-        }
-        Relationships: []
-      }
-      v2_rescue_actions: {
-        Row: {
-          action_type: string
-          created_at: string
-          id: string
-          meta: Json
-          reason: string | null
-          request_id: string
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          action_type: string
-          created_at?: string
-          id?: string
-          meta?: Json
-          reason?: string | null
-          request_id: string
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          action_type?: string
-          created_at?: string
-          id?: string
-          meta?: Json
-          reason?: string | null
-          request_id?: string
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_rescue_actions_request_id_fkey"
-            columns: ["request_id"]
-            isOneToOne: false
-            referencedRelation: "bike_repair_requests"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_retention_contacts: {
-        Row: {
-          consent_at: string
-          consent_basis: string
-          created_at: string
-          id: string
-          last_contacted_at: string | null
-          lifecycle_stage: string
-          subject_key: string
-          subject_type: string
-          unsubscribe_token: string
-          unsubscribed_at: string | null
-          updated_at: string
-          workshop_id: string | null
-        }
-        Insert: {
-          consent_at?: string
-          consent_basis: string
-          created_at?: string
-          id?: string
-          last_contacted_at?: string | null
-          lifecycle_stage?: string
-          subject_key: string
-          subject_type: string
-          unsubscribe_token?: string
-          unsubscribed_at?: string | null
-          updated_at?: string
-          workshop_id?: string | null
-        }
-        Update: {
-          consent_at?: string
-          consent_basis?: string
-          created_at?: string
-          id?: string
-          last_contacted_at?: string | null
-          lifecycle_stage?: string
-          subject_key?: string
-          subject_type?: string
-          unsubscribe_token?: string
-          unsubscribed_at?: string | null
-          updated_at?: string
-          workshop_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_retention_contacts_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_reviews: {
-        Row: {
-          author_token_hash: string
-          body: string | null
-          created_at: string
-          customer_email_hash: string
-          id: string
-          moderated_at: string | null
-          moderated_by: string | null
-          moderation_note: string | null
-          outcome_id: string
-          rating: number
-          request_id: string
-          state: Database["public"]["Enums"]["v2_review_state"]
-          updated_at: string
-          workshop_id: string
-          workshop_responded_at: string | null
-          workshop_response: string | null
-        }
-        Insert: {
-          author_token_hash: string
-          body?: string | null
-          created_at?: string
-          customer_email_hash: string
-          id?: string
-          moderated_at?: string | null
-          moderated_by?: string | null
-          moderation_note?: string | null
-          outcome_id: string
-          rating: number
-          request_id: string
-          state?: Database["public"]["Enums"]["v2_review_state"]
-          updated_at?: string
-          workshop_id: string
-          workshop_responded_at?: string | null
-          workshop_response?: string | null
-        }
-        Update: {
-          author_token_hash?: string
-          body?: string | null
-          created_at?: string
-          customer_email_hash?: string
-          id?: string
-          moderated_at?: string | null
-          moderated_by?: string | null
-          moderation_note?: string | null
-          outcome_id?: string
-          rating?: number
-          request_id?: string
-          state?: Database["public"]["Enums"]["v2_review_state"]
-          updated_at?: string
-          workshop_id?: string
-          workshop_responded_at?: string | null
-          workshop_response?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_reviews_outcome_id_fkey"
-            columns: ["outcome_id"]
-            isOneToOne: false
-            referencedRelation: "v2_job_outcomes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_reviews_request_id_fkey"
-            columns: ["request_id"]
-            isOneToOne: false
-            referencedRelation: "bike_repair_requests"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_reviews_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_service_orders: {
-        Row: {
-          bike: string
-          create_request: Json
-          created_at: string
-          customer: Json
-          description: string
-          frame_number: string | null
-          history: Json
-          id: string
-          quotes: Json
-          revision: number
-          source_response_id: string | null
-          status: string
-          token_expires_at: string | null
-          token_hash: string | null
-          updated_at: string
-          workshop_id: string
-        }
-        Insert: {
-          bike: string
-          create_request: Json
-          created_at?: string
-          customer: Json
-          description: string
-          frame_number?: string | null
-          history?: Json
-          id: string
-          quotes?: Json
-          revision?: number
-          source_response_id?: string | null
-          status?: string
-          token_expires_at?: string | null
-          token_hash?: string | null
-          updated_at?: string
-          workshop_id: string
-        }
-        Update: {
-          bike?: string
-          create_request?: Json
-          created_at?: string
-          customer?: Json
-          description?: string
-          frame_number?: string | null
-          history?: Json
-          id?: string
-          quotes?: Json
-          revision?: number
-          source_response_id?: string | null
-          status?: string
-          token_expires_at?: string | null
-          token_hash?: string | null
-          updated_at?: string
-          workshop_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_service_orders_source_response_id_fkey"
-            columns: ["source_response_id"]
-            isOneToOne: false
-            referencedRelation: "workshop_responses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "v2_service_orders_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_supply_snapshots: {
-        Row: {
-          active_workshops: number
-          approved_workshops: number
-          captured_on: string
-          city_slug: string
-          created_at: string
-          fill_rate: number | null
-          id: string
-          median_hours_to_first_quote: number | null
-          quotes_30d: number
-          requests_30d: number
-        }
-        Insert: {
-          active_workshops?: number
-          approved_workshops?: number
-          captured_on: string
-          city_slug: string
-          created_at?: string
-          fill_rate?: number | null
-          id?: string
-          median_hours_to_first_quote?: number | null
-          quotes_30d?: number
-          requests_30d?: number
-        }
-        Update: {
-          active_workshops?: number
-          approved_workshops?: number
-          captured_on?: string
-          city_slug?: string
-          created_at?: string
-          fill_rate?: number | null
-          id?: string
-          median_hours_to_first_quote?: number | null
-          quotes_30d?: number
-          requests_30d?: number
-        }
-        Relationships: []
-      }
-      v2_workshop_notification_prefs: {
-        Row: {
-          created_at: string
-          digest_enabled: boolean
-          performance_enabled: boolean
-          profile_nudge_enabled: boolean
-          review_notifications_enabled: boolean
-          seasonal_enabled: boolean
-          sms_enabled: boolean
-          updated_at: string
-          workshop_id: string
-        }
-        Insert: {
-          created_at?: string
-          digest_enabled?: boolean
-          performance_enabled?: boolean
-          profile_nudge_enabled?: boolean
-          review_notifications_enabled?: boolean
-          seasonal_enabled?: boolean
-          sms_enabled?: boolean
-          updated_at?: string
-          workshop_id: string
-        }
-        Update: {
-          created_at?: string
-          digest_enabled?: boolean
-          performance_enabled?: boolean
-          profile_nudge_enabled?: boolean
-          review_notifications_enabled?: boolean
-          seasonal_enabled?: boolean
-          sms_enabled?: boolean
-          updated_at?: string
-          workshop_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_workshop_notification_prefs_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_workshop_onboarding: {
-        Row: {
-          created_at: string
-          last_nudge_at: string | null
-          notes: string | null
-          state: string
-          state_changed_at: string
-          updated_at: string
-          workshop_id: string
-        }
-        Insert: {
-          created_at?: string
-          last_nudge_at?: string | null
-          notes?: string | null
-          state?: string
-          state_changed_at?: string
-          updated_at?: string
-          workshop_id: string
-        }
-        Update: {
-          created_at?: string
-          last_nudge_at?: string | null
-          notes?: string | null
-          state?: string
-          state_changed_at?: string
-          updated_at?: string
-          workshop_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_workshop_onboarding_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_workshop_review_stats: {
-        Row: {
-          avg_rating: number | null
-          last_published_at: string | null
-          published_count: number
-          recent_avg_90d: number | null
-          updated_at: string
-          workshop_id: string
-        }
-        Insert: {
-          avg_rating?: number | null
-          last_published_at?: string | null
-          published_count?: number
-          recent_avg_90d?: number | null
-          updated_at?: string
-          workshop_id: string
-        }
-        Update: {
-          avg_rating?: number | null
-          last_published_at?: string | null
-          published_count?: number
-          recent_avg_90d?: number | null
-          updated_at?: string
-          workshop_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_workshop_review_stats_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      v2_workshop_subscriptions: {
-        Row: {
-          cancelled_at: string | null
-          created_at: string
-          current_period_end: string | null
-          granted_by_admin: boolean
-          id: string
-          override_reason: string | null
-          plan_code: string
-          status: string
-          stripe_customer_id: string | null
-          stripe_subscription_id: string | null
-          trial_ends_at: string | null
-          updated_at: string
-          workshop_id: string
-        }
-        Insert: {
-          cancelled_at?: string | null
-          created_at?: string
-          current_period_end?: string | null
-          granted_by_admin?: boolean
-          id?: string
-          override_reason?: string | null
-          plan_code: string
-          status?: string
-          stripe_customer_id?: string | null
-          stripe_subscription_id?: string | null
-          trial_ends_at?: string | null
-          updated_at?: string
-          workshop_id: string
-        }
-        Update: {
-          cancelled_at?: string | null
-          created_at?: string
-          current_period_end?: string | null
-          granted_by_admin?: boolean
-          id?: string
-          override_reason?: string | null
-          plan_code?: string
-          status?: string
-          stripe_customer_id?: string | null
-          stripe_subscription_id?: string | null
-          trial_ends_at?: string | null
-          updated_at?: string
-          workshop_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "v2_workshop_subscriptions_plan_code_fkey"
-            columns: ["plan_code"]
-            isOneToOne: false
-            referencedRelation: "v2_plans"
-            referencedColumns: ["code"]
-          },
-          {
-            foreignKeyName: "v2_workshop_subscriptions_workshop_id_fkey"
-            columns: ["workshop_id"]
-            isOneToOne: false
-            referencedRelation: "workshops"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      // __V2GEN_TABLES_END__
       article_queue: {
         Row: {
           article_type: string
@@ -1254,6 +36,7 @@ export type Database = {
           updated_at: string
           why_this_topic: string | null
         }
+        ComputedFields: never
         Insert: {
           article_type?: string
           category: string
@@ -1328,7 +111,7 @@ export type Database = {
           category: string
           city: string | null
           created_at: string
-          faq: Json
+          faq: NonNullable<Json>
           generated_by: string | null
           h1: string
           id: string
@@ -1337,14 +120,15 @@ export type Database = {
           meta_title: string
           published_date: string
           read_time_minutes: number | null
-          related_links: Json
-          sections: Json
+          related_links: NonNullable<Json>
+          sections: NonNullable<Json>
           slug: string
           status: string
           target_keyword: string | null
           updated_at: string
           updated_date: string
         }
+        ComputedFields: never
         Insert: {
           article_type?: string
           author_name?: string
@@ -1352,7 +136,7 @@ export type Database = {
           category: string
           city?: string | null
           created_at?: string
-          faq?: Json
+          faq?: NonNullable<Json>
           generated_by?: string | null
           h1: string
           id?: string
@@ -1361,8 +145,8 @@ export type Database = {
           meta_title: string
           published_date?: string
           read_time_minutes?: number | null
-          related_links?: Json
-          sections?: Json
+          related_links?: NonNullable<Json>
+          sections?: NonNullable<Json>
           slug: string
           status?: string
           target_keyword?: string | null
@@ -1376,7 +160,7 @@ export type Database = {
           category?: string
           city?: string | null
           created_at?: string
-          faq?: Json
+          faq?: NonNullable<Json>
           generated_by?: string | null
           h1?: string
           id?: string
@@ -1385,8 +169,8 @@ export type Database = {
           meta_title?: string
           published_date?: string
           read_time_minutes?: number | null
-          related_links?: Json
-          sections?: Json
+          related_links?: NonNullable<Json>
+          sections?: NonNullable<Json>
           slug?: string
           status?: string
           target_keyword?: string | null
@@ -1405,6 +189,7 @@ export type Database = {
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
@@ -1442,9 +227,6 @@ export type Database = {
       }
       bike_repair_requests: {
         Row: {
-          // __V2GEN_COLS_bike_repair_requests_Row_START__
-          reselection_count: number
-          // __V2GEN_COLS_bike_repair_requests_Row_END__
           admin_status: string
           approved_at: string | null
           area: string | null
@@ -1470,10 +252,8 @@ export type Database = {
           view_token: string
           wants_pickup: boolean
         }
+        ComputedFields: never
         Insert: {
-          // __V2GEN_COLS_bike_repair_requests_Insert_START__
-          reselection_count?: number
-          // __V2GEN_COLS_bike_repair_requests_Insert_END__
           admin_status?: string
           approved_at?: string | null
           area?: string | null
@@ -1500,9 +280,6 @@ export type Database = {
           wants_pickup?: boolean
         }
         Update: {
-          // __V2GEN_COLS_bike_repair_requests_Update_START__
-          reselection_count?: number
-          // __V2GEN_COLS_bike_repair_requests_Update_END__
           admin_status?: string
           approved_at?: string | null
           area?: string | null
@@ -1537,6 +314,7 @@ export type Database = {
           image_url: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1576,6 +354,7 @@ export type Database = {
           path: string
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           element_text?: string | null
@@ -1605,6 +384,7 @@ export type Database = {
           reason: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           contact_type: string
@@ -1632,6 +412,7 @@ export type Database = {
           reason: string | null
           workshop_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           amount?: number
@@ -1663,6 +444,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           content: string
@@ -1709,6 +491,7 @@ export type Database = {
           text_body: string | null
           to_emails: string[]
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -1770,6 +553,7 @@ export type Database = {
           stripe_session_id: string | null
           workshop_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -1838,6 +622,7 @@ export type Database = {
           updated_at: string
           workshop_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_ore: number
           created_at?: string
@@ -1882,6 +667,7 @@ export type Database = {
           receiver_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string | null
@@ -1945,6 +731,7 @@ export type Database = {
           id: string
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1968,12 +755,13 @@ export type Database = {
           id: string
           idempotency_key: string
           last_attempt_at: string | null
-          payload: Json
+          payload: NonNullable<Json>
           provider: string | null
           recipient: string
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           channel: string
@@ -1982,7 +770,7 @@ export type Database = {
           id?: string
           idempotency_key: string
           last_attempt_at?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           provider?: string | null
           recipient: string
           status?: string
@@ -1996,7 +784,7 @@ export type Database = {
           id?: string
           idempotency_key?: string
           last_attempt_at?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           provider?: string | null
           recipient?: string
           status?: string
@@ -2015,6 +803,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2066,6 +855,7 @@ export type Database = {
           supplier_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           attachment_url?: string | null
           created_at?: string | null
@@ -2141,6 +931,7 @@ export type Database = {
           subject: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -2207,6 +998,7 @@ export type Database = {
           prospect_id: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           clicked_at?: string
@@ -2247,6 +1039,7 @@ export type Database = {
           referrer: string | null
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_type?: string | null
@@ -2280,6 +1073,7 @@ export type Database = {
           role: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           city?: string | null
@@ -2328,6 +1122,7 @@ export type Database = {
           updated_at: string | null
           view_count: number | null
         }
+        ComputedFields: never
         Insert: {
           budget_range?: string | null
           buyer_id: string
@@ -2387,11 +1182,12 @@ export type Database = {
           id: string
           prospect_id: string
           raw_excerpt: string | null
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           search_term: string | null
           source_type: string
           source_url: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -2399,7 +1195,7 @@ export type Database = {
           id?: string
           prospect_id: string
           raw_excerpt?: string | null
-          raw_payload?: Json
+          raw_payload?: NonNullable<Json>
           search_term?: string | null
           source_type: string
           source_url?: string | null
@@ -2411,7 +1207,7 @@ export type Database = {
           id?: string
           prospect_id?: string
           raw_excerpt?: string | null
-          raw_payload?: Json
+          raw_payload?: NonNullable<Json>
           search_term?: string | null
           source_type?: string
           source_url?: string | null
@@ -2436,6 +1232,7 @@ export type Database = {
           referrer_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           credits_awarded?: boolean | null
@@ -2495,6 +1292,7 @@ export type Database = {
           rating: number
           supplier_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           comment?: string | null
@@ -2567,6 +1365,7 @@ export type Database = {
           text_body: string
           to_emails: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2625,6 +1424,7 @@ export type Database = {
           stripe_event_id: string
           supplier_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_sek?: number | null
           created_at?: string | null
@@ -2695,6 +1495,7 @@ export type Database = {
           trial_leads_used: number | null
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           avg_rating?: number | null
           bio?: string | null
@@ -2788,6 +1589,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           entity_id: string
@@ -2822,6 +1624,7 @@ export type Database = {
           type: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           content_summary?: string | null
           created_at?: string
@@ -2850,6 +1653,7 @@ export type Database = {
           supplier_id: string
           used_trial_credit: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2888,6 +1692,110 @@ export type Database = {
           },
         ]
       }
+      v2_feature_flags: {
+        Row: {
+          created_at: string
+          description: string
+          enabled: boolean
+          key: string
+          rollout: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          enabled?: boolean
+          key: string
+          rollout?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          enabled?: boolean
+          key?: string
+          rollout?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      v2_service_orders: {
+        Row: {
+          bike: string
+          create_request: NonNullable<Json>
+          created_at: string
+          customer: NonNullable<Json>
+          description: string
+          frame_number: string | null
+          history: NonNullable<Json>
+          id: string
+          quotes: NonNullable<Json>
+          revision: number
+          source_response_id: string | null
+          status: string
+          token_expires_at: string | null
+          token_hash: string | null
+          updated_at: string
+          workshop_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bike: string
+          create_request: NonNullable<Json>
+          created_at?: string
+          customer: NonNullable<Json>
+          description: string
+          frame_number?: string | null
+          history?: NonNullable<Json>
+          id: string
+          quotes?: NonNullable<Json>
+          revision?: number
+          source_response_id?: string | null
+          status?: string
+          token_expires_at?: string | null
+          token_hash?: string | null
+          updated_at?: string
+          workshop_id: string
+        }
+        Update: {
+          bike?: string
+          create_request?: NonNullable<Json>
+          created_at?: string
+          customer?: NonNullable<Json>
+          description?: string
+          frame_number?: string | null
+          history?: NonNullable<Json>
+          id?: string
+          quotes?: NonNullable<Json>
+          revision?: number
+          source_response_id?: string | null
+          status?: string
+          token_expires_at?: string | null
+          token_hash?: string | null
+          updated_at?: string
+          workshop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "v2_service_orders_source_response_id_fkey"
+            columns: ["source_response_id"]
+            isOneToOne: true
+            referencedRelation: "workshop_responses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "v2_service_orders_workshop_id_fkey"
+            columns: ["workshop_id"]
+            isOneToOne: false
+            referencedRelation: "workshops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workshop_prospects: {
         Row: {
           address: string | null
@@ -2917,6 +1825,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           ai_summary?: string | null
@@ -2994,6 +1903,7 @@ export type Database = {
           used_at: string | null
           workshop_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -3040,18 +1950,11 @@ export type Database = {
       }
       workshop_responses: {
         Row: {
-          // __V2GEN_COLS_workshop_responses_Row_START__
-          ghosted_claim_status: string | null
-          stalled_at: string | null
-          winner_reminded_at: string | null
-          won_at: string | null
-          // __V2GEN_COLS_workshop_responses_Row_END__
           can_pickup: boolean
           created_at: string
           estimated_price_max: number | null
           estimated_price_min: number | null
           estimated_time: string | null
-          available_from_local: string | null
           id: string
           message: string
           paid: boolean
@@ -3061,19 +1964,13 @@ export type Database = {
           used_free_lead: boolean
           workshop_id: string
         }
+        ComputedFields: never
         Insert: {
-          // __V2GEN_COLS_workshop_responses_Insert_START__
-          ghosted_claim_status?: string | null
-          stalled_at?: string | null
-          winner_reminded_at?: string | null
-          won_at?: string | null
-          // __V2GEN_COLS_workshop_responses_Insert_END__
           can_pickup?: boolean
           created_at?: string
           estimated_price_max?: number | null
           estimated_price_min?: number | null
           estimated_time?: string | null
-          available_from_local?: string | null
           id?: string
           message: string
           paid?: boolean
@@ -3084,18 +1981,11 @@ export type Database = {
           workshop_id: string
         }
         Update: {
-          // __V2GEN_COLS_workshop_responses_Update_START__
-          ghosted_claim_status?: string | null
-          stalled_at?: string | null
-          winner_reminded_at?: string | null
-          won_at?: string | null
-          // __V2GEN_COLS_workshop_responses_Update_END__
           can_pickup?: boolean
           created_at?: string
           estimated_price_max?: number | null
           estimated_price_min?: number | null
           estimated_time?: string | null
-          available_from_local?: string | null
           id?: string
           message?: string
           paid?: boolean
@@ -3131,13 +2021,6 @@ export type Database = {
       }
       workshops: {
         Row: {
-          // __V2GEN_COLS_workshops_Row_START__
-          bio_short: string | null
-          cluster_opt_in: boolean
-          onboarding_state: string
-          public_profile_opt_in: boolean
-          service_area_mode: string
-          // __V2GEN_COLS_workshops_Row_END__
           address: string | null
           approved: boolean
           areas_served: string[] | null
@@ -3170,14 +2053,8 @@ export type Database = {
           user_id: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
-          // __V2GEN_COLS_workshops_Insert_START__
-          bio_short?: string | null
-          cluster_opt_in?: boolean
-          onboarding_state?: string
-          public_profile_opt_in?: boolean
-          service_area_mode?: string
-          // __V2GEN_COLS_workshops_Insert_END__
           address?: string | null
           approved?: boolean
           areas_served?: string[] | null
@@ -3211,13 +2088,6 @@ export type Database = {
           website?: string | null
         }
         Update: {
-          // __V2GEN_COLS_workshops_Update_START__
-          bio_short?: string | null
-          cluster_opt_in?: boolean
-          onboarding_state?: string
-          public_profile_opt_in?: boolean
-          service_area_mode?: string
-          // __V2GEN_COLS_workshops_Update_END__
           address?: string | null
           approved?: boolean
           areas_served?: string[] | null
@@ -3254,62 +2124,6 @@ export type Database = {
       }
     }
     Views: {
-      // __V2GEN_VIEWS_START__
-      v2_public_workshop_directory: {
-        Row: {
-          areas_served: string[] | null
-          avg_rating: number | null
-          bio_short: string | null
-          city: string | null
-          city_slug: string | null
-          cluster_slug: string | null
-          company_name: string | null
-          created_year: number | null
-          last_review_at: string | null
-          logo_url: string | null
-          published_review_count: number | null
-          services: string[] | null
-          slug: string | null
-          website: string | null
-          workshop_id: string | null
-        }
-        Insert: {
-          areas_served?: string[] | null
-          avg_rating?: number | null
-          bio_short?: string | null
-          city?: string | null
-          city_slug?: string | null
-          cluster_slug?: string | null
-          company_name?: string | null
-          created_year?: number | null
-          last_review_at?: string | null
-          logo_url?: string | null
-          published_review_count?: number | null
-          services?: string[] | null
-          slug?: string | null
-          website?: string | null
-          workshop_id?: string | null
-        }
-        Update: {
-          areas_served?: string[] | null
-          avg_rating?: number | null
-          bio_short?: string | null
-          city?: string | null
-          city_slug?: string | null
-          cluster_slug?: string | null
-          company_name?: string | null
-          created_year?: number | null
-          last_review_at?: string | null
-          logo_url?: string | null
-          published_review_count?: number | null
-          services?: string[] | null
-          slug?: string | null
-          website?: string | null
-          workshop_id?: string | null
-        }
-        Relationships: []
-      }
-      // __V2GEN_VIEWS_END__
       bike_requests_for_workshops: {
         Row: {
           already_responded: boolean | null
@@ -3329,6 +2143,7 @@ export type Database = {
           urgency: string | null
           wants_pickup: boolean | null
         }
+        ComputedFields: never
         Insert: {
           already_responded?: never
           area?: string | null
@@ -3393,6 +2208,7 @@ export type Database = {
           slug: string | null
           website_url: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "supplier_profiles_id_fkey"
@@ -3419,6 +2235,7 @@ export type Database = {
           id: string | null
           role: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           city?: string | null
@@ -3464,6 +2281,7 @@ export type Database = {
           slug: string | null
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           avg_rating?: number | null
           bio?: string | null
@@ -3535,86 +2353,6 @@ export type Database = {
       }
     }
     Functions: {
-      // __V2GEN_FUNCTIONS_START__
-      v2_assign_public_slug: {
-        Args: Record<PropertyKey, never>
-        Returns: unknown
-      }
-      v2_emit_client_event: {
-        Args: {
-          p_consent_scope?: string
-          p_event_name: string
-          p_payload?: Json
-          p_session_id?: string
-        }
-        Returns: Json
-      }
-      v2_generate_workshop_slug: {
-        Args: { p_company_name: string; p_workshop_id: string }
-        Returns: string
-      }
-      v2_get_price_index: {
-        Args: {
-          p_category?: string
-          p_city_slug: string
-        }
-        Returns: Json
-      }
-      v2_get_public_directory: {
-        Args: {
-          p_area?: string
-          p_city_slug?: string
-          p_service?: string
-        }
-        Returns: Json
-      }
-      v2_refresh_workshop_review_stats: {
-        Args: Record<PropertyKey, never>
-        Returns: unknown
-      }
-      v2_reselect_bike_winner: {
-        Args: { p_request_id: string; p_response_id: string }
-        Returns: {
-          previous_response_id: string
-          winner_workshop_id: string
-        }[]
-      }
-      v2_service_order_customer: {
-        Args: {
-          p_action?: string
-          p_confirmed?: boolean
-          p_decision?: string
-          p_name?: string
-          p_token: string
-          p_version?: number
-        }
-        Returns: Json
-      }
-      v2_service_order_owner: {
-        Args: {
-          p_action: string
-          p_data?: Json
-          p_id: string
-          p_revision?: number
-        }
-        Returns: Json
-      }
-      v2_set_public_profile: {
-        Args: {
-          p_bio_short?: string
-          p_opt_in?: boolean
-        }
-        Returns: Json
-      }
-      v2_set_won_at: {
-        Args: Record<PropertyKey, never>
-        Returns: unknown
-      }
-      v2_slugify: {
-        Args: { p_value: string }
-        Returns: string
-      }
-      // __V2GEN_FUNCTIONS_END__
       choose_bike_winner: {
         Args: { p_request_id: string; p_response_id: string }
         Returns: {
@@ -3631,7 +2369,7 @@ export type Database = {
         }[]
       }
       get_cykel_open_requests_teaser: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           area: string
           bike_type: string
@@ -3641,16 +2379,8 @@ export type Database = {
           urgency: string
         }[]
       }
-      get_cykel_open_request_counts: {
-        Args: never
-        Returns: {
-          city: string
-          latest_at: string
-          open_count: number
-        }[]
-      }
       get_cykel_price_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           price_high: number
           price_low: number
@@ -3659,7 +2389,10 @@ export type Database = {
           sample_count: number
         }[]
       }
-      get_cykel_public_stats: { Args: never; Returns: Json }
+      get_cykel_public_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_workshop_id: { Args: { _user_id: string }; Returns: string }
       grant_lead_credits: {
         Args: { p_quantity: number; p_workshop_id: string }
@@ -3761,14 +2494,29 @@ export type Database = {
               view_token: string
             }[]
           }
+      v2_service_order_customer: {
+        Args: {
+          p_action?: string
+          p_confirmed?: boolean
+          p_decision?: string
+          p_name?: string
+          p_token: string
+          p_version?: number
+        }
+        Returns: Json
+      }
+      v2_service_order_owner: {
+        Args: {
+          p_action: string
+          p_data?: Json
+          p_id: string
+          p_revision?: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
-      // __V2GEN_ENUMS_START__
-      v2_city_state: "RESEARCH" | "SUPPLY_BUILDING" | "LIMITED" | "ACTIVE" | "PAUSED"
-      v2_outcome_state: "pending" | "reported_by_workshop" | "confirmed_by_customer" | "completed" | "no_show" | "cancelled" | "disputed" | "expired"
-      v2_price_confidence: "insufficient" | "low" | "medium" | "high"
-      v2_review_state: "submitted" | "verified" | "published" | "flagged" | "rejected" | "removed"
-      // __V2GEN_ENUMS_END__
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3895,13 +2643,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      // __V2GEN_CONSTANTS_START__
-      v2_city_state: ["RESEARCH", "SUPPLY_BUILDING", "LIMITED", "ACTIVE", "PAUSED"],
-      v2_outcome_state: ["pending", "reported_by_workshop", "confirmed_by_customer", "completed", "no_show", "cancelled", "disputed", "expired"],
-      v2_price_confidence: ["insufficient", "low", "medium", "high"],
-      v2_review_state: ["submitted", "verified", "published", "flagged", "rejected", "removed"],
-      // __V2GEN_CONSTANTS_END__
-    },
+    Enums: {},
   },
 } as const
