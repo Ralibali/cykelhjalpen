@@ -5,7 +5,7 @@
  * The router runs with basename "/en" on English URLs, so the values below are the
  * *in-router* paths for the English version.
  */
-import { CYKEL_SEO_PAGES } from '@/lib/cykelSeoPages'
+import { LOCAL_GUIDE_SLUGS } from '@/lib/seoRouteManifest'
 
 export const EN_PREFIX = '/en'
 
@@ -18,7 +18,7 @@ const CORE_ROUTES: Record<string, string> = {
 export const SV_TO_EN_ROUTES: Record<string, string> = {
   ...CORE_ROUTES,
   // Every local SEO page (city hubs, services and districts) has an English twin.
-  ...Object.fromEntries(CYKEL_SEO_PAGES.map((p) => [`/${p.slug}`, `/${p.enSlug}`])),
+  ...Object.fromEntries(LOCAL_GUIDE_SLUGS.map((p) => [`/${p.slug}`, `/${p.enSlug}`])),
 
 }
 

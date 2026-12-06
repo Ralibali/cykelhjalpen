@@ -92,18 +92,12 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
   if (route.city) {
     const city = CYKEL_CITIES.find((item) => item.name === route.city)
     if (city && route.path === cityLandingPath(city.name)) {
-      // Norrköping has 0 quotes. Do not promise jämförelse/prisförslag in first-byte title.
-      const title = city.name === 'Norrköping'
-        ? 'Cykelverkstad Norrköping – tillgänglighet beror på aktiva partners'
-        : route.title
       const example = linkopingRepairExample
       const linkopingGuideLink = city.name === 'Linköping'
         ? [{ label: 'Mall: så beskriver du cykelfelet', href: '/blogg/beskriv-cykelfel-verkstad-mall' }, { label: example.label, href: example.href }]
         : []
       return {
         ...route,
-        title,
-        description: `Behöver du cykelverkstad i ${city.name}? Beskriv problemet gratis. Anslutna verkstäder kan svara med pris och möjlig tid när de har kapacitet.`,
         sections: [
           { h2: `Cykelhjälp i ${city.name}`, body: `${city.localIntro} Ange område eller postnummer så kan verkstaden själv bedöma avstånd och möjlig tid.` },
           { h2: 'Aktuell tillgänglighet', body: marketText(city.name) },

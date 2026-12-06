@@ -1,12 +1,12 @@
 # Cykelhjälpen
 
-Marknadsplats för cykelreparationer i Linköping, Norrköping, Uppsala och Lund. Beskriv ditt cykelproblem och få upp till tre prisförslag från lokala cykelverkstäder inom 24 timmar.
+Cykelhjälpen tar emot förfrågningar om cykelreparation i elva svenska städer. Lokala verkstäder som kan ta jobbet svarar med pris och möjlig tid. Det finns också lokala guider för Linköping, Norrköping, Uppsala och Lund.
 
 **Live:** https://cykelhjalpen.se
 
 ## Så funkar det
 
-- **Kunder:** Helt gratis. Beskriv felet på cykeln i ett kort formulär och få upp till tre prisförslag från lokala verkstäder inom ett dygn. Inget konto krävs.
+- **Kunder:** Helt gratis. Beskriv felet på cykeln i ett kort formulär och jämför upp till tre prisförslag från lokala verkstäder. Inget konto krävs.
 - **Verkstäder:** Gratis att registrera, gratis att lämna offert. Du betalar 50 kr exkl. moms först när kunden väljer din offert — inget att förlora på att svara. Max tre verkstäder kan svara per ärende. Konton kräver admin-godkännande innan första offerten kan skickas.
 
 ## Tech stack

@@ -1,10 +1,11 @@
-import { CYKEL_CITIES, slugify, type CykelCity, type CykelCityName } from './cykelCities'
+import { CYKEL_CITIES, cityLandingPath, slugify, type CykelCity, type CykelCityName } from './cykelCities'
 import { isThinSeoFarmPath } from './seoRobots'
 
 export interface CykelSeoPage {
   slug: string
   enSlug: string
   city: CykelCityName
+  district?: string
   h1: string
   title: string
   description: string
@@ -104,14 +105,21 @@ const guidePrice = (t: Tfn, sv: string, en: string) =>
     'This is a general guide price, not Cykelhjälpen statistics or a binding quote. Parts, bike type and the scope of work affect the final price.',
   )}`
 
+export const swedishCityHubMeta = (city: CykelCityName) => ({
+  title: city === 'Norrköping'
+    ? 'Cykelverkstad Norrköping – tillgänglighet beror på aktiva partners'
+    : `Cykelverkstad ${city} – jämför lokala prisförslag`,
+  description: `Behöver du cykelverkstad i ${city}? Beskriv problemet gratis. Anslutna verkstäder kan svara med pris och möjlig tid när de har kapacitet.`,
+})
+
 const SERVICES: ServiceDef[] = [
   {
     slugStem: 'cykelverkstad',
     whatSv: 'en cykelverkstad', whatEn: 'a bike shop',
     h1: (c, t) => copy(t, 'Cykelverkstad i {city}', 'Bike shop in {city}', { city: c.name }),
-    title: (c, t) => copy(t, 'Cykelverkstad {city} — jämför lokala svar', 'Bike shop {city} — compare local replies', { city: c.name }),
+    title: (c, t) => copy(t, swedishCityHubMeta(c.name).title, 'Bike shop {city} — compare local replies', { city: c.name }),
     description: (c, t) => copy(t,
-      'Hitta cykelverkstad i {city} genom att beskriva problemet gratis. Anslutna verkstäder kan svara med pris och möjlig tid när de har kapacitet.',
+      swedishCityHubMeta(c.name).description,
       'Find a bike shop in {city} by describing the problem for free. Partnered shops can reply with a price and available time when they have capacity.',
       { city: c.name },
     ),
@@ -370,6 +378,7 @@ const buildDistrict = (c: CykelCity, district: string, t: Tfn): CykelSeoPage => 
   slug: `cykelverkstad-${slugify(district)}-${c.slug}`,
   enSlug: `bike-shop-${slugify(district)}-${c.slug}`,
   city: c.name,
+  district,
   noindex: isThinSeoFarmPage({ slug: `cykelverkstad-${slugify(district)}-${c.slug}` }),
   h1: copy(t, 'Cykelverkstad i {district}, {city}', 'Bike shop in {district}, {city}', { district, city: c.name }),
   title: copy(t, 'Cykelverkstad {district} {city} — lokal cykelhjälp', 'Bike shop {district} {city} — local bike repair help', { district, city: c.name }),
@@ -399,3 +408,9 @@ export const seoPagePath = (page: Pick<CykelSeoPage, 'slug' | 'enSlug'>, lang: '
 
 export const seoPageHref = (page: Pick<CykelSeoPage, 'slug' | 'enSlug'>, lang: 'sv' | 'en') =>
   lang === 'en' ? `/en/${page.enSlug}` : `/${page.slug}`
+
+/** Published local guides reached from the city's landing page, in editorial order. */
+export function cityGuidePages(pages: CykelSeoPage[], city: CykelCityName) {
+  const hub = cityLandingPath(city)
+  return pages.filter((page) => page.city === city && `/${page.slug}` !== hub && !page.noindex)
+}

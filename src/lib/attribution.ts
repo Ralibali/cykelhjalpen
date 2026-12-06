@@ -12,6 +12,8 @@
 //
 // Pure logic with injected storage so it is unit-testable (attribution.test.ts).
 
+import { PERSONAL_LINK_PREFIXES, withoutEnglishPrefix } from './personalRoutes'
+
 export const ATTRIBUTION_SESSION_KEY = '_cykel_attribution'
 export const ATTRIBUTION_PERSISTENT_KEY = '_cykel_attribution_first'
 
@@ -42,9 +44,11 @@ export interface AttributionStorage {
 
 /** Redact token URLs — view_token must never land in attribution (I3). */
 export function sanitizeTrackingPath(pathname: string): string {
-  if (/^\/mitt-arende\/[^/]+/i.test(pathname)) return '/mitt-arende/[redacted]'
-  if (/^\/offert\/[^/]+/i.test(pathname)) return '/offert/[redacted]'
-  return (pathname || '/').slice(0, 1000)
+  const path = (pathname || '/').split(/[?#]/, 1)[0] || '/'
+  const route = withoutEnglishPrefix(path).toLowerCase()
+  const prefix = PERSONAL_LINK_PREFIXES.find((entry) => route.startsWith(entry + '/'))
+  if (prefix) return `${path.toLowerCase().startsWith('/en/') ? '/en' : ''}${prefix}/[redacted]`
+  return path.slice(0, 1000)
 }
 
 export function sanitizeReferrer(value: string, origin?: string): string | undefined {
@@ -66,9 +70,21 @@ function readKey(storage: AttributionStorage, key: string): Attribution {
     if (!value || typeof value !== 'object') { storage.removeItem(key); return {} }
     const captured = typeof value.captured_at === 'string' ? Date.parse(value.captured_at) : NaN
     if (!Number.isFinite(captured) || captured > Date.now() || Date.now() - captured >= 90 * 86400000) { storage.removeItem(key); return {} }
+    // Older clients persisted full personal links. Clean both stores before reuse.
+    const path = typeof value.landing_path === 'string' ? sanitizeTrackingPath(value.landing_path) : undefined
+    let referrer: string | undefined
+    if (typeof value.first_referrer === 'string') {
+      const url = new URL(value.first_referrer)
+      referrer = url.pathname === '/' ? url.origin : url.origin + sanitizeTrackingPath(url.pathname)
+    }
+    if (path !== value.landing_path || referrer !== value.first_referrer) {
+      const clean = { ...value, landing_path: path, first_referrer: referrer }
+      try { storage.setItem(key, JSON.stringify(clean)) } catch { /* storage may be read-only */ }
+      return clean
+    }
     return value as Attribution
   } catch {
-    storage.removeItem(key)
+    try { storage.removeItem(key) } catch { /* storage may be unavailable */ }
     return {}
   }
 }

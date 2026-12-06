@@ -91,6 +91,9 @@ Deno.serve(async (req) => {
 
     if (insertError) {
       await admin.storage.from('bike-images').remove([path]).catch(() => undefined)
+      if (insertError.code === '23514' && insertError.message === 'bike_request_image_limit') {
+        return json({ error: 'Max fyra bilder per ärende.' }, 409, corsHeaders)
+      }
       throw insertError
     }
 

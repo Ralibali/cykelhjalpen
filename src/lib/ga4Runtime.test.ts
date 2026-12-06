@@ -14,7 +14,7 @@ beforeEach(async () => {
   delete (window as unknown as { gtag?: unknown }).gtag;
   (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
   runtime = await import('./ga4Runtime');
-  runtime.initGa4({ measurementId: 'G-TEST123456', hosts: [location.hostname], excluded: ['/admin','/stay'], consentKey: 'ga-test' });
+  runtime.initGa4({ measurementId: 'G-TEST123456', hosts: [location.hostname], excluded: ['/admin','/stay','/mina-svar'], consentKey: 'ga-test' });
 });
 afterEach(() => { history.pushState = originalPush; history.replaceState = originalReplace; });
 describe('GA4 transport', () => {
@@ -42,6 +42,14 @@ describe('GA4 transport', () => {
     expect(events().filter(row => row[1] === 'page_view')).toHaveLength(1);
     expect(JSON.stringify(events())).not.toContain('/admin');
     expect(events().at(-1)?.[1]).toBe('subscription_purchased');
+  });
+  it('excludes personal links under the English router prefix from page and referrer context', () => {
+    runtime.setAnalyticsConsent(true);
+    history.pushState({}, '', '/en/mina-svar/personal-link');
+    runtime.sendAnalyticsEvent('Quote Opened');
+    expect(events().filter(row => row[1] === 'page_view')).toHaveLength(1);
+    expect(runtime.cleanAnalyticsUrl(location.href)).toBe('');
+    expect(JSON.stringify(events())).not.toContain('personal-link');
   });
   it('stops events after revocation and does not replay refused events', () => {
     runtime.setAnalyticsConsent(true);

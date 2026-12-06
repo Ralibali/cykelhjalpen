@@ -8,6 +8,7 @@ import {
   captureAttribution,
   readAttribution,
   sanitizeTrackingPath,
+  sanitizeReferrer,
   type AttributionStorage,
 } from './attribution'
 
@@ -59,6 +60,28 @@ describe('captureAttribution', () => {
     expect(result.landing_path).toBe('/mitt-arende/[redacted]')
   })
 
+  it('cleans and rewrites old attribution before attaching it to new events', () => {
+    const session = memoryStorage()
+    const persistent = memoryStorage()
+    const oldValue = JSON.stringify({
+      landing_path: '/mina-svar/private-link',
+      first_referrer: 'https://cykelhjalpen.se/en/avsluta-paminnelser/private-link',
+      captured_at: new Date().toISOString(),
+      utm_source: 'email',
+    })
+    for (const [storage, key] of [[session, ATTRIBUTION_SESSION_KEY], [persistent, ATTRIBUTION_PERSISTENT_KEY]] as const) {
+      storage.setItem(key, oldValue)
+      const result = readAttribution(session, persistent)
+      expect(result).toMatchObject({
+        landing_path: '/mina-svar/[redacted]',
+        first_referrer: 'https://cykelhjalpen.se/en/avsluta-paminnelser/[redacted]',
+        utm_source: 'email',
+      })
+      expect(storage.getItem(key)).not.toContain('private-link')
+      storage.removeItem(key)
+    }
+  })
+
   it('persists first-touch to the persistent store so later sessions keep it', () => {
     const session1 = memoryStorage()
     const persistent = memoryStorage()
@@ -101,6 +124,15 @@ describe('captureAttribution', () => {
 })
 
 describe('sanitizeTrackingPath', () => {
+  it.each(['mitt-arende', 'mina-svar', 'offert', 'avregistrera', 'avsluta-paminnelser'])('redacts %s paths and referrers in both languages', (route) => {
+    const origin = 'https://cykelhjalpen.se'
+    for (const lang of ['', '/en']) {
+      const path = `${lang}/${route}/personal-link`
+      expect(sanitizeTrackingPath(path)).toBe(`${lang}/${route}/[redacted]`)
+      expect(sanitizeReferrer(origin + path + '?from=email', origin)).toBe(`${origin}${lang}/${route}/[redacted]`)
+    }
+  })
+
   it('redacts mitt-arende tokens, keeps other paths', () => {
     expect(sanitizeTrackingPath('/mitt-arende/abc-def')).toBe('/mitt-arende/[redacted]')
     expect(sanitizeTrackingPath('/offert/abc-def')).toBe('/offert/[redacted]')

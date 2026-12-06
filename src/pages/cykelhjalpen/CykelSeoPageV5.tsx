@@ -7,8 +7,9 @@ import { Bike, CheckCircle2, MapPin } from 'lucide-react'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
 import { Button } from '@/components/ui/button'
+import { cityGuidePages } from '@/lib/cykelSeoPages'
 import { buildCykelSeoPages, seoPagePath, type CykelSeoPage as CykelSeoPageType } from '@/lib/cykelSeoPagesNeutral'
-import { CYKEL_CITIES, cityLandingPath, cityQuery, getCykelCity, type CykelCityName } from '@/lib/cykelCities'
+import { cityLandingPath, cityQuery, getCykelCity, type CykelCityName } from '@/lib/cykelCities'
 import { getRobotsDirectiveForPath } from '@/lib/seoRobots'
 import { cityDirectoryPath, useDirectoryGate } from '@/lib/v2/directory'
 import { cykelPageOgImage } from '@/lib/cykelOg'
@@ -144,15 +145,50 @@ const PriceIndexSection = ({ citySlug, lang }: { citySlug: string; lang: Lang })
 }
 
 const RelatedPages = ({ currentSlug, city, seoPages, lang }: { currentSlug: string; city: CykelCityName; seoPages: CykelSeoPageType[]; lang: Lang }) => {
-  const related = useMemo(() => {
-    const priority = ['cykelverkstad', 'cykelreparation', 'punktering', 'cykelservice', 'bromsservice', 'vaxeljustering', 'elcykel-reparation', 'elsparkcykel-reparation', 'vad-kostar-cykelreparation']
-    const rank = (slug: string) => { const i = priority.findIndex((stem) => slug.startsWith(`${stem}-`)); return i === -1 ? 999 : i }
-    const sameCity = seoPages.filter((page) => page.city === city && page.slug !== currentSlug).sort((a, b) => rank(a.slug) - rank(b.slug) || a.title.localeCompare(b.title, lang === 'en' ? 'en' : 'sv')).slice(0, 6)
-    const otherHubs = CYKEL_CITIES.filter((candidate) => candidate.name !== city).map((candidate) => seoPages.find((page) => page.city === candidate.name && page.slug === `cykelverkstad-${candidate.slug}`)).filter((page): page is CykelSeoPageType => Boolean(page))
-    return [...sameCity, ...otherHubs]
-  }, [currentSlug, city, seoPages, lang])
+  const guides = `/${currentSlug}` === cityLandingPath(city) ? cityGuidePages(seoPages, city) : []
+  const otherHubs = seoPages.filter((page) =>
+    page.city !== city && `/${page.slug}` === cityLandingPath(page.city))
+  const sameCity = seoPages.filter((page) => page.city === city && page.slug !== currentSlug)
+  // The catalogue lists local repair services first, then districts.
+  const related = guides.length ? otherHubs : [...sameCity.slice(0, 6), ...otherHubs]
+  const groups = [
+    { heading: textFor(lang, 'Reparationer och priser', 'Repairs and prices'), pages: guides.filter((page) => !page.district) },
+    { heading: textFor(lang, 'Stadsdelar och områden', 'Districts and neighbourhoods'), pages: guides.filter((page) => page.district) },
+  ]
+  const trackLink = (page: CykelSeoPageType) =>
+    trackClick('seo_related_page_clicked', page.h1, { from: currentSlug, to: page.slug })
 
-  return <section className="mt-12" aria-labelledby="relaterade-sidor"><h2 id="relaterade-sidor" className="font-display text-2xl font-bold mb-4">{textFor(lang, `Mer cykelhjälp i ${city}`, `More bike-repair help in ${city}`)}</h2><div className="grid sm:grid-cols-2 gap-3">{related.map((page) => <Link key={page.slug} to={seoPagePath(page, lang)} onClick={() => trackClick('seo_related_page_clicked', page.h1, { from: currentSlug, to: page.slug })} className="sticker bg-card p-4 rounded-xl hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="font-semibold">{page.h1}</span><span className="block text-sm text-muted-foreground mt-1 line-clamp-2">{page.description}</span></Link>)}</div></section>
+  return (
+    <section className="mt-12" aria-labelledby="relaterade-sidor">
+      <h2 id="relaterade-sidor" className="font-display text-2xl font-bold mb-4">
+        {textFor(lang, `Mer cykelhjälp i ${city}`, `More bike-repair help in ${city}`)}
+      </h2>
+      {groups.filter((group) => group.pages.length).map((group) => (
+        <details key={group.heading} className="mb-3 rounded-xl border bg-card px-4">
+          <summary className="cursor-pointer py-3 font-semibold">{group.heading}</summary>
+          <ul className="grid gap-x-4 pb-4 sm:grid-cols-2">
+            {group.pages.map((page) => (
+              <li key={page.slug}>
+                <Link to={seoPagePath(page, lang)} onClick={() => trackLink(page)}
+                  className="inline-block py-2 underline underline-offset-2">
+                  {page.district || page.h1}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <div className="grid sm:grid-cols-2 gap-3">
+        {related.map((page) => (
+          <Link key={page.slug} to={seoPagePath(page, lang)} onClick={() => trackLink(page)}
+            className="sticker bg-card p-4 rounded-xl hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="font-semibold">{page.h1}</span>
+            <span className="block text-sm text-muted-foreground mt-1 line-clamp-2">{page.description}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
 }
 
 const CykelSeoPageV5 = () => {

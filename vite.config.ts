@@ -121,7 +121,8 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks: {
-            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            // The shared JSX runtime must be eager. Keeping it here lets animation code load on demand.
+            'react-vendor': ['react', 'react/jsx-runtime', 'react-dom', 'react-router-dom'],
             'supabase': ['@supabase/supabase-js'],
             'motion': ['framer-motion'],
             'query': ['@tanstack/react-query'],

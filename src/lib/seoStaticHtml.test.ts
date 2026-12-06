@@ -26,6 +26,7 @@ describe('renderStaticHtml – head-hygien (inga dubletter)', () => {
     it(`${path}: exakt en title, robots, description och canonical`, () => {
       const html = renderStaticHtml(template, routeFor(path), 'cykelhjalpen')
       expect(count(html, /<title>/g), 'title').toBe(1)
+      expect(count(html, /<h1\b/g), 'h1 including the no-JavaScript view').toBe(1)
       expect(count(html, /<meta name="robots"/g), 'robots').toBe(1)
       expect(count(html, /<meta name="description"/g), 'description').toBe(1)
       expect(count(html, /<link rel="canonical"/g), 'canonical').toBe(1)

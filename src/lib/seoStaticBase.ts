@@ -1,4 +1,4 @@
-import { CYKEL_SEO_PAGES, buildCykelSeoPages } from './cykelSeoPages'
+import { CYKEL_SEO_PAGES, buildCykelSeoPages, cityGuidePages, seoPageHref, swedishCityHubMeta } from './cykelSeoPages'
 import { COMPARISON_PAGES } from './seoComparisons'
 import { CYKEL_CITIES, cityLandingPath, getCykelCity } from './cykelCities'
 import { cykelOgImagePath, cykelPageOgImage } from './cykelOg'
@@ -58,13 +58,11 @@ const cityLandingPaths = new Set(CYKEL_CITIES.map((city) => cityLandingPath(city
 
 const cityRoutes = (): StaticSeoRoute[] => CYKEL_CITIES.map((city) => ({
   path: cityLandingPath(city.name),
-  title: `Cykelverkstad ${city.name} – jämför lokala prisförslag`,
-  description: `Hitta cykelverkstad i ${city.name}. Beskriv problemet gratis och jämför pris och tid från anslutna verkstäder utan konto.`,
+  ...swedishCityHubMeta(city.name),
   h1: `Cykelverkstad i ${city.name}`,
   city: city.name,
   priority: 0.95,
   changefreq: 'weekly',
-  lastmod: today(),
   ogImage: cykelPageOgImage({ slug: `cykelverkstad-${city.slug}`, city: city.name }),
   sections: [
     {
@@ -82,6 +80,9 @@ const cityRoutes = (): StaticSeoRoute[] => CYKEL_CITIES.map((city) => ({
   ],
   links: [
     { label: `Skicka cykelärende i ${city.name}`, href: `/skicka-arende?stad=${encodeURIComponent(city.name)}` },
+    ...cityGuidePages(CYKEL_SEO_PAGES, city.name).map((page) => ({
+      label: page.h1, href: seoPageHref(page, 'sv'),
+    })),
     ...cityLinks.filter((link) => link.href !== cityLandingPath(city.name)),
     { label: 'För cykelverkstäder', href: '/for-cykelverkstader' },
   ],
@@ -101,7 +102,6 @@ const cykelIndexableRoutes = (): StaticSeoRoute[] => [
     h1: 'Jämför lokala cykelverkstäder',
     priority: 1,
     changefreq: 'weekly',
-    lastmod: today(),
     ogImage: '/og/hem.jpg',
     sections: [
       { h2: 'Så fungerar Cykelhjälpen', body: 'Välj stad, beskriv cykeln och problemet och jämför sedan svar från anslutna verkstäder i den valda staden.' },
@@ -120,7 +120,6 @@ const cykelIndexableRoutes = (): StaticSeoRoute[] => [
     h1: 'Få fler lokala kunder till din cykelverkstad',
     priority: 0.8,
     changefreq: 'monthly',
-    lastmod: today(),
     ogImage: '/og/for-cykelverkstader.jpg',
     sections: [
       { h2: 'Lokala och granskade förfrågningar', body: 'Cykelhjälpen förmedlar cykelärenden från personer i den stad där verkstaden arbetar.' },
@@ -143,7 +142,6 @@ const cykelIndexableRoutes = (): StaticSeoRoute[] => [
     h1: 'Skicka ditt cykelärende gratis',
     priority: 0.9,
     changefreq: 'monthly',
-    lastmod: today(),
     sections: [
       { h2: 'Så går det till', body: 'Välj stad, beskriv cykeln och problemet och lämna dina kontaktuppgifter. Anslutna verkstäder svarar med pris och tid.' },
       { h2: 'Gratis och utan konto', body: 'Det kostar inget och du har ingen köpplikt. Du får en personlig länk till ärendet via e-post.' },
@@ -166,7 +164,6 @@ const cykelIndexableRoutes = (): StaticSeoRoute[] => [
       city: page.city,
       priority: page.variant === 'price-stats' ? 0.9 : 0.78,
       changefreq: page.variant === 'price-stats' ? 'weekly' : 'monthly',
-      lastmod: today(),
       noindex: page.noindex,
       sections: page.sections,
       faq: page.faq,
@@ -199,7 +196,6 @@ const englishRoutes = (): StaticSeoRoute[] => [
     h1: 'Compare local bike shops in Sweden',
     priority: 0.95,
     changefreq: 'weekly',
-    lastmod: today(),
     ogImage: '/og/hem.jpg',
     sections: [
       { h2: 'How it works', body: 'Choose your city, describe your bike and the problem, and leave your contact details. Local bike shops reply with a price and how long the repair takes.' },
@@ -226,7 +222,6 @@ const englishRoutes = (): StaticSeoRoute[] => [
     h1: 'Send your bike repair request for free',
     priority: 0.9,
     changefreq: 'monthly',
-    lastmod: today(),
     sections: [
       { h2: 'Two minutes, no account', body: 'Tell us the type of bike, what is wrong and where you live. You do not need to create an account.' },
       { h2: 'Compare up to three quotes', body: 'Local bike shops in your city reply with a price and how long the repair takes. You choose if you want to go ahead.' },
@@ -247,7 +242,6 @@ const englishRoutes = (): StaticSeoRoute[] => [
     h1: 'Get more local customers to your bike shop',
     priority: 0.7,
     changefreq: 'monthly',
-    lastmod: today(),
     ogImage: '/og/for-cykelverkstader.jpg',
     sections: [
       { h2: 'Local, reviewed requests', body: 'We send bike repair requests from people in the city where your shop works.' },
@@ -275,13 +269,17 @@ const englishRoutes = (): StaticSeoRoute[] => [
       noindex: page.noindex,
       priority: page.enSlug === `bike-repair-${citySlug}` ? 0.85 : page.variant === 'price-stats' ? 0.8 : 0.7,
       changefreq: page.variant === 'price-stats' ? 'weekly' as const : 'monthly' as const,
-      lastmod: today(),
       sections: page.sections,
       faq: page.faq,
       ogImage: cykelPageOgImage(page),
       links: [
         { label: `Get free quotes in ${page.city}`, href: `/en/submit-request?stad=${citySlug}` },
         ...(`/en/${page.enSlug}` === cityHub ? [] : [{ label: `Bike repair in ${page.city}`, href: cityHub }]),
+        ...(seoPageHref(page, 'en') === cityHub
+          ? cityGuidePages(EN_CYKEL_SEO_PAGES, page.city).map((guide) => ({
+              label: guide.h1, href: seoPageHref(guide, 'en'),
+            }))
+          : []),
         ...enCityLinks.filter((link) => link.href !== cityHub && link.href !== `/en/${page.enSlug}`),
         { label: 'For bike shops', href: '/en/for-bike-shops' },
       ],
@@ -300,7 +298,6 @@ const cykelUtilityRoutes = (): StaticSeoRoute[] => [
     h1: 'Anslut din verkstad',
     priority: 0.7,
     changefreq: 'monthly',
-    lastmod: today(),
     ogImage: '/og/registrera-verkstad.jpg',
     links: [
       { label: 'För cykelverkstäder', href: '/for-cykelverkstader' },
@@ -314,7 +311,6 @@ const cykelUtilityRoutes = (): StaticSeoRoute[] => [
     h1: 'Integritetspolicy',
     priority: 0.3,
     changefreq: 'yearly',
-    lastmod: today(),
   },
   {
     path: '/villkor',
@@ -323,7 +319,6 @@ const cykelUtilityRoutes = (): StaticSeoRoute[] => [
     h1: 'Allmänna villkor',
     priority: 0.3,
     changefreq: 'yearly',
-    lastmod: today(),
   },
   {
     path: '/cookies',
@@ -332,7 +327,6 @@ const cykelUtilityRoutes = (): StaticSeoRoute[] => [
     h1: 'Cookiepolicy',
     priority: 0.3,
     changefreq: 'yearly',
-    lastmod: today(),
   },
 ]
 
@@ -354,7 +348,6 @@ const cykelGatedDirectoryRoutes = (): StaticSeoRoute[] => [
     h1: 'Cykelverkstäder',
     priority: 0.4,
     changefreq: 'weekly',
-    lastmod: today(),
     noindex: true,
   },
   ...CYKEL_CITIES.map((city) => ({
@@ -365,7 +358,6 @@ const cykelGatedDirectoryRoutes = (): StaticSeoRoute[] => [
     city: city.name as string,
     priority: 0.4,
     changefreq: 'weekly' as const,
-    lastmod: today(),
     noindex: true,
   })),
 ]
@@ -505,7 +497,7 @@ const priorityXml = (priority: number) => {
 
 const urlset = (host: SiteHost, routes: StaticSeoRoute[]) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${routes
-    .map((route) => `  <url><loc>${esc(absFor(host, route.path))}</loc><lastmod>${route.lastmod || today()}</lastmod><changefreq>${route.changefreq}</changefreq><priority>${priorityXml(route.priority)}</priority>${sitemapAlternates(host, route)}</url>`)
+    .map((route) => `  <url><loc>${esc(absFor(host, route.path))}</loc>${route.lastmod ? `<lastmod>${esc(route.lastmod)}</lastmod>` : ''}<changefreq>${route.changefreq}</changefreq><priority>${priorityXml(route.priority)}</priority>${sitemapAlternates(host, route)}</url>`)
     .join('\n')}\n</urlset>`
 
 export const generateSitemapXml = (host: SiteHost = 'cykelhjalpen') => {
@@ -515,7 +507,7 @@ export const generateSitemapXml = (host: SiteHost = 'cykelhjalpen') => {
 }
 export const generateSectionSitemapXml = (_section: SitemapSection, host: SiteHost = 'cykelhjalpen') => generateSitemapXml(host)
 export const generateSitemapIndexXml = (host: SiteHost = 'cykelhjalpen') =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${siteUrlFor(host)}/sitemap.xml</loc><lastmod>${today()}</lastmod></sitemap>\n</sitemapindex>`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${siteUrlFor(host)}/sitemap.xml</loc>${host === 'updro' ? `<lastmod>${today()}</lastmod>` : ''}</sitemap>\n</sitemapindex>`
 
 const jsonLd = (host: SiteHost, route: StaticSeoRoute) => {
   const pageLang = route.lang === 'en' ? 'en' : 'sv-SE'
@@ -666,11 +658,9 @@ export const renderStaticHtml = (template: string, route: StaticSeoRoute, host: 
   let html = stripTemplateSeoTags(template)
     .replace('</head>', `    ${head(host, route)}\n  </head>`)
 
-  if (route.lang === 'en') {
-    html = html
-      .replace(/<html lang="[^"]*"/, '<html lang="en"')
-      .replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript><main style="padding:2rem;font-family:system-ui,sans-serif"><h2>Cykelhjälpen — compare local bike shops</h2><p>Free and no account needed. Describe your bike problem and compare up to three quotes from local bike shops.</p><p><a href="/en/submit-request">Get free quotes</a> · <a href="/en/bike-repair-linkoping">Linköping</a> · <a href="/en/bike-repair-norrkoping">Norrköping</a> · <a href="/en/bike-repair-uppsala">Uppsala</a> · <a href="/en/bike-repair-lund">Lund</a> · <a href="/en/for-bike-shops">For bike shops</a></main></noscript>`)
-  }
+  // These pages already contain their full body before JavaScript runs.
+  if (host === 'cykelhjalpen') html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '')
+  if (route.lang === 'en') html = html.replace(/<html lang="[^"]*"/, '<html lang="en"')
 
   return html.replace(/<div id="root">[\s\S]*?<\/div>/, `<div id="root">${body(route)}</div>`)
 }

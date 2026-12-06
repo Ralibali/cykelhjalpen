@@ -7,7 +7,7 @@ import CustomerResponses from '@/pages/cykelhjalpen/CustomerResponses'
 
 const mock = vi.hoisted(() => ({
   invoke: vi.fn(),
-  toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
+  toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), loading: vi.fn() },
 }))
 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: mock.invoke } } }))
@@ -37,7 +37,7 @@ const openRequest = { data: { request, responses: [quote], images: [] }, error: 
 
 const loads = () => mock.invoke.mock.calls.filter(([name]) => name === 'get-bike-request-by-token')
 
-const mount = () => render(<HelmetProvider><MemoryRouter initialEntries={['/mitt-arende/token-1']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+const mount = (expectedPhotos?: number) => render(<HelmetProvider><MemoryRouter initialEntries={[{ pathname: '/mitt-arende/token-1', state: { expectedPhotos, photoRequestId: request.id } }]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
   <Routes><Route path="/mitt-arende/:token" element={<CustomerResponses />} /></Routes>
 </MemoryRouter></HelmetProvider>)
 
@@ -69,6 +69,54 @@ describe('customer responses', () => {
     expect(table.getByText('Pris ej angivet')).toBeInTheDocument()
     expect(table.getByText('Erbjuds')).toBeInTheDocument()
     expect(screen.queryByText('Bästa pris')).not.toBeInTheDocument()
+  })
+
+  it('reattaches a missing photo after reload without resubmitting or exceeding the expected count', async () => {
+    let finishUpload!: () => void
+    const pendingUpload = new Promise<void>(resolve => { finishUpload = resolve })
+    mock.invoke.mockImplementation(async (name: string) => {
+      if (name === 'upload-bike-image') {
+        await pendingUpload
+        return { data: { success: true }, error: null }
+      }
+      return loads().length === 1 ? openRequest : {
+        data: { ...openRequest.data, images: [{ id: 'image-1', url: 'https://example.test/bike.jpg' }] }, error: null,
+      }
+    })
+    mount(1)
+    expect(await screen.findByText('Uppladdade bilder (0 av 1)')).toBeInTheDocument()
+    const picker = screen.getByLabelText('Lägg till saknade bilder')
+    const photo = new File(['test'], 'cykel.jpg', { type: 'image/jpeg' })
+    fireEvent.change(picker, { target: { files: [photo, photo] } })
+    expect(mock.toast.error).toHaveBeenCalledWith('Det finns plats för en bild till.')
+    fireEvent.change(picker, { target: { files: [photo] } })
+    expect(screen.queryByLabelText('Lägg till saknade bilder')).toBeNull()
+    const uploads = mock.invoke.mock.calls.filter(([name]) => name === 'upload-bike-image')
+    expect(uploads).toHaveLength(1)
+    expect(uploads[0][1].body.get('request_id')).toBe(request.id)
+    expect(uploads[0][1].body.get('view_token')).toBe('token-1')
+    finishUpload()
+    expect(await screen.findByRole('img', { name: 'Uppladdad bild på cykelproblemet' })).toBeInTheDocument()
+    expect(screen.queryByText('Uppladdade bilder (0 av 1)')).toBeNull()
+    expect(mock.invoke.mock.calls.some(([name]) => name === 'submit-bike-request')).toBe(false)
+  })
+
+  it('rechecks the server before retrying a photo whose upload response was lost', async () => {
+    mock.invoke.mockImplementation(async (name: string) => {
+      if (name === 'upload-bike-image') throw new Error('Upload response lost')
+      if (loads().length === 1) return openRequest
+      if (loads().length === 2) throw new Error('Offline')
+      return { data: { ...openRequest.data, images: [{ id: 'image-1', url: 'https://example.test/bike.jpg' }] }, error: null }
+    })
+    mount(1)
+    const picker = await screen.findByLabelText('Lägg till saknade bilder')
+    fireEvent.change(picker, { target: { files: [new File(['test'], 'cykel.jpg', { type: 'image/jpeg' })] } })
+    const check = await screen.findByRole('button', { name: 'Kontrollera bilder igen' })
+    expect(screen.queryByLabelText('Lägg till saknade bilder')).toBeNull()
+    fireEvent.click(check)
+    expect(await screen.findByRole('img', { name: 'Uppladdad bild på cykelproblemet' })).toBeInTheDocument()
+    expect(mock.invoke.mock.calls.filter(([name]) => name === 'upload-bike-image')).toHaveLength(1)
+    expect(screen.queryByLabelText('Lägg till saknade bilder')).toBeNull()
   })
 
   it('opens a new request from an expired case with its city and problem', async () => {

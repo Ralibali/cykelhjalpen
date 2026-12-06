@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CYKEL_SEO_PAGES, isThinSeoFarmPage, seoPageHref } from './cykelSeoPages'
 import { CYKEL_CITIES, cityLandingPath } from './cykelCities'
-import { generateSitemapXml, getAllStaticSeoRoutes, getIndexableSeoRoutes, getNoindexSeoRoutes, renderStaticHtml } from './seoStatic'
+import { generateSitemapIndexXml, generateSitemapXml, getAllStaticSeoRoutes, getIndexableSeoRoutes, getNoindexSeoRoutes, renderStaticHtml } from './seoStatic'
 
 // Slugs som redan är indexerade i Google — får ALDRIG ändras.
 const LEGACY_LINKOPING_SLUGS = [
@@ -60,6 +60,42 @@ describe('Cykelhjälpen SEO-konfiguration', () => {
         ? 'https://cykelhjalpen.se/'
         : `https://cykelhjalpen.se${route.path}`
       expect(sitemap).toContain(`<loc>${expectedUrl}</loc>`)
+    }
+  })
+
+  it('länkar från varje stadssidas HTML till alla indexerbara lokala guider på rätt språk', () => {
+    const routes = getAllStaticSeoRoutes('cykelhjalpen')
+    const template = '<html><head></head><body><div id="root"></div></body></html>'
+    for (const city of CYKEL_CITIES) {
+      const hub = CYKEL_SEO_PAGES.find((page) => `/${page.slug}` === cityLandingPath(city.name))!
+      const staticHub = routes.find((route) => route.path === cityLandingPath(city.name))!
+      expect(staticHub.title).toBe(hub.title)
+      expect(staticHub.description).toBe(hub.description)
+      for (const lang of ['sv', 'en'] as const) {
+        const path = seoPageHref(hub, lang)
+        const route = routes.find((item) => item.path === path)!
+        const page = new DOMParser().parseFromString(renderStaticHtml(template, route), 'text/html')
+        const links = Array.from(page.querySelectorAll('main a'), (link) => link.getAttribute('href'))
+        for (const guide of CYKEL_SEO_PAGES.filter((item) => item.city === city.name && item.slug !== hub.slug)) {
+          const href = seoPageHref(guide, lang)
+          expect(links.includes(href), `${path} → ${href}`).toBe(!guide.noindex)
+          expect(links).not.toContain(seoPageHref(guide, lang === 'sv' ? 'en' : 'sv'))
+        }
+      }
+    }
+  })
+
+  it('byter inte ändringsdatum för oförändrat innehåll när bygget körs en annan dag', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date('2026-01-01T12:00:00Z'))
+      const xml = generateSitemapXml()
+      const index = generateSitemapIndexXml()
+      vi.setSystemTime(new Date('2026-02-01T12:00:00Z'))
+      expect(generateSitemapXml()).toBe(xml)
+      expect(generateSitemapIndexXml()).toBe(index)
+    } finally {
+      vi.useRealTimers()
     }
   })
 

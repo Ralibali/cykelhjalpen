@@ -3,10 +3,12 @@ import { HelmetProvider } from 'react-helmet-async'
 import { Link, MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '@/lib/i18n'
+import { useV2Flag } from '@/hooks/useV2Flag'
 import { ScrollToHash } from '@/App'
 import CykelhjalpenIndexV3 from '@/pages/cykelhjalpen/CykelhjalpenIndexV3'
 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }))
+vi.mock('@/hooks/useV2Flag', () => ({ useV2Flag: vi.fn(() => false) }))
 vi.mock('@/hooks/usePageTracking', () => ({ usePageTracking: () => {}, trackClick: () => {} }))
 vi.mock('@/components/cykelhjalpen/CykelNavbar', () => ({ default: () => null }))
 vi.mock('@/components/cykelhjalpen/CykelFooter', () => ({ default: () => null }))
@@ -40,6 +42,15 @@ afterEach(() => {
 })
 
 describe('homepage links', () => {
+  it('only links to the workshop directory when the public feature is on', () => {
+    renderHome('sv')
+    expect(screen.queryByRole('link', { name: 'Till verkstadskatalogen' })).toBeNull()
+    cleanup()
+    vi.mocked(useV2Flag).mockReturnValueOnce(true)
+    renderHome('sv')
+    expect(hrefOf('Till verkstadskatalogen')).toBe('/verkstader')
+  })
+
   it('sends English visitors to the English city pages and request form', () => {
     renderHome('en')
     expect(hrefOf(/Linköping/)).toBe('/en/bike-repair-linkoping')
@@ -51,7 +62,9 @@ describe('homepage links', () => {
     fireEvent.change(screen.getByLabelText('Where is the bike?'), { target: { value: 'lund' } })
     fireEvent.click(button)
     expect(screen.getByLabelText('route')).toHaveTextContent('/submit-request?stad=lund')
-    expect(hrefOf('Flat tyre')).toBe('/en/submit-request?problem=Punktering')
+    expect(hrefOf('Flat tyre')).toBe('/en/submit-request?stad=lund&problem=Punktering')
+    fireEvent.click(screen.getByRole('link', { name: 'Flat tyre' }))
+    expect(screen.getByLabelText('route')).toHaveTextContent('/submit-request?stad=lund&problem=Punktering')
   })
 
   it('keeps the Swedish links on the Swedish site', () => {

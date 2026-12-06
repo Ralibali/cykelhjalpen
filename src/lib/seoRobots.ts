@@ -1,3 +1,5 @@
+import { PERSONAL_LINK_PREFIXES, withoutEnglishPrefix } from './personalRoutes'
+
 export const INDEX_ROBOTS_DIRECTIVE = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 export const NOINDEX_ROBOTS_DIRECTIVE = 'noindex, nofollow'
 
@@ -5,10 +7,7 @@ const PRIVATE_ROUTE_PREFIXES = [
   '/admin',
   '/serviceorder',
   '/dashboard',
-  '/mitt-arende',
-  '/offert',
-  '/mina-svar',
-  '/avregistrera',
+  ...PERSONAL_LINK_PREFIXES,
   '/annons/verkstad',
 ]
 
@@ -74,12 +73,14 @@ export const shouldNoindexPath = (pathname: string, configuredNoindexPaths: stri
   const path = normalizeSeoPath(pathname)
   const configured = new Set(configuredNoindexPaths.map(normalizeSeoPath))
 
+  const route = withoutEnglishPrefix(path).toLowerCase()
+
   return configured.has(path)
     || configured.has(withEnPrefix(path))
     || isThinSeoFarmPath(path)
-    || PRIVATE_EXACT_ROUTES.includes(path)
-    || PRIVATE_ROUTE_PREFIXES.some((prefix) => matchesPrefix(path, prefix))
-    || V2_GATED_ROUTE_PREFIXES.some((prefix) => matchesPrefix(path, prefix))
+    || PRIVATE_EXACT_ROUTES.includes(route)
+    || PRIVATE_ROUTE_PREFIXES.some((prefix) => matchesPrefix(route, prefix))
+    || V2_GATED_ROUTE_PREFIXES.some((prefix) => matchesPrefix(route, prefix))
 }
 
 export const getRobotsDirectiveForPath = (pathname: string, configuredNoindexPaths: string[] = []) =>

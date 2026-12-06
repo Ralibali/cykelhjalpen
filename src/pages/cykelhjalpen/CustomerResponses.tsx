@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
 import { formatQuotePrice } from '@/lib/quotePrice'
 import { urgencyLabel } from '@/lib/bikeRequestForm'
+import { bikeImageIssue, isUploadingBikeImages, uploadBikeImages, watchBikeImages } from '@/lib/bikeRequestImages'
 import { requestPath } from '@/lib/cykelCities'
 import { toEnglishPath } from '@/i18n/routes'
 import { QuoteDisclaimer } from '@/components/legal/QuoteDisclaimer'
@@ -86,6 +87,11 @@ const CustomerResponses = () => {
 
 const CustomerRequestDetails = ({ token }: { token: string }) => {
   const { lang, t } = useLanguage()
+  const receipt = useLocation().state
+  const photoRequestId = typeof receipt?.photoRequestId === 'string' ? receipt.photoRequestId : ''
+  const expectedPhotos: number = receipt?.expectedPhotos ?? 0
+  const [photoBusy, setPhotoBusy] = useState(() => isUploadingBikeImages(photoRequestId))
+  const [photosConfirmed, setPhotosConfirmed] = useState(false)
   const availability = (value?: string | null) => {
     if (!value) return t('Ej angiven')
     // Use the workshop's wall-clock time, regardless of the visitor's time zone.
@@ -151,6 +157,7 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
     try {
       const mailbox = new URLSearchParams(window.location.hash.slice(1)).get('mailbox')
       const { data, error } = await supabase.functions.invoke('get-bike-request-by-token', {
+        timeout: 15_000,
         body: { token, ...(mailbox ? { mailbox } : {}) },
       })
       if (sequence !== loadSequence.current) return
@@ -161,6 +168,7 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
       const nextResponses: WorkshopResponse[] = data?.responses || []
       setRequest(data?.request || null)
       setImages(data?.images || [])
+      setPhotosConfirmed(true)
       // V2 S8: servicehistorik + samtycke finns bara med när flaggan är på.
       setHistory(Array.isArray(data?.history) ? data.history : [])
       setRetention(data?.retention ?? null)
@@ -193,9 +201,25 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
   }, [token, t])
 
   useEffect(() => {
+    let mounted = true
+    const unsubscribe = watchBikeImages(photoRequestId, () => {
+      setPhotosConfirmed(false)
+      if (isUploadingBikeImages(photoRequestId)) {
+        setPhotoBusy(true)
+      } else {
+        // Reconcile with the server before offering another upload. A lost
+        // response can still mean that the server stored the image.
+        void load().finally(() => { if (mounted) setPhotoBusy(isUploadingBikeImages(photoRequestId)) })
+      }
+    })
+    setPhotoBusy(isUploadingBikeImages(photoRequestId))
     void load()
-    return invalidateLoads
-  }, [load, invalidateLoads])
+    return () => {
+      mounted = false
+      unsubscribe()
+      invalidateLoads()
+    }
+  }, [load, invalidateLoads, photoRequestId])
 
   useEffect(() => {
     if (!shouldRefresh) return
@@ -207,6 +231,25 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [shouldRefresh, load])
+
+  const addMissingImages = (event: ChangeEvent<HTMLInputElement>) => {
+    if (!request || photoRequestId !== request.id || !photosConfirmed || isUploadingBikeImages(request.id)) return
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+    const remaining = Math.min(expectedPhotos, 4) - images.length
+    if (files.length > remaining) {
+      toast.error(remaining === 1 ? t('Det finns plats för en bild till.') : t('Välj högst {count} bilder.', { count: remaining }))
+      return
+    }
+    for (const file of files) {
+      const issue = bikeImageIssue(file)
+      if (issue) {
+        toast.error(t(issue, { name: file.name }))
+        return
+      }
+    }
+    void uploadBikeImages(request.id, token, files, t)
+  }
 
   const handleContact = (response: WorkshopResponse, channel: 'phone' | 'email' | 'website') => {
     trackClick('quote_contact_clicked', response.workshop?.company_name || 'verkstad', {
@@ -399,9 +442,25 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
               <p className="text-sm whitespace-pre-wrap leading-relaxed">{request.description}</p>
             </section>
 
-            {images.length > 0 && (
+            {(images.length > 0 || expectedPhotos > 0) && (
               <section className="mb-8" aria-labelledby="request-images-heading">
                 <h2 id="request-images-heading" className="font-display text-xl mb-3">{t('Dina bilder')}</h2>
+                {images.length < expectedPhotos && (
+                  <div className="mb-3 space-y-2">
+                    <p role="status" className="text-sm text-muted-foreground">
+                      {t('Uppladdade bilder ({count} av {total})', { count: images.length, total: expectedPhotos })}
+                    </p>
+                    {photoRequestId === request.id && !photoBusy && !photosConfirmed && (
+                      <Button variant="outline" onClick={() => void load()}>{t('Kontrollera bilder igen')}</Button>
+                    )}
+                    {photoRequestId === request.id && !photoBusy && photosConfirmed && (
+                      <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-input px-4 text-sm font-medium focus-within:ring-2 focus-within:ring-ring">
+                        {t('Lägg till saknade bilder')}
+                        <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={addMissingImages} />
+                      </label>
+                    )}
+                  </div>
+                )}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {images.map((image) => (
                     <a key={image.id} href={image.url} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-2xl border-2 border-foreground bg-muted hover:opacity-90 transition">
