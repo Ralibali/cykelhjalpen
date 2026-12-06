@@ -52,10 +52,7 @@ function headerValues(path: string, key: string): string[] {
 function headerSourceMatches(source: string, path: string): boolean {
   if (source === '/(.*)') return true
   if (source === path) return true
-  if (source.endsWith('/:path*')) {
-    const prefix = source.slice(0, -'/:path*'.length)
-    return path === prefix || path.startsWith(`${prefix}/`)
-  }
+  if (source.endsWith('/:path*')) return sourceToRegExp(source).test(path)
   if (source.endsWith('/(.*)')) {
     const prefix = source.slice(0, -'/(.*)'.length)
     return path === prefix || path.startsWith(`${prefix}/`)
@@ -157,6 +154,15 @@ describe('vercel.json (Vite SPA)', () => {
       .toContain('public, max-age=31536000, immutable')
     expect(headerValues('/assets/style-def456.css', 'Cache-Control'))
       .toContain('public, max-age=31536000, immutable')
+  })
+
+  it('keeps personal email links out of referrers and indexes in both languages', () => {
+    for (const lang of ['', '/en']) {
+      for (const path of ['/mitt-arende/t', '/mina-svar/t', '/offert/t', '/avregistrera/t', '/avsluta-paminnelser/t', '/serviceorder']) {
+        expect(headerValues(lang + path, 'Referrer-Policy').at(-1)).toBe('no-referrer')
+        expect(headerValues(lang + path, 'X-Robots-Tag')).toContain('noindex, nofollow, noarchive')
+      }
+    }
   })
 
   it('ports security, noindex, and sitemap headers from public/_headers', () => {

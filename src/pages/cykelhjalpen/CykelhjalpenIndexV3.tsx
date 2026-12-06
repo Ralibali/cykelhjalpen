@@ -2,9 +2,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
-import { HomeHero, HomeSteps } from '@/components/HomeHero'
+import { HomeFacts, HomeHero, HomeSteps } from '@/components/HomeHero'
 import { HomeReveal } from '@/components/HomeReveal'
 import { buildCykelHomeFaqs } from '@/components/cykelhjalpen/CykelHomeTrust'
+import { ArrowUpRight } from 'lucide-react'
+import { useV2Flag } from '@/hooks/useV2Flag'
 import { getCityImage } from '@/lib/cykelCityImages'
 import { CYKEL_CITIES, SERVICE_CITIES, cityLandingPath, requestPath } from '@/lib/cykelCities'
 import { trackClick } from '@/hooks/usePageTracking'
@@ -18,6 +20,7 @@ const CykelhjalpenIndexV3 = () => {
   const navigate = useNavigate()
   const { lang } = useLanguage()
   const pageSeo = usePageSeo('/')
+  const directoryOn = useV2Flag('v2.directory.public_profiles') === true
   const faqs = buildCykelHomeFaqs(t)
   const text = (sv: string, en: string) => lang === 'en' ? en : sv
   // Under the /en router basename, Link `to` values are in-router paths: use the
@@ -72,61 +75,56 @@ const CykelhjalpenIndexV3 = () => {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
+      <HomeFacts lang={lang} />
       <CykelNavbar />
       <main id="home-main">
         <HomeHero lang={lang} onStart={(city) => {
           trackClick('home_primary_cta_clicked', 'Få prisförslag gratis', { city })
           navigate(requestPath({ city }, localized('/skicka-arende')))
+        }} onQuickStart={(event, category, label) => {
+          trackClick('home_quickstart_clicked', label, { problem: category })
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          navigate(localized('/skicka-arende') + event.currentTarget.search)
         }} />
         <HomeSteps lang={lang} />
 
-        <section id="stader" className="home-section home-soft">
+        <section id="stader" className="home-section home-catalog">
           <HomeReveal className="home-container">
-            <h2 className="home-section-heading">{text('Lokala cykelguider', 'Local cycling guides')}</h2>
-            <div className="home-grid home-cities">
+            <div className="home-section-top">
+              <h2>{text('Cykelverkstäder nära dig', 'Bike shops near you')}</h2>
+              {directoryOn && lang === 'sv' && <Link className="home-text-link" to="/verkstader">Till verkstadskatalogen <ArrowUpRight size={17} aria-hidden="true" /></Link>}
+            </div>
+            <p className="home-section-intro">{text('Hitta lokala guider om cykelservice, priser och reparationer i din stad.', 'Find local guides to bicycle servicing, prices and repairs in your city.')}</p>
+            <div className="home-cities">
               {CYKEL_CITIES.map(city => (
-                <Link className="home-card home-city" key={city.slug} to={localized(cityLandingPath(city.name))} onClick={() => trackClick('home_v3_city_clicked', city.name, { city: city.name })}>
-                  <img className="home-city-image" src={getCityImage(city.name).small} alt="" loading="lazy" width="640" height="400" />
-                  <h3>{city.name}</h3>
+                <Link className="home-city" key={city.slug} to={localized(cityLandingPath(city.name))} onClick={() => trackClick('home_v3_city_clicked', city.name, { city: city.name })}>
+                  <img src={getCityImage(city.name).small} alt="" loading="lazy" width="640" height="400" />
+                  <h3>{city.name} <ArrowUpRight size={20} aria-hidden="true" /></h3>
                 </Link>
               ))}
             </div>
           </HomeReveal>
         </section>
 
-        <section className="home-section">
-          <HomeReveal className="home-container">
-            <h2 className="home-section-heading">{text('Det här brukar folk skriva om', 'Common bike problems')}</h2>
-            <div className="home-chips">
-              {[
-                [text('Punka', 'Flat tyre'), 'Punktering'], [text('Växlarna hoppar', 'Skipping gears'), 'Växlar'], [text('Bromsarna tar dåligt', 'Weak brakes'), 'Bromsar'], [text('Vårservice', 'Spring service'), 'Service'], [text('Elcykeln krånglar', 'E-bike trouble'), 'Elcykel-problem'],
-              ].map(([label, problem]) => <Link className="home-chip" key={problem} to={`${localized('/skicka-arende')}?problem=${encodeURIComponent(problem)}`} onClick={() => trackClick('home_quickstart_clicked', label, { problem })}>{label}</Link>)}
-            </div>
-          </HomeReveal>
-        </section>
-
-        <section id="vanliga-fragor" className="home-section" style={{ paddingTop: 0 }}>
+        <section id="vanliga-fragor" className="home-section">
           <HomeReveal className="home-container home-faq-layout">
-            <h2>{text('Bra att veta', 'Good to know')}</h2>
+            <h2>{text('Vanliga frågor', 'Common questions')}</h2>
             <div className="home-faq">
-              {[
-                [text('Kostar det något?', 'Does it cost anything?'), text('Nej. Du betalar bara verkstaden, om du väljer att anlita någon.', 'No. You only pay the workshop if you choose to use one.')],
-                [text('Hur många svar får jag?', 'How many replies will I get?'), text('Högst tre. Det ska vara lätt att jämföra, inte jobbigt.', 'Up to three. Comparing should be easy, not a chore.')],
-                [text('Måste jag välja någon?', 'Do I have to choose a workshop?'), text('Nej. Passar inget så låter du bli.', 'No. If none of the replies suit you, leave it at that.')],
-              ].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-              {/* Keep the original structured-data answers available to visitors. */}
-              <details className="home-more"><summary>{text('Fler frågor om Cykelhjälpen', 'More about Cykelhjälpen')}</summary>{faqs.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</details>
+              {faqs.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
             </div>
           </HomeReveal>
         </section>
 
-        <section className="home-section" style={{ paddingTop: 0 }}>
-          <HomeReveal className="home-container">
-            <div className="home-recruit">
-              <div><p className="home-eyebrow">{text('För verkstäder', 'For workshops')}</p><h2>{text('Har du en cykelverkstad?', 'Do you run a bike workshop?')}</h2><p>{text('Få jobb från folk i stan som redan vet vad de vill ha hjälp med. Ingen månadsavgift. De två första kunderna du vinner är gratis, sen kostar det 50 kr exkl. moms per jobb.', 'Get jobs from people nearby who know what they need help with. No monthly fee. The first two customers you win are free, then it costs SEK 50 excluding VAT per job.')}</p></div>
-              <Link className="home-button" to={localized('/for-cykelverkstader')} onClick={() => trackClick('home_v3_workshop_cta', 'Founding Partner')}>{text('Läs mer och anslut', 'Learn more and join')} <span aria-hidden="true">↗</span></Link>
-            </div>
-          </HomeReveal>
+        <section className="home-recruit">
+          <div className="home-recruit-image">
+            <img src="/images/home/workshop-480.webp" srcSet="/images/home/workshop-480.webp 480w, /images/home/workshop-960.webp 960w" sizes="(min-width: 760px) 50vw, 100vw" loading="lazy" width="960" height="640" alt="" />
+          </div>
+          <div className="home-recruit-copy">
+            <h2>{text('Har du en cykelverkstad?', 'Do you run a bike shop?')}</h2>
+            <p>{text('Få förfrågningar från cyklister i din stad. De två första kunderna du vinner är gratis. Därefter betalar du 50 kr exkl. moms per jobb när kunden väljer din offert.', 'Get repair requests from cyclists in your city. The first two customers you win are free. After that, you pay SEK 50 excluding VAT per job when a customer chooses your quote.')}</p>
+            <Link className="home-button" to={localized('/for-cykelverkstader')} onClick={() => trackClick('home_v3_workshop_cta', 'För verkstäder')}>{text('Så ansluter du verkstaden', 'How to join as a workshop')} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </div>
         </section>
       </main>
       <CykelFooter homeDesign />

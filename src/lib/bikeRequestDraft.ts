@@ -1,36 +1,70 @@
-import { makeDefaultBikeRequest, resolveWizardCity, type BikeRequestCity, type BikeRequestFormState } from './bikeRequestForm'
+import {
+  BIKE_REQUEST_STEPS, bikeRequestSchema, makeDefaultBikeRequest, requestStepForField,
+  resolveWizardCity, type BikeRequestCity, type BikeRequestFormState,
+} from './bikeRequestForm'
+
+export interface RequestPrefill {
+  city?: BikeRequestCity | null
+  bikeType?: string
+  category?: string
+}
 
 const KEY = 'cykelhjalpen_request_draft_v4'
 const LEGACY_KEY = 'cykelhjalpen_request_draft_v3'
 
-function readSaved(storage: 'sessionStorage' | 'localStorage', key: string): Partial<BikeRequestFormState> | null {
+function readSaved(storage: 'sessionStorage' | 'localStorage', key: string) {
   try {
     const value: unknown = JSON.parse(window[storage].getItem(key) || 'null')
-    if (!value || typeof value !== 'object') return null
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null
     const defaults = makeDefaultBikeRequest()
-    return Object.fromEntries(Object.entries(value).filter(([field, entry]) =>
+    const data = value as Record<string, unknown>
+    const fields: Partial<BikeRequestFormState> = Object.fromEntries(Object.entries(data).filter(([field, entry]) =>
       Object.prototype.hasOwnProperty.call(defaults, field) && typeof entry === typeof defaults[field as keyof BikeRequestFormState],
     ))
+    const step = typeof data.step === 'number' && Number.isInteger(data.step)
+      && data.step >= 0 && data.step < BIKE_REQUEST_STEPS.length ? data.step : 0
+    const prefill = data.prefill && typeof data.prefill === 'object'
+      ? data.prefill as Record<string, unknown> : {}
+    return { fields, step, hadPhotos: data.hadPhotos === true, prefill }
   } catch {
     return null
   }
 }
 
-export function readRequestDraft(requestedCity: BikeRequestCity | null): BikeRequestFormState {
-  const draft = readSaved('sessionStorage', KEY) ?? readSaved('localStorage', LEGACY_KEY) ?? {}
-  const city = resolveWizardCity(requestedCity, draft.city)
-  const changedCity = requestedCity && city !== draft.city
-  return {
-    ...makeDefaultBikeRequest(), ...draft, city,
-    area: changedCity ? '' : draft.area ?? '',
-    postcode: changedCity ? '' : draft.postcode ?? '',
+export function readRequestDraft(prefill: RequestPrefill = {}) {
+  const saved = readSaved('sessionStorage', KEY) ?? readSaved('localStorage', LEGACY_KEY)
+  const fields = saved?.fields ?? {}
+  // Reopening the same link must retain edits the cyclist made after arriving.
+  const previous = saved?.prefill
+  const requestedCity = prefill.city !== previous?.city ? prefill.city : null
+  const bikeType = prefill.bikeType !== previous?.bikeType ? prefill.bikeType : ''
+  const category = prefill.category !== previous?.category ? prefill.category : ''
+  const city = resolveWizardCity(requestedCity, fields.city)
+  const changedCity = Boolean(requestedCity && city !== fields.city)
+  const form: BikeRequestFormState = {
+    ...makeDefaultBikeRequest(), ...fields, city,
+    bike_type: bikeType || fields.bike_type || '',
+    repair_category: category || fields.repair_category || '',
+    area: changedCity ? '' : fields.area ?? '',
+    postcode: changedCity ? '' : fields.postcode ?? '',
     consent: false, reminder_opt_in: false,
   }
+
+  let step = Math.max(saved?.step ?? 0, bikeType ? 1 : 0)
+  // Files cannot be restored from browser storage. Revisit the photo field
+  // before sending, or when a link changes the bike/problem being described.
+  if (saved?.hadPhotos || (bikeType && bikeType !== fields.bike_type) || (category && category !== fields.repair_category)) {
+    step = Math.min(step, 1)
+  }
+  if (changedCity) step = Math.min(step, 2)
+  const validation = bikeRequestSchema.safeParse(form)
+  if (!validation.success) step = Math.min(step, requestStepForField(validation.error.issues[0].path[0]))
+  return { form, step, hadPhotos: saved?.hadPhotos === true }
 }
 
-export function saveRequestDraft(form: BikeRequestFormState) {
+export function saveRequestDraft(form: BikeRequestFormState, step: number, hadPhotos: boolean, prefill: RequestPrefill = {}) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ ...form, consent: false, reminder_opt_in: false }))
+    sessionStorage.setItem(KEY, JSON.stringify({ ...form, step, hadPhotos, prefill, consent: false, reminder_opt_in: false }))
   } catch { return /* The form still works in memory when storage is unavailable. */ }
   try { localStorage.removeItem(LEGACY_KEY) } catch { /* Storage may be blocked separately. */ }
 }

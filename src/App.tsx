@@ -9,7 +9,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "next-themes";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import CookieConsent from "@/components/CookieConsent";
-import { COMPARISON_SLUGS, getNoindexPaths } from "./lib/seoRouteManifest";
+import { COMPARISON_SLUGS, LOCAL_GUIDE_SLUGS, getNoindexPaths } from "./lib/seoRouteManifest";
 import { getRobotsDirectiveForPath } from "./lib/seoRobots";
 import { getCurrentHost } from "./lib/hostConfig";
 import { EN_PREFIX, LanguageProvider, getRouterBasename, useLanguage } from "@/lib/i18n";
@@ -50,7 +50,6 @@ const EditorialBlog = lazy(() => import("./pages/cykelhjalpen/EditorialBlog"));
 const CykelGuideArticlePage = lazy(() => import("./pages/cykelhjalpen/CykelGuideArticlePage"));
 const RetentionUnsubscribePage = lazy(() => import("./pages/cykelhjalpen/RetentionUnsubscribePage"));
 
-import { CYKEL_SEO_PAGES } from "./lib/cykelSeoPages";
 import { CYKEL_CITIES, cityLandingPath } from "./lib/cykelCities";
 const AdminBikeRequests = lazy(() => import("./pages/admin/AdminBikeRequests"));
 const AdminBikeResponses = lazy(() => import("./pages/admin/AdminBikeResponses"));
@@ -384,7 +383,7 @@ const AppRoutes = () => {
               <Route path="/submit-request" element={<BikeRequestWizard />} />
               <Route path="/for-bike-shops" element={<ForVerkstaderPage />} />
 
-              {/* /en/bike-repair-<stad> är stadshubben och ägs av CYKEL_SEO_PAGES nedan,
+              {/* /en/bike-repair-<stad> är stadshubben och ägs av LOCAL_GUIDE_SLUGS nedan,
                   precis som /cykelverkstad-<stad> gör på svenska. */}
 
               {/* Google Ads: rekryteringssida per stad för verkstäder (noindex) */}
@@ -432,18 +431,18 @@ const AppRoutes = () => {
               <Route path="/admin/analytics" element={<ProtectedRoute role="admin"><AdminAnalytics /></ProtectedRoute>} />
               <Route path="/admin/innehall" element={<ProtectedRoute role="admin"><CykelAdminContent /></ProtectedRoute>} />
 
-              {/* Local SEO — dynamiska routes från CYKEL_SEO_PAGES (sv + en) */}
-              {CYKEL_SEO_PAGES.map((p) => (
+              {/* Local SEO — dynamiska routes från LOCAL_GUIDE_SLUGS (sv + en) */}
+              {LOCAL_GUIDE_SLUGS.map((p) => (
                 <Route key={p.slug} path={`/${p.slug}`} element={<CykelSeoPage />} />
               ))}
-              {CYKEL_SEO_PAGES.map((p) => (
+              {LOCAL_GUIDE_SLUGS.map((p) => (
                 <Route key={`en-${p.enSlug}`} path={`/${p.enSlug}`} element={<CykelSeoPage />} />
               ))}
 
 
-              {/* City landing pages — skip Linköping (owned by CYKEL_SEO_PAGES 'cykelverkstad-linkoping') */}
+              {/* City landing pages — skip Linköping (owned by LOCAL_GUIDE_SLUGS 'cykelverkstad-linkoping') */}
               {CYKEL_CITIES
-                .filter((c) => !CYKEL_SEO_PAGES.some((p) => `/${p.slug}` === cityLandingPath(c.name)))
+                .filter((c) => !LOCAL_GUIDE_SLUGS.some((p) => `/${p.slug}` === cityLandingPath(c.name)))
                 .map((c) => (
                   <Route key={c.name} path={cityLandingPath(c.name)} element={<CykelCityLandingPage city={c.name} />} />
                 ))}
@@ -574,8 +573,12 @@ const AppRoutes = () => {
   );
 };
 
+const siteTheme = getCurrentHost() === 'cykelhjalpen'
+  ? { storageKey: 'cykel-theme', defaultTheme: 'system', enableSystem: true }
+  : { storageKey: 'theme', defaultTheme: 'light', enableSystem: false };
+
 const App = () => (
-  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+  <ThemeProvider attribute="class" {...siteTheme}>
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />

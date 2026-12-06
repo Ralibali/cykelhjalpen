@@ -1,4 +1,5 @@
 import type { Plugin } from "vite";
+import { CYKEL_SEO_PAGES } from "./src/lib/cykelSeoPages";
 import { COMPARISON_PAGES } from "./src/lib/seoComparisons";
 import { getNoindexSeoRoutes } from "./src/lib/seoStatic";
 
@@ -23,6 +24,7 @@ export function seoRouteManifestPlugin(): Plugin {
           cykelhjalpen: getNoindexSeoRoutes("cykelhjalpen").map((route) => route.path),
           updro: getNoindexSeoRoutes("updro").map((route) => route.path),
         },
+        localSlugs: CYKEL_SEO_PAGES.map(({ slug, enSlug }) => ({ slug, enSlug })),
         comparisonSlugs: COMPARISON_PAGES.map((page) => page.slug),
       };
       return `export default ${JSON.stringify(manifest)};`;

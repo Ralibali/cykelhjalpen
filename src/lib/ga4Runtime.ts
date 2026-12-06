@@ -1,3 +1,4 @@
+import { withoutEnglishPrefix } from './personalRoutes';
 import { parseConsent } from './analyticsConsent';
 /** GA4 transport. No Google requests or event buffering before statistics consent.
  * Enhanced measurement must be disabled in the stream: this owns SPA pageviews.
@@ -20,7 +21,8 @@ export function ga4EventName(name: string): string {
 }
 
 function blocked(path: string): boolean {
-  return !!config?.excluded.some(prefix => path === prefix || path.startsWith(prefix.replace(/\/$/, '') + '/'));
+  const route = withoutEnglishPrefix(path).toLowerCase();
+  return !!config?.excluded.some(prefix => route === prefix || route.startsWith(prefix + '/'));
 }
 
 function readConsent(raw: string | null): boolean {

@@ -6,3 +6,6 @@ export const getNoindexPaths = (host: SiteHost): string[] => manifest.noindexPat
 
 /** Slugs of the Updro comparison pages (computed at build time). */
 export const COMPARISON_SLUGS: string[] = manifest.comparisonSlugs
+
+/** Paired slugs for routing without loading the local guides on every page. */
+export const LOCAL_GUIDE_SLUGS = manifest.localSlugs

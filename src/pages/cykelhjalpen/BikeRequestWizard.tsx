@@ -37,7 +37,9 @@ import { getFunctionErrorMessage } from '@/lib/functionErrors'
 import { formServiceUnavailable, useTurnstileSiteKey } from '@/hooks/useTurnstileSiteKey'
 import ServiceConnectionError from '@/components/ServiceConnectionError'
 
-import { clearRequestDraft, readRequestDraft, saveRequestDraft } from '@/lib/bikeRequestDraft'
+import { clearRequestDraft, readRequestDraft, saveRequestDraft, type RequestPrefill } from '@/lib/bikeRequestDraft'
+
+import { bikeImageIssue, uploadBikeImages } from '@/lib/bikeRequestImages'
 
 const FIELD_IDS: Record<string, string> = {
   bike_type: 'bike-type-first', repair_category: 'category-first', description: 'desc',
@@ -67,22 +69,8 @@ interface SummaryRow {
 }
 
 const BikeRequestWizard = () => {
-  const t = useT()
-  const pageSeo = usePageSeo('/skicka-arende')
-  const { lang } = useLanguage()
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const requestedCity = resolveCykelCityParam(searchParams.get('stad'))
-  const [showValidation, setShowValidation] = useState(false)
-  const titleRef = useRef<HTMLHeadingElement>(null)
-  const submitLock = useRef(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [files, setFiles] = useState<File[]>([])
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
-  const siteKeyQuery = useTurnstileSiteKey()
-  const autoAdvanceRef = useRef<number | null>(null)
-
   // Förifyllning via länk: /skicka-arende?problem=Bromsar&cykel=Elcykel&stad=Lund
   const normalizeValue = (input: string) => input.toLowerCase().replace(/[^a-z0-9åäö]/g, '')
   const matchParam = (value: string | null, options: readonly string[]) => {
@@ -94,17 +82,30 @@ const BikeRequestWizard = () => {
   const prefillBikeType = matchParam(searchParams.get('cykel'), BIKE_TYPES)
   const prefillCategory = matchParam(searchParams.get('problem'), REPAIR_CATEGORIES)
 
-  const [form, setForm] = useState<BikeRequestFormState>(() => {
-    const base = readRequestDraft(requestedCity)
-    return {
-      ...base,
-      bike_type: prefillBikeType || base.bike_type,
-      repair_category: prefillCategory || base.repair_category,
-    }
-  })
+  const prefill = useMemo(() => ({ city: requestedCity, bikeType: prefillBikeType, category: prefillCategory }),
+    [requestedCity, prefillBikeType, prefillCategory])
+  return <BikeRequestForm key={JSON.stringify(prefill)} prefill={prefill} />
+}
 
-  // Hoppa direkt till första ofullständiga steget när valen redan är gjorda via länk.
-  const [step, setStep] = useState(() => (prefillBikeType ? 1 : 0))
+const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
+  const t = useT()
+  const pageSeo = usePageSeo('/skicka-arende')
+  const { lang } = useLanguage()
+  const navigate = useNavigate()
+  const [showValidation, setShowValidation] = useState(false)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const submitLock = useRef(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [files, setFiles] = useState<File[]>([])
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const siteKeyQuery = useTurnstileSiteKey()
+  const autoAdvanceRef = useRef<number | null>(null)
+
+  const [draft] = useState(() => readRequestDraft(prefill))
+  const [form, setForm] = useState(draft.form)
+  const [step, setStep] = useState(draft.step)
+  const [reselectPhotos, setReselectPhotos] = useState(draft.hadPhotos)
 
   const STEP_HINTS = STEP_HINTS_SV.map((hint) => t(hint))
   const stepLabels = BIKE_REQUEST_STEPS.map((label) => t(label))
@@ -165,8 +166,8 @@ const BikeRequestWizard = () => {
   }, [])
 
   useEffect(() => {
-    saveRequestDraft(form)
-  }, [form])
+    saveRequestDraft(form, step, files.length > 0 || reselectPhotos, prefill)
+  }, [form, step, files.length, reselectPhotos, prefill])
 
   useEffect(() => () => imagePreviews.forEach((preview) => URL.revokeObjectURL(preview.url)), [imagePreviews])
 
@@ -186,6 +187,7 @@ const BikeRequestWizard = () => {
     const firstInvalidStep = issues.length ? requestStepForField(issues[0].path[0]) : -1
     const next = target > step && firstInvalidStep >= 0 ? Math.min(target, firstInvalidStep) : target
     setShowValidation(next < target)
+    if (step === 1 && next > step) setReselectPhotos(false)
     setStep(next)
     titleRef.current?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -216,17 +218,14 @@ const BikeRequestWizard = () => {
   }
 
   const handleFiles = (event: ChangeEvent<HTMLInputElement>) => {
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
-    const maxSize = 5 * 1024 * 1024
     const selected = Array.from(event.target.files || [])
     const valid = [...files]
     let overLimit = false
 
     for (const file of selected) {
-      if (!allowedTypes.includes(file.type)) {
-        toast.error(t('{name}: endast JPEG, PNG eller WebP tillåts', { name: file.name }))
-      } else if (file.size > maxSize) {
-        toast.error(t('{name}: filen är större än fem MB', { name: file.name }))
+      const issue = bikeImageIssue(file)
+      if (issue) {
+        toast.error(t(issue, { name: file.name }))
       } else if (!valid.some((existing) => existing.name === file.name && existing.size === file.size)) {
         if (valid.length < 4) valid.push(file)
         else overLimit = true
@@ -234,23 +233,10 @@ const BikeRequestWizard = () => {
     }
 
     if (overLimit) toast.info(t('Du kan bifoga högst fyra bilder.'))
+    if (valid.length) setReselectPhotos(false)
     setFiles(valid)
     event.target.value = ''
   }
-
-  const uploadImages = async (requestId: string, viewToken: string) => {
-    const results = await Promise.allSettled(files.map(async (file) => {
-      const body = new FormData()
-      body.append('request_id', requestId)
-      body.append('view_token', viewToken)
-      body.append('file', file)
-
-      const { data, error } = await supabase.functions.invoke('upload-bike-image', { body })
-      return error || !data?.success ? file.name : null
-    }))
-    return results.filter(result => result.status === 'rejected' || result.value !== null).length
-  }
-
 
   const submit = async () => {
     if (submitLock.current) return
@@ -310,13 +296,15 @@ const BikeRequestWizard = () => {
       return
     }
 
-    const failedUploads = await uploadImages(accepted.id, accepted.view_token)
     clearRequestDraft()
-    navigate(`/mitt-arende/${encodeURIComponent(accepted.view_token)}`, { replace: true })
+    navigate(`/mitt-arende/${encodeURIComponent(accepted.view_token)}`, {
+      replace: true,
+      state: { expectedPhotos: files.length, photoRequestId: accepted.id },
+    })
     toast.success(accepted.admin_status === 'approved' || accepted.auto_approved
       ? t('Ditt ärende i {city} är publicerat.', { city: parsed.data.city })
       : t('Tack! Ärendet i {city} är mottaget och granskas innan det skickas till verkstäder.', { city: parsed.data.city }))
-    if (failedUploads) toast.error(t('{count} bilder kunde inte laddas upp. Själva ärendet är ändå mottaget.', { count: failedUploads }))
+    void uploadBikeImages(accepted.id, accepted.view_token, files, t)
     trackClick('bike_request_submitted', 'Skicka ärende', {
       bike_type: parsed.data.bike_type,
       repair_category: parsed.data.repair_category,
@@ -483,6 +471,11 @@ const BikeRequestWizard = () => {
           <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
             <div>
               <div className="sticker bg-card rounded-3xl p-6 md:p-8">
+                {step === 1 && reselectPhotos && (
+                  <p role="status" className="mb-5 rounded-xl bg-muted px-4 py-3 text-sm">
+                    {t('Dina tidigare valda bilder behöver läggas till igen. Du kan också fortsätta utan bilder.')}
+                  </p>
+                )}
                 <BikeRequestStepContent
                   step={step}
                   form={form}
