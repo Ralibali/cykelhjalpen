@@ -3808,7 +3808,6 @@ export type Database = {
       v2_price_confidence: "insufficient" | "low" | "medium" | "high"
       v2_review_state: "submitted" | "verified" | "published" | "flagged" | "rejected" | "removed"
       // __V2GEN_ENUMS_END__
-      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
