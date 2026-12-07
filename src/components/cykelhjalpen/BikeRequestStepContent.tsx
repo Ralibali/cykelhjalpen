@@ -97,6 +97,7 @@ const ChoiceCard = ({
   icon: Icon,
   children,
   compact = false,
+  vehicle = false,
   id,
 }: {
   id?: string
@@ -105,6 +106,7 @@ const ChoiceCard = ({
   icon?: LucideIcon
   children: ReactNode
   compact?: boolean
+  vehicle?: boolean
 }) => (
   <motion.button
     id={id}
@@ -113,14 +115,14 @@ const ChoiceCard = ({
     aria-pressed={selected}
     whileTap={{ scale: 0.99 }}
     className={`group relative text-left rounded-xl border transition-colors ${
-      compact ? 'px-4 py-3' : 'px-4 py-4'
+      vehicle ? 'min-w-0 px-1.5 py-2.5 sm:p-4' : compact ? 'px-4 py-3' : 'p-4'
     } ${
       selected
         ? 'border-primary bg-primary text-primary-foreground'
         : 'border-border bg-card hover:border-foreground'
     }`}
   >
-    <span className="flex items-center gap-3">
+    <span className={vehicle ? 'flex flex-col items-center gap-1 sm:flex-row sm:gap-3' : 'flex items-center gap-3'}>
       {Icon && (
         <span
           className={`inline-flex shrink-0 items-center justify-center rounded-xl p-2 transition-colors ${
@@ -135,7 +137,7 @@ const ChoiceCard = ({
         <motion.span
           initial={{ scale: 0, rotate: -45 }}
           animate={{ scale: 1, rotate: 0 }}
-          className="ml-auto inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-primary"
+          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-primary ${vehicle ? 'absolute right-1.5 top-1.5 sm:static sm:ml-auto' : 'ml-auto'}`}
         >
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
         </motion.span>
@@ -186,9 +188,10 @@ const BikeRequestStepContent = ({
         <StepLabel hint={t('Välj det alternativ som ligger närmast – verkstaden hjälper dig med resten.')}>
           {t('Vilken typ av fordon behöver hjälp?')}
         </StepLabel>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           {BIKE_TYPES.map((type) => (
             <ChoiceCard
+              vehicle
               id={type === BIKE_TYPES[0] ? 'bike-type-first' : undefined}
               key={type}
               selected={form.bike_type === type}

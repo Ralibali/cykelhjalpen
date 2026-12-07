@@ -7,21 +7,22 @@ import { useNoindex } from '@/hooks/useNoindex'
 import { getCurrentHost } from '@/lib/hostConfig'
 import { Button } from '@/components/ui/button'
 import cykelNotFound from '@/assets/cykel-404.webp'
-import { useT } from '@/lib/i18n'
+import { localizedHref, useLanguage } from '@/lib/i18n'
+import { toEnglishPath } from '@/i18n/routes'
 
 const NotFound = () => {
   const { pathname } = useLocation()
   useNoindex()
   const host = getCurrentHost()
   const isCykel = host === 'cykelhjalpen'
-  const t = useT()
+  const { t, lang } = useLanguage()
+  const requestPath = lang === 'en' ? toEnglishPath('/skicka-arende')! : '/skicka-arende'
 
   useEffect(() => {
-    console.error('404 Error: User attempted to access non-existent route:', pathname)
     setSEOMeta({
-      title: `${t('Sidan hittades inte (404)')} | Cykelhjälpen`,
+      title: `${t('Sidan hittades inte (404)')} | ${isCykel ? 'Cykelhjälpen' : 'Updro'}`,
       description: t('Sidan du söker finns inte. Gå tillbaka till startsidan för att hitta rätt.'),
-      canonical: `https://cykelhjalpen.se${pathname}`,
+      canonical: (isCykel ? 'https://cykelhjalpen.se' : 'https://updro.se') + localizedHref(pathname, lang),
       noindex: true,
     })
 
@@ -32,11 +33,12 @@ const NotFound = () => {
       document.head.appendChild(prerenderStatus)
     }
     prerenderStatus.content = '404'
-  }, [pathname, isCykel, t])
+    return () => prerenderStatus.remove()
+  }, [pathname, isCykel, lang, t])
 
   if (isCykel) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-hero-gradient px-6 py-16">
+      <main className="flex min-h-screen items-center justify-center bg-hero-gradient px-6 py-16">
         <div className="grid lg:grid-cols-2 gap-10 items-center max-w-4xl w-full">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <p className="font-display text-7xl md:text-8xl text-accent leading-none">404</p>
@@ -51,7 +53,7 @@ const NotFound = () => {
                 <Link to="/"><Home className="h-4 w-4 mr-2" /> {t('Till startsidan')}</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-full border-2">
-                <Link to="/skicka-arende">{t('Få prisförslag')} <ArrowRight className="h-4 w-4 ml-2" /></Link>
+                <Link to={requestPath}>{t('Få prisförslag')} <ArrowRight className="h-4 w-4 ml-2" /></Link>
               </Button>
             </div>
           </motion.div>
@@ -70,12 +72,12 @@ const NotFound = () => {
             />
           </motion.div>
         </div>
-      </div>
+      </main>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-alt px-6">
+    <main className="flex min-h-screen items-center justify-center bg-surface-alt px-6">
       <div className="max-w-xl text-left">
         <h1 className="font-display text-6xl md:text-8xl text-foreground leading-[1.05] tracking-tight [text-wrap:balance]">
           {t('404 – sidan hittades inte')}
@@ -95,7 +97,7 @@ const NotFound = () => {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

@@ -362,7 +362,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
     },
   ]
 
-  const filledSummaryRows = summaryRows.filter((row) => row.filled)
+  const filledSummaryRows = summaryRows.filter((row) => row.filled && (row.key !== 'urgency' || step >= row.targetStep || form.urgency !== 'flexible'))
 
   return (
     <div className="min-h-screen bg-background">
@@ -380,7 +380,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
       </Helmet>
 
       <CykelNavbar />
-      <main className="container mx-auto px-4 py-8 md:py-12 max-w-6xl">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 md:py-12">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center gap-3 mb-3">
             <div className="sticker bg-brand-sun p-2 rounded-xl"><Bike className="h-5 w-5" /></div>
@@ -395,19 +395,19 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
               <ServiceConnectionError message={formServiceUnavailable} onRetry={() => void siteKeyQuery.refetch()} />
             </div>
           )}
-          <div className="mb-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <div className="mb-5 flex flex-wrap gap-x-4 gap-y-1.5 sm:mb-8 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" /> {t('Gratis och utan konto')}</span>
             <span className="inline-flex items-center gap-1.5"><Clock3 className="h-4 w-4 text-primary" /> {t('Tar cirka två minuter')}</span>
           </div>
 
           {/* Stepper */}
-          <nav aria-label={t('Steg {n} av {total}', { n: step + 1, total: BIKE_REQUEST_STEPS.length })} className="mb-8">
+          <nav aria-label={t('Steg {n} av {total}', { n: step + 1, total: BIKE_REQUEST_STEPS.length })} className="mb-5 sm:mb-8">
             <ol className="flex items-center gap-2 sm:gap-3">
               {stepLabels.map((label, index) => {
                 const done = index < step
                 const active = index === step
                 return (
-                  <li key={label} className="flex flex-1 items-center gap-2 sm:gap-3">
+                  <li key={label} className="flex flex-1 items-center gap-2 last:flex-none sm:gap-3">
                     <button
                       type="button"
                       onClick={() => done && goToStep(index)}
@@ -470,7 +470,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
 
           <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
             <div>
-              <div className="sticker bg-card rounded-2xl p-6 md:p-8">
+              <div className="sticker rounded-2xl bg-card p-4 sm:p-6 md:p-8">
                 {step === 1 && reselectPhotos && (
                   <p role="status" className="mb-5 rounded-xl bg-muted px-4 py-3 text-sm">
                     {t('Dina tidigare valda bilder behöver läggas till igen. Du kan också fortsätta utan bilder.')}
@@ -524,7 +524,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
                   {stepIssue.message}
                 </p>
               )}
-              <div className="flex justify-between gap-3 mt-6 sticky bottom-3 z-10 rounded-2xl bg-card/95 backdrop-blur p-2 border border-border shadow-md lg:static lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0">
+              <div className={`mt-6 flex justify-between gap-3 ${step > 0 ? 'sticky bottom-3 z-10 rounded-2xl border border-border bg-card/95 p-2 shadow-md backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none' : ''}`}>
                 <Button variant="outline" onClick={() => goToStep(step - 1)} disabled={step === 0 || submitting} className="rounded-xl border">
                   <ArrowLeft className="h-4 w-4 mr-1" /> {t('Tillbaka')}
                 </Button>

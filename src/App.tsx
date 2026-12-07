@@ -10,7 +10,7 @@ import { ThemeProvider } from "next-themes";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import CookieConsent from "@/components/CookieConsent";
 import { COMPARISON_SLUGS, LOCAL_GUIDE_SLUGS, getNoindexPaths } from "./lib/seoRouteManifest";
-import { getRobotsDirectiveForPath } from "./lib/seoRobots";
+import { getRobotsDirectiveForPath, NOINDEX_ROBOTS_DIRECTIVE } from "./lib/seoRobots";
 import { getCurrentHost } from "./lib/hostConfig";
 import { EN_PREFIX, LanguageProvider, getRouterBasename, useLanguage } from "@/lib/i18n";
 import { toSwedishPath, toEnglishPath } from "@/i18n/routes";
@@ -217,7 +217,8 @@ const NoindexGuard = ({ host }: { host: 'cykelhjalpen' | 'updro' }) => {
         robots.name = 'robots';
         document.head.appendChild(robots);
       }
-      robots.content = directive;
+      const notFound = document.querySelector('meta[name="prerender-status-code"][content="404"]');
+      robots.content = notFound ? NOINDEX_ROBOTS_DIRECTIVE : directive;
     };
 
     applyDirective();
@@ -348,11 +349,24 @@ const HreflangTags = () => {
 };
 
 
+function SkipToContent() {
+  const { t } = useLanguage();
+  function focusContent() {
+    const main = document.querySelector<HTMLElement>('main, [role="main"]') ?? document.querySelector<HTMLElement>('h1');
+    if (!main) return;
+    if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({ block: 'start' });
+  }
+  return <button type="button" onClick={focusContent} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">{t('Hoppa till innehållet')}</button>;
+}
+
 const AppRoutes = () => {
   const host = getCurrentHost();
 
   return (
     <>
+      <SkipToContent />
       <PageTracker />
       <NoindexGuard host={host} />
       <ScrollToHash />

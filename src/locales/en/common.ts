@@ -1,4 +1,6 @@
 export const EN_COMMON: Record<string, string> = {
+  'Hoppa till innehållet': 'Skip to content',
+  'Verkstadsmeny': 'Workshop navigation',
   // Navbar
   'Få prisförslag': 'Get a quote',
   'För verkstäder': 'For bike shops',
@@ -32,6 +34,11 @@ export const EN_COMMON: Record<string, string> = {
   'Byt till mörkt tema': 'Switch to dark theme',
 
   // Cookie consent
+  'Nödvändiga cookies får tjänsten att fungera. Statistik och marknadsföring är valfria.': 'Necessary cookies keep the service running. Statistics and marketing are optional.',
+  'Anpassa': 'Customize',
+  'Statistik (Google Analytics)': 'Statistics (Google Analytics)',
+  'Marknadsföring (Google Ads)': 'Marketing (Google Ads)',
+  'Spara mina val': 'Save my choices',
   'Cookieinställningar': 'Cookie settings',
   'Dina cookieinställningar': 'Your cookie settings',
   'Endast nödvändiga': 'Necessary only',

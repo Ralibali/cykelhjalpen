@@ -42,6 +42,7 @@ const applyConsent = (state: ConsentRecord) => {
 const CookieConsent = () => {
   const t = useT()
   const [visible, setVisible] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [analytics, setAnalytics] = useState(false)
   const [marketing, setMarketing] = useState(false)
   const bannerRef = useRef<HTMLDivElement | null>(null)
@@ -56,7 +57,7 @@ const CookieConsent = () => {
     }
     restore()
     const onStorage = (event: StorageEvent) => { if (event.key === COOKIE_CONSENT_KEY || event.key === null) restore() }
-    const openSettings = () => setVisible(true)
+    const openSettings = () => { setExpanded(true); setVisible(true) }
     window.addEventListener('storage', onStorage)
     window.addEventListener('cookie-settings:open', openSettings)
     return () => { window.removeEventListener('storage', onStorage); window.removeEventListener('cookie-settings:open', openSettings) }
@@ -78,18 +79,26 @@ const CookieConsent = () => {
     setAnalytics(statistics); setMarketing(ads); applyConsent(state); setVisible(false)
   }
 
-  if (!visible) return <button type="button" onClick={() => setVisible(true)} className="cookie-preferences fixed bottom-3 left-3 z-40 inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-background/95 px-3 py-1.5 text-xs text-muted-foreground shadow-sm" aria-label={t('Ändra cookieinställningar')}><Cookie className="h-3.5 w-3.5" />{t('Cookieinställningar')}</button>
+  if (!visible) return <button type="button" onClick={() => { setExpanded(true); setVisible(true) }} className="cookie-preferences fixed bottom-3 left-3 z-40 inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-background/95 px-3 py-1.5 text-xs text-muted-foreground shadow-sm" aria-label={t('Ändra cookieinställningar')}><Cookie className="h-3.5 w-3.5" />{t('Cookieinställningar')}</button>
 
   return <div ref={bannerRef} className="cookie-consent fixed bottom-0 inset-x-0 z-50 p-2 md:p-4" role="dialog" aria-labelledby="cookie-heading">
-    <div className="max-w-3xl mx-auto bg-card border-2 border-foreground rounded-2xl shadow-lg p-3 md:p-6 flex flex-col gap-3">
-      <h2 id="cookie-heading" className="font-display text-lg">{t('Dina cookieinställningar')}</h2>
-      <p className="text-sm">{t('Nödvändig lagring används för tjänsten. Välj valfri statistik och marknadsföring separat. Du kan ändra ditt val när som helst.')}{' '}<Link to="/cookies" className="underline">{t('Cookiepolicy')}</Link>{' · '}<Link to="/integritetspolicy" className="underline">{t('Integritetspolicy')}</Link></p>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={analytics} onChange={e => setAnalytics(e.target.checked)} />{t('Statistik (Google Analytics)')}</label>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} />{t('Marknadsföring (Google Ads)')}</label>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" className="min-h-11 rounded-xl" onClick={() => choose(false, false)}>{t('Endast nödvändiga')}</Button>
-        <Button variant="outline" size="sm" className="min-h-11 rounded-xl" onClick={() => choose(true, true)}>{t('Tillåt alla')}</Button>
-        <Button size="sm" className="min-h-11 rounded-xl" onClick={() => choose(analytics, marketing)}>{t('Spara mina val')}</Button>
+    <div className="mx-auto flex max-h-[85dvh] max-w-3xl flex-col gap-2 overflow-y-auto rounded-2xl border border-border bg-card p-3 shadow-lg sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:p-4">
+      <div className="min-w-0 flex-1">
+        <h2 id="cookie-heading" className="font-display text-base">{t('Dina cookieinställningar')}</h2>
+        <p className="mt-1 text-sm leading-snug">{t('Nödvändiga cookies får tjänsten att fungera. Statistik och marknadsföring är valfria.')}{' '}<Link to="/cookies" className="underline">{t('Cookiepolicy')}</Link></p>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button variant="ghost" size="sm" className="min-h-11 rounded-xl px-2" aria-expanded={expanded} aria-controls="cookie-options" onClick={() => setExpanded(value => !value)}>{t('Anpassa')}</Button>
+        <Button variant="outline" size="sm" className="min-h-11 rounded-xl px-2.5" onClick={() => choose(false, false)}>{t('Endast nödvändiga')}</Button>
+        <Button variant="outline" size="sm" className="min-h-11 rounded-xl px-2.5" onClick={() => choose(true, true)}>{t('Tillåt alla')}</Button>
+      </div>
+      <div id="cookie-options" hidden={!expanded} className="w-full border-t border-border pt-2">
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={analytics} onChange={e => setAnalytics(e.target.checked)} />{t('Statistik (Google Analytics)')}</label>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} />{t('Marknadsföring (Google Ads)')}</label>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button size="sm" className="min-h-11 rounded-xl" onClick={() => choose(analytics, marketing)}>{t('Spara mina val')}</Button>
+          <Link to="/integritetspolicy" className="text-sm underline">{t('Integritetspolicy')}</Link>
+        </div>
       </div>
     </div>
   </div>
