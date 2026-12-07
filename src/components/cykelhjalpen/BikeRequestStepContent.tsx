@@ -111,20 +111,20 @@ const ChoiceCard = ({
     type="button"
     onClick={onClick}
     aria-pressed={selected}
-    whileTap={{ scale: 0.97 }}
-    className={`group relative text-left rounded-2xl border-2 transition-all duration-200 ${
+    whileTap={{ scale: 0.99 }}
+    className={`group relative text-left rounded-xl border transition-colors ${
       compact ? 'px-4 py-3' : 'px-4 py-4'
     } ${
       selected
-        ? 'border-foreground bg-primary text-primary-foreground shadow-[4px_4px_0_hsl(var(--ink))] -translate-y-0.5'
-        : 'border-border bg-background hover:border-foreground hover:-translate-y-0.5 hover:shadow-[3px_3px_0_hsl(var(--ink)/0.25)]'
+        ? 'border-primary bg-primary text-primary-foreground'
+        : 'border-border bg-card hover:border-foreground'
     }`}
   >
     <span className="flex items-center gap-3">
       {Icon && (
         <span
           className={`inline-flex shrink-0 items-center justify-center rounded-xl p-2 transition-colors ${
-            selected ? 'bg-primary-foreground/15 text-primary-foreground' : 'bg-muted text-primary group-hover:bg-primary/10'
+            selected ? 'bg-primary-foreground/15 text-primary-foreground' : 'bg-muted text-accent'
           }`}
         >
           <Icon className="h-5 w-5" />
@@ -236,9 +236,9 @@ const BikeRequestStepContent = ({
               {t('Mall: så beskriver du cykelfelet')}
             </Link>
           </p>
-          <div className="rounded-2xl border-2 border-border bg-muted/40 p-4">
+          <div className="rounded-2xl border border-border bg-muted/40 p-4">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <Lightbulb className="h-4 w-4 text-[hsl(var(--brand-sun))]" />
+              <Lightbulb className="h-4 w-4 text-accent" />
               {t('Ju tydligare du beskriver, desto säkrare pris får du')}
             </p>
             <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
@@ -258,7 +258,7 @@ const BikeRequestStepContent = ({
                     update('description', `${form.description}${needsSpace ? ' ' : ''}${symptom}. `)
                   }
                 }}
-                className="rounded-full border-2 border-border bg-background px-3 py-1.5 text-xs font-medium transition hover:border-foreground hover:bg-muted"
+                className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium transition hover:border-foreground hover:bg-muted"
               >
                 + {symptom}
               </button>
@@ -272,7 +272,7 @@ const BikeRequestStepContent = ({
             onChange={(event) => update('description', event.target.value)}
             placeholder={t('Exempel: Cykeln hoppar ur växeln när jag trampar hårt i uppförsbackar. Problemet började för några veckor sedan och har blivit värre. Det låter dessutom ett skrapande ljud från bakhjulet.')}
             maxLength={2000}
-            className="rounded-xl border-2 focus-visible:ring-accent"
+            className="rounded-xl border bg-card focus-visible:ring-accent"
           />
           <div className="flex justify-between text-xs text-muted-foreground">
             <span className={form.description.trim().length >= 15 ? 'text-[hsl(var(--brand-mint))]' : ''}>
@@ -285,11 +285,11 @@ const BikeRequestStepContent = ({
           </p>
         </div>
 
-        <div className="space-y-4 border-t-2 border-dashed border-border pt-6">
+        <div className="space-y-4 border-t border-dashed border-border pt-6">
           <StepLabel hint={t('En bild kan ge snabbare och mer träffsäkra prisförslag.')}>
             {t('Bilder')} <span className="font-normal text-sm text-muted-foreground">({t('valfritt')})</span>
           </StepLabel>
-          <label className="group flex cursor-pointer items-center justify-center focus-within:ring-2 focus-within:ring-ring gap-3 rounded-2xl border-2 border-dashed border-border bg-muted/40 p-6 transition hover:border-foreground hover:bg-muted">
+          <label className="group flex cursor-pointer items-center justify-center focus-within:ring-2 focus-within:ring-ring gap-3 rounded-2xl border border-dashed border-border bg-muted/40 p-6 transition hover:border-foreground hover:bg-muted">
             <span className="inline-flex items-center justify-center rounded-xl bg-background p-2.5 shadow-sm transition group-hover:scale-110">
               <Camera className="h-5 w-5 text-primary" />
             </span>
@@ -305,7 +305,7 @@ const BikeRequestStepContent = ({
                   key={`${file.name}-${file.lastModified}-${file.size}`}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="relative aspect-square overflow-hidden rounded-2xl border-2 border-foreground shadow-[3px_3px_0_hsl(var(--ink))]"
+                  className="relative aspect-square overflow-hidden rounded-xl border border-border"
                 >
                   <img src={url} alt={t('Förhandsvisning av vald cykelbild')} className="w-full h-full object-cover" />
                   <button
@@ -335,7 +335,7 @@ const BikeRequestStepContent = ({
             value={form.city}
             {...validationProps('city')}
             onChange={event => { if (isCykelCity(event.target.value)) update('city', event.target.value) }}
-            className="block min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 text-base"
+            className="block min-h-12 w-full rounded-xl border border-input bg-card px-4 text-base"
           >
             <option value="" disabled>{t('Välj stad')}</option>
             {SERVICE_CITIES.map(city => <option key={city.slug} value={city.name}>{city.name}</option>)}
@@ -371,7 +371,7 @@ const BikeRequestStepContent = ({
               value={form.area}
               onChange={(event) => update('area', event.target.value)}
               placeholder={selectedCity?.exampleArea || t('t.ex. område eller stadsdel')}
-              className="rounded-xl border-2"
+              className="rounded-xl border bg-card"
             />
           </div>
           <div className="space-y-2">
@@ -385,18 +385,18 @@ const BikeRequestStepContent = ({
               value={form.postcode}
               onChange={(event) => update('postcode', event.target.value)}
               placeholder={t('Exempel: 583 30')}
-              className="rounded-xl border-2"
+              className="rounded-xl border bg-card"
             />
           </div>
         </div>
 
-        <div className="space-y-3 border-t-2 border-dashed border-border pt-6">
+        <div className="space-y-3 border-t border-dashed border-border pt-6">
           <StepLabel>{t('Hur får verkstaden tag i cykeln?')}</StepLabel>
           {([
             ['can_drop_off', 'drop', t('Jag kan lämna in cykeln på verkstaden')],
             ['wants_pickup', 'pick', t('Jag vill helst att verkstaden hämtar cykeln')],
           ] as const).map(([field, id, label]) => (
-            <label key={field} className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 text-sm font-medium ${form[field] ? 'border-foreground bg-primary/5' : 'border-border'}`}>
+            <label key={field} className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-4 text-sm font-medium ${form[field] ? 'border-foreground bg-primary/5' : 'border-border'}`}>
               <input type="checkbox" id={id} className="h-5 w-5 accent-primary" checked={form[field]}
                 onChange={event => update(field, event.target.checked)} {...validationProps(field)} />
               {label}
@@ -412,8 +412,8 @@ const BikeRequestStepContent = ({
 
   return (
     <motion.div key="step-3" {...stepTransition} className="space-y-6">
-      <div className="rounded-2xl border-2 border-foreground bg-[hsl(var(--brand-dark))] p-5 text-background shadow-[4px_4px_0_hsl(var(--ink)/0.35)]">
-        <div className="text-xs uppercase tracking-[0.15em] text-background/60 font-semibold mb-3">{t('Din förfrågan')}</div>
+      <div className="rounded-2xl bg-primary p-5 text-primary-foreground">
+        <div className="text-xs uppercase tracking-[0.15em] text-primary-foreground/75 font-semibold mb-3">{t('Din förfrågan')}</div>
         <div className="grid sm:grid-cols-3 gap-3">
           {[
             { label: t('Cykel'), value: t(form.bike_type), icon: BIKE_TYPE_ICONS[form.bike_type] || Bike, step: 0 },
@@ -424,9 +424,9 @@ const BikeRequestStepContent = ({
               key={label}
               type="button"
               onClick={() => setStep(targetStep)}
-              className="group rounded-xl bg-background/10 p-3 text-left transition hover:bg-background/20"
+              className="group rounded-xl bg-primary-foreground/10 p-3 text-left transition hover:bg-primary-foreground/20"
             >
-              <span className="flex items-center gap-2 text-xs text-background/60">
+              <span className="flex items-center gap-2 text-xs text-primary-foreground/75">
                 <Icon className="h-3.5 w-3.5" /> {label}
               </span>
               <span className="mt-1 block font-medium leading-snug group-hover:underline">{value}</span>
@@ -447,7 +447,7 @@ const BikeRequestStepContent = ({
             value={form.customer_name}
             onChange={(event) => update('customer_name', event.target.value)}
             placeholder={t('Ditt namn')}
-            className="rounded-xl border-2"
+            className="rounded-xl border bg-card"
           />
         </div>
         <div className="space-y-2">
@@ -463,7 +463,7 @@ const BikeRequestStepContent = ({
             value={form.customer_phone}
             onChange={(event) => update('customer_phone', event.target.value)}
             placeholder={t('070–123 45 67')}
-            className="rounded-xl border-2"
+            className="rounded-xl border bg-card"
           />
         </div>
       </div>
@@ -480,7 +480,7 @@ const BikeRequestStepContent = ({
           value={form.customer_email}
           onChange={(event) => update('customer_email', event.target.value)}
           placeholder={t('din@epost.se')}
-          className="rounded-xl border-2"
+          className="rounded-xl border bg-card"
         />
         <p className="text-xs text-muted-foreground">{t('Vi mejlar en personlig länk där du ser och jämför svaren.')}</p>
       </div>
@@ -503,7 +503,7 @@ const BikeRequestStepContent = ({
         <a href="/integritetspolicy" target="_blank" rel="noreferrer" className="underline font-medium">{t('integritetspolicyn')}</a>.
       </p>
 
-      <div className="border-t-2 border-dashed border-border pt-6">
+      <div className="border-t border-dashed border-border pt-6">
         <p className="text-sm font-medium mb-3">{t('Säkerhetskontroll')}</p>
         <Turnstile onVerify={onTurnstileVerify} onExpire={onTurnstileExpire} resetKey={turnstileResetKey} />
       </div>

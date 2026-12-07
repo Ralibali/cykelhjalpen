@@ -44,7 +44,7 @@ const CykelHonestTrust = ({ variant, ctaHref, ctaLabel, onCtaClick }: Props) => 
             {copy.path.map((step, index) => (
               <li
                 key={`${step.value}-${step.label}`}
-                className="relative rounded-[1.4rem] border-2 border-[hsl(var(--ink))] bg-card px-5 py-4 shadow-[3px_3px_0_hsl(var(--ink))]"
+                className="relative rounded-2xl border border-border bg-card px-5 py-4"
               >
                 <span className="absolute top-3 right-4 font-display text-sm text-muted-foreground">{index + 1}</span>
                 <p className="font-display text-2xl md:text-3xl pr-6">{step.value}</p>
@@ -80,7 +80,7 @@ const CykelHonestTrust = ({ variant, ctaHref, ctaLabel, onCtaClick }: Props) => 
             <p className="mt-2 text-background/80 leading-relaxed">{copy.citiesBody}</p>
           </div>
           {ctaHref ? (
-            <Button asChild size="lg" className="rounded-full h-12 px-6 bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button asChild size="lg" className="rounded-xl h-12 px-6 bg-card text-card-foreground hover:bg-card/90">
               <Link to={ctaHref} onClick={onCtaClick}>
                 {ctaLabel} <ArrowRight className="h-4 w-4 ml-1" />
               </Link>

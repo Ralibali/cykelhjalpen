@@ -20,7 +20,14 @@ function seoBuildPlugin(host: 'cykelhjalpen' | 'updro'): Plugin {
   return {
     name: 'vite-plugin-updro-seo-build',
     transformIndexHtml(html) {
-      return html.replace('<html lang="sv"', `<html lang="sv" data-site="${host}"`);
+      const colors = host === 'cykelhjalpen'
+        ? { light: '#f6f5f3', dark: '#151a17' }
+        : { light: '#F7F1E3', dark: '#11181C' };
+      const themeTags = Object.entries(colors).map(([scheme, color]) =>
+        `<meta name="theme-color" data-scheme="${scheme}" content="${color}" media="(prefers-color-scheme: ${scheme})">`
+      ).join('\n    ');
+      return html.replace('<html lang="sv"', `<html lang="sv" data-site="${host}"`)
+        .replace('<!-- site-theme-colors -->', themeTags);
     },
     configureServer(s) {
       s.middlewares.use(async (req, res, next) => {

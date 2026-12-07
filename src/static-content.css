@@ -9,7 +9,7 @@
   margin-bottom: 2rem;
 }
 [data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) :is(h1, h2, h3) {
-  font-family: var(--site-font-display, 'Fraunces', Georgia, serif);
+  font-family: var(--site-font-display);
   line-height: 1.15;
 }
 [data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) h1 {
@@ -35,12 +35,4 @@
   color: hsl(var(--primary));
   text-decoration: underline;
   text-underline-offset: .2em;
-}
-
-/* Follow the system palette when the interactive switch is unavailable. */
-@media (scripting: none) and (prefers-color-scheme: dark) {
-  html[data-site="cykelhjalpen"] {
-    @apply dark;
-    color-scheme: dark;
-  }
 }

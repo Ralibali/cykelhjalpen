@@ -417,11 +417,11 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
                       className={`flex items-center gap-2 ${done ? 'cursor-pointer' : 'cursor-default'}`}
                     >
                       <span
-                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all ${
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-all ${
                           done
-                            ? 'border-foreground bg-brand-mint text-primary-foreground shadow-[2px_2px_0_hsl(var(--ink))]'
+                            ? 'border-accent bg-accent text-accent-foreground'
                             : active
-                              ? 'border-foreground bg-primary text-primary-foreground shadow-[2px_2px_0_hsl(var(--ink))]'
+                              ? 'border-primary bg-primary text-primary-foreground'
                               : 'border-border bg-muted text-muted-foreground'
                         }`}
                       >
@@ -459,7 +459,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
                   key={key}
                   type="button"
                   onClick={() => goToStep(targetStep)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-3 py-1.5 text-xs font-medium shadow-[2px_2px_0_hsl(var(--ink))]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-primary"
                 >
                   <Icon className="h-3.5 w-3.5 text-primary" />
                   <span className="text-muted-foreground">{label}:</span> {value}
@@ -470,7 +470,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
 
           <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
             <div>
-              <div className="sticker bg-card rounded-3xl p-6 md:p-8">
+              <div className="sticker bg-card rounded-2xl p-6 md:p-8">
                 {step === 1 && reselectPhotos && (
                   <p role="status" className="mb-5 rounded-xl bg-muted px-4 py-3 text-sm">
                     {t('Dina tidigare valda bilder behöver läggas till igen. Du kan också fortsätta utan bilder.')}
@@ -496,7 +496,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
               {cityNotice && (
                 <div
                   role="status"
-                  className={`mt-5 flex items-start gap-3 rounded-2xl border-2 p-4 text-sm ${
+                  className={`mt-5 flex items-start gap-3 rounded-2xl border p-4 text-sm ${
                     cityNotice.tone === 'warning'
                       ? 'border-brand-amber/60 bg-brand-amber/15 text-foreground'
                       : 'border-border bg-muted/60 text-foreground'
@@ -524,19 +524,19 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
                   {stepIssue.message}
                 </p>
               )}
-              <div className="flex justify-between gap-3 mt-6 sticky bottom-3 z-10 rounded-2xl bg-background/95 backdrop-blur p-2 border-2 border-border shadow-md lg:static lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0">
-                <Button variant="outline" onClick={() => goToStep(step - 1)} disabled={step === 0 || submitting} className="rounded-xl border-2">
+              <div className="flex justify-between gap-3 mt-6 sticky bottom-3 z-10 rounded-2xl bg-card/95 backdrop-blur p-2 border border-border shadow-md lg:static lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0">
+                <Button variant="outline" onClick={() => goToStep(step - 1)} disabled={step === 0 || submitting} className="rounded-xl border">
                   <ArrowLeft className="h-4 w-4 mr-1" /> {t('Tillbaka')}
                 </Button>
                 {step < BIKE_REQUEST_STEPS.length - 1 ? (
-                  <Button onClick={goNext} disabled={submitting} className="min-w-32 rounded-xl shadow-brand">
+                  <Button onClick={goNext} disabled={submitting} className="min-w-32 rounded-xl">
                     {t('Fortsätt')} <ArrowRight className="h-4 w-4 ml-1" />
                   </Button>
                 ) : (
                   <Button
                     onClick={submit}
                     disabled={submitting || !turnstileToken}
-                    className="cta-playful bg-accent text-accent-foreground hover:bg-accent/90 min-w-44 rounded-xl h-11 text-base"
+                    className="cta-playful min-w-44 rounded-xl h-11 text-base"
                   >
                     {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
                     {submitting ? t('Skickar…') : t('Skicka gratis')}
@@ -547,7 +547,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
 
             {/* Live-sammanfattning (desktop) */}
             <aside className="hidden lg:block">
-              <div className="sticky top-24 sticker rounded-3xl bg-card p-6">
+              <div className="sticky top-24 sticker rounded-2xl bg-card p-6">
                 <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold mb-4">{t('Din förfrågan')}</p>
                 <ul className="space-y-1">
                   {summaryRows.map(({ key, label, value, filled, icon: Icon, targetStep }) => (
@@ -558,7 +558,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
                         className="group flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-muted"
                       >
                         <span
-                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 transition-colors ${
+                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                             filled ? 'border-foreground bg-primary/10 text-primary' : 'border-dashed border-border text-muted-foreground'
                           }`}
                         >
