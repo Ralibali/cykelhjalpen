@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { getCurrentHost } from '@/lib/hostConfig'
+import { localizedHref, useLanguage } from '@/lib/i18n'
 
 /**
  * Enforce noindex,nofollow on private/app/admin pages.
@@ -13,6 +15,7 @@ import { useLocation } from 'react-router-dom'
  */
 export function useNoindex() {
   const location = useLocation()
+  const { lang } = useLanguage()
 
   useEffect(() => {
     if (typeof document === 'undefined') return
@@ -27,7 +30,8 @@ export function useNoindex() {
     robots.content = 'noindex, nofollow'
 
     // canonical → self
-    const selfUrl = `https://updro.se${location.pathname}`
+    const origin = getCurrentHost() === 'cykelhjalpen' ? 'https://cykelhjalpen.se' : 'https://updro.se'
+    const selfUrl = origin + localizedHref(location.pathname, lang)
     let canon = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null
     if (!canon) {
       canon = document.createElement('link')
@@ -39,5 +43,5 @@ export function useNoindex() {
     // og:url drift
     const ogUrl = document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null
     if (ogUrl) ogUrl.setAttribute('content', selfUrl)
-  }, [location.pathname])
+  }, [location.pathname, lang])
 }

@@ -248,9 +248,9 @@ const WorkshopLayout = () => {
 
       {workshop.approved && <LowBalanceAlert />}
 
-      <div className="container mx-auto px-4 py-6 md:py-8 grid md:grid-cols-[230px_1fr] gap-6 md:gap-8">
-        <aside className="overflow-x-auto">
-          <nav className="flex md:block gap-2 md:space-y-2 text-sm min-w-max md:min-w-0 md:sticky md:top-24 md:rounded-3xl md:border-2 md:border-foreground md:bg-card md:p-3 md:shadow-[4px_4px_0_hsl(var(--ink))]">
+      <div className="container mx-auto px-4 py-6 md:py-8 grid grid-cols-[minmax(0,1fr)] md:grid-cols-[230px_minmax(0,1fr)] gap-6 md:gap-8">
+        <aside className="min-w-0">
+          <nav aria-label={t('Verkstadsmeny')} className="flex gap-2 overflow-x-auto pb-2 text-sm md:block md:space-y-2 md:overflow-visible md:pb-3 md:sticky md:top-24 md:rounded-3xl md:border-2 md:border-foreground md:bg-card md:p-3 md:shadow-[4px_4px_0_hsl(var(--ink))]">
             <NavItem to="/dashboard/verkstad" end icon={<Bike className="h-4 w-4" />} className={disabledNavCls}>{t('Affärsöversikt')}</NavItem>
             <NavItem to="/dashboard/verkstad/arenden" icon={<BriefcaseBusiness className="h-4 w-4" />} className={disabledNavCls}>{t('Nya uppdrag & offerter')}</NavItem>
             <NavItem to="/dashboard/verkstad/arbetsorder" icon={<BriefcaseBusiness className="h-4 w-4" />} className={disabledNavCls}>{t("Arbetsorder")}</NavItem>
@@ -258,7 +258,7 @@ const WorkshopLayout = () => {
             <NavItem to="/dashboard/verkstad/installningar" icon={<Settings className="h-4 w-4" />} className={disabledNavCls}>{t('Verkstadsprofil')}</NavItem>
           </nav>
         </aside>
-        <main>
+        <main className="min-w-0">
           {workshop.approved ? (
             <Outlet context={{ workshop, setWorkshop } satisfies WorkshopOutletContext} />
           ) : (
@@ -280,7 +280,7 @@ const NavItem = ({ to, end, icon, children, className = '' }: any) => (
     to={to}
     end={end}
     className={({ isActive }) =>
-      `flex items-center gap-2.5 px-4 py-2.5 rounded-2xl whitespace-nowrap font-medium transition-all ${
+      `flex min-h-11 shrink-0 items-center gap-2.5 px-4 py-2.5 rounded-2xl whitespace-nowrap font-medium transition-all ${
         isActive
           ? 'bg-primary text-primary-foreground border-2 border-foreground shadow-[3px_3px_0_hsl(var(--ink))]'
           : 'border-2 border-transparent hover:bg-muted'

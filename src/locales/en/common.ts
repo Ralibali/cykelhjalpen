@@ -1,4 +1,6 @@
 export const EN_COMMON: Record<string, string> = {
+  'Hoppa till innehållet': 'Skip to content',
+  'Verkstadsmeny': 'Workshop navigation',
   // Navbar
   'Få prisförslag': 'Get a quote',
   'För verkstäder': 'For bike shops',
