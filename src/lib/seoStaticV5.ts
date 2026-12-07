@@ -4,6 +4,9 @@ import type { StaticSeoRoute, SitemapSection } from './seoStaticBase'
 import type { SiteHost } from './hostConfig'
 import { CYKEL_CITIES, cityLandingPath } from './cykelCities'
 import { honestTrustPrerender } from './honestTrust'
+import { buildCykelHomeFaqs } from './cykelHomeFaqs'
+
+export const staticHomeFaqs = (lang: 'sv' | 'en') => buildCykelHomeFaqs(lang === 'en' ? base.enT : undefined)
 
 export type { StaticSeoRoute, SitemapSection } from './seoStaticBase'
 export const SITE_URL = base.SITE_URL
@@ -24,6 +27,7 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
   if (route.path === '/') return {
     ...route,
     city: undefined,
+    faq: staticHomeFaqs('sv'),
     description: 'Beskriv cykelfelet, välj stad och jämför verkstädernas pris, tid och möjlighet till hämtning. Gratis för cyklister och utan konto.',
     sections: [
       { h2: 'Så fungerar Cykelhjälpen', body: 'Beskriv cykeln och problemet en gång. Anslutna verkstäder kan svara med pris och möjlig tid när jobbet passar deras kapacitet.' },
@@ -36,11 +40,7 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
     ...route,
     city: undefined,
     description: 'Describe the bike problem, choose a city and compare shop quotes, timing and pickup options. Free for cyclists with no account needed.',
-    faq: [
-      { q: 'What does it cost?', a: 'It is free for you as a cyclist and there is no obligation to buy.' },
-      { q: 'Do I need an account?', a: 'No. You send the request and receive a personal link by email.' },
-      { q: 'How many replies can I get?', a: 'Up to three partnered bike shops can reply when there is matching capacity. The actual number of replies varies.' },
-    ],
+    faq: staticHomeFaqs('en'),
     sections: [
       { h2: 'How it works', body: 'Choose your city, describe your bike and the problem, and leave your contact details. Local bike shops reply with a price and how long the repair takes.' },
       { h2: 'Free, no account needed', body: 'Sending a request is free and you never have to accept a quote. You get a personal link to your request by email.' },

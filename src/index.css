@@ -1,9 +1,13 @@
+@import "./static-content.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    --font-fraunces: 'Fraunces', Georgia, "Times New Roman", serif;
+    --font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --background: 38 50% 96%;
     --foreground: 195 35% 12%;
 
@@ -70,6 +74,12 @@
     --sidebar-accent-foreground: 182 55% 22%;
     --sidebar-border: 35 30% 86%;
     --sidebar-ring: 14 80% 62%;
+  }
+
+  html[data-site="cykelhjalpen"] {
+    --site-font-display: var(--font-fraunces);
+    --site-font-sans: var(--font-system);
+    --site-sun: var(--brand-sun);
   }
 
   .dark {
@@ -161,7 +171,7 @@
     min-width: 320px;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--font-system);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-variant-numeric: tabular-nums;
@@ -212,7 +222,7 @@
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Fraunces', Georgia, "Times New Roman", serif;
+    font-family: var(--font-fraunces);
     font-weight: 500;
     letter-spacing: -0.025em;
     font-optical-sizing: auto;
@@ -293,6 +303,11 @@
     border: 2px solid hsl(var(--ink));
     transition: transform 180ms cubic-bezier(.34,1.56,.64,1), box-shadow 180ms ease;
   }
+  /* The sun-coloured sticker icons keep dark ink on their light fill in both themes. */
+  html.dark[data-site="cykelhjalpen"] .sticker.bg-brand-sun {
+    color: hsl(var(--background));
+  }
+
   .sticker:hover {
     transform: translate(-2px, -2px) rotate(-0.5deg);
     box-shadow: 6px 6px 0 hsl(var(--ink));

@@ -19,6 +19,9 @@ import { seoRouteManifestPlugin } from "./seoRouteManifestPlugin";
 function seoBuildPlugin(host: 'cykelhjalpen' | 'updro'): Plugin {
   return {
     name: 'vite-plugin-updro-seo-build',
+    transformIndexHtml(html) {
+      return html.replace('<html lang="sv"', `<html lang="sv" data-site="${host}"`);
+    },
     configureServer(s) {
       s.middlewares.use(async (req, res, next) => {
         const url = req.url || '';

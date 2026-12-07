@@ -1,0 +1,46 @@
+/* Readable article and guide HTML while React loads or JavaScript is unavailable. */
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) 1.25rem;
+  line-height: 1.75;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) nav {
+  margin-bottom: 2rem;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) :is(h1, h2, h3) {
+  font-family: var(--site-font-display, 'Fraunces', Georgia, serif);
+  line-height: 1.15;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin-bottom: 1.5rem;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) h2 {
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  margin: 2.5rem 0 1rem;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) h3 {
+  font-size: 1.25rem;
+  margin: 1.5rem 0 .5rem;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) :is(p, ul) {
+  margin-block: 0.75rem;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+[data-site="cykelhjalpen"] :is(#static-seo-content, .static-editorial) a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+/* Follow the system palette when the interactive switch is unavailable. */
+@media (scripting: none) and (prefers-color-scheme: dark) {
+  html[data-site="cykelhjalpen"] {
+    @apply dark;
+    color-scheme: dark;
+  }
+}

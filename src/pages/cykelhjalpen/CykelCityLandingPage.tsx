@@ -145,14 +145,14 @@ const CykelCityLandingPage = ({ city }: { city: CykelCityName }) => {
                     role="status"
                     className={`mt-5 flex max-w-2xl items-start gap-3 rounded-2xl border-2 p-4 text-sm ${
                       cityNotice.tone === 'warning'
-                        ? 'border-amber-300 bg-amber-50 text-amber-900'
+                        ? 'border-brand-amber/60 bg-brand-amber/15 text-foreground'
                         : 'border-border bg-background/80 text-foreground'
                     }`}
                   >
                     <Info className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                     <div>
                       <p className="font-semibold">{cityNotice.title}</p>
-                      <p className={cityNotice.tone === 'warning' ? 'text-amber-800' : 'text-muted-foreground'}>{cityNotice.body}</p>
+                      <p className="text-muted-foreground">{cityNotice.body}</p>
                     </div>
                   </div>
                 )}
