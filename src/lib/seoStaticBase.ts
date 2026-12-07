@@ -4,13 +4,11 @@ import { CYKEL_CITIES, cityLandingPath, getCykelCity } from './cykelCities'
 import { cykelOgImagePath, cykelPageOgImage } from './cykelOg'
 import { shouldNoindexPath } from './seoRobots'
 import { EN } from '../locales/en'
+import { interpolate } from './interpolate'
 import type { SiteHost } from './hostConfig'
 
 /** English rendering of every generated local SEO page. */
-const enT = (sv: string, vars?: Record<string, string | number>) => {
-  const text = EN[sv] ?? sv
-  return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : text
-}
+export const enT = (sv: string, vars?: Record<string, string | number>) => interpolate(EN[sv] ?? sv, vars)
 const EN_CYKEL_SEO_PAGES = buildCykelSeoPages(enT)
 
 

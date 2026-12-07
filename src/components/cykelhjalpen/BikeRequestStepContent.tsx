@@ -493,7 +493,7 @@ const BikeRequestStepContent = ({
           checked={form.reminder_opt_in}
           onCheckedChange={(checked) => update('reminder_opt_in', checked === true)}
         />
-        <label htmlFor="reminder-opt-in" className="text-sm text-gray-700 cursor-pointer">
+        <label htmlFor="reminder-opt-in" className="text-sm text-foreground cursor-pointer">
           {t('Påminn mig när det är dags för service igen (frivilligt – max ett mejl per säsong, avsluta när du vill)')}
         </label>
       </div>

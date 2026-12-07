@@ -19,7 +19,7 @@ if (config.legacySource) {
  const legacy=await readFile(config.legacySource,'utf8');
  for (const match of legacy.matchAll(/slug:\s*"([^"]+)",[\s\S]*?title:\s*"([^"]+)"/g)) if(!entries.some(e=>e.slug===match[1])) entries.push({slug:match[1],title:match[2],date:null,intro:''});
 }
-const body=`<main style="max-width:70ch;margin:3rem auto;padding:1.5rem;font-family:system-ui;line-height:1.7"><a href="/">Hem</a><h1>${esc(config.blogTitle)}</h1><p>${esc(config.blogDescription)}</p>${entries.map(a=>`<article><h2><a href="/blogg/${esc(a.slug)}">${esc(a.title)}</a></h2>${a.date?`<time datetime="${a.date}">${a.date}</time>`:''}<p>${esc(a.intro)}</p></article>`).join('')}</main>`;
+const body=`<main class="static-editorial"><a href="/">Hem</a><h1>${esc(config.blogTitle)}</h1><p>${esc(config.blogDescription)}</p>${entries.map(a=>`<article><h2><a href="/blogg/${esc(a.slug)}">${esc(a.title)}</a></h2>${a.date?`<time datetime="${a.date}">${a.date}</time>`:''}<p>${esc(a.intro)}</p></article>`).join('')}</main>`;
 await mkdir('dist/blogg',{recursive:true});await writeFile('dist/blogg/index.html',page('/blogg',config.blogTitle,config.blogDescription,body));
 const urls=[{path:'/blogg',date:articles[0]?.publishedDate},...articles.map(a=>({path:`/blogg/${a.slug}`,date:a.publishedDate}))];
 for (const file of ['dist/sitemap.xml', ...(config.sectionSitemap ? ['dist/sitemap-main.xml'] : [])]) {

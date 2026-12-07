@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="google-site-verification" content="zkcjQq1SaPpbmrWl2XpYFLev6Qk-jZy-xW2g-67iSDw" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      if (document.documentElement.dataset.site === 'cykelhjalpen') {
+        let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        try {
+          const saved = localStorage.getItem('cykel-theme');
+          if (saved === 'light' || saved === 'dark') dark = saved === 'dark';
+        } catch { /* Storage can be disabled. Use the system preference. */ }
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      }
+    </script>
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -127,8 +138,6 @@
         wait_for_update: 500
       });
     </script>
-
-    <!-- Homepage visual preload hints are added by prerender-home-hero.mjs. -->
   </head>
 
   <body>

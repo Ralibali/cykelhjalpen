@@ -419,7 +419,7 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
                       <span
                         className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all ${
                           done
-                            ? 'border-foreground bg-[hsl(var(--brand-mint))] text-white shadow-[2px_2px_0_hsl(var(--ink))]'
+                            ? 'border-foreground bg-brand-mint text-primary-foreground shadow-[2px_2px_0_hsl(var(--ink))]'
                             : active
                               ? 'border-foreground bg-primary text-primary-foreground shadow-[2px_2px_0_hsl(var(--ink))]'
                               : 'border-border bg-muted text-muted-foreground'
@@ -498,14 +498,14 @@ const BikeRequestForm = ({ prefill }: { prefill: RequestPrefill }) => {
                   role="status"
                   className={`mt-5 flex items-start gap-3 rounded-2xl border-2 p-4 text-sm ${
                     cityNotice.tone === 'warning'
-                      ? 'border-amber-300 bg-amber-50 text-amber-900'
+                      ? 'border-brand-amber/60 bg-brand-amber/15 text-foreground'
                       : 'border-border bg-muted/60 text-foreground'
                   }`}
                 >
                   <Info className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                   <div>
                     <p className="font-semibold">{cityNotice.title}</p>
-                    <p className={cityNotice.tone === 'warning' ? 'text-amber-800' : 'text-muted-foreground'}>{cityNotice.body}</p>
+                    <p className="text-muted-foreground">{cityNotice.body}</p>
                   </div>
                 </div>
               )}
