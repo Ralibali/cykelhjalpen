@@ -105,7 +105,16 @@ const guidePrice = (t: Tfn, sv: string, en: string) =>
     'This is a general guide price, not Cykelhjälpen statistics or a binding quote. Parts, bike type and the scope of work affect the final price.',
   )}`
 
-export const swedishCityHubMeta = (city: CykelCityName) => ({
+export const lundRepairGuide = {
+  heading: 'Behöver cykeln reparation eller service?',
+  body: 'Hoppar kedjan eller tar bakbromsen dåligt? Beskriv när felet märks och vilken cykel du har. För en genomgång av hela cykeln kan du be om pris på service och fråga vilka delar som ingår. Ange var i Lund cykeln finns, till exempel på Delphi eller Klostergården, och om du kan lämna den själv.',
+  link: { label: 'Jämför arbete, reservdelar och inlämning med vår offertmall', href: '/blogg/jamfor-prisforslag-cykelservice-mall' },
+}
+
+export const swedishCityHubMeta = (city: CykelCityName) => city === 'Lund' ? {
+  title: 'Cykelverkstad i Lund – jämför pris på reparation och service',
+  description: 'Behöver cykeln lagas eller servas i Lund? Beskriv felet gratis. När en ansluten verkstad har tid kan du få ett prisförslag och besked om inlämning.',
+} : ({
   title: city === 'Norrköping'
     ? 'Cykelverkstad Norrköping – tillgänglighet beror på aktiva partners'
     : `Cykelverkstad ${city} – jämför lokala prisförslag`,
