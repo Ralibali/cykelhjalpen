@@ -1,0 +1,92 @@
+/* Shared by the interactive and prerendered Cykelhjälpen header. */
+.cykel-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: hsl(var(--card));
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.cykel-header-row {
+  width: min(calc(100% - 3rem), 1200px);
+  min-height: 76px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cykel-site-header :is(a, button) {
+  min-height: 44px;
+}
+
+.cykel-site-header .cykel-logo {
+  font-size: clamp(19px, 2.2vw, 30px);
+}
+
+.cykel-site-header .cykel-language {
+  height: 48px;
+}
+
+.cykel-site-footer > .container,
+.cykel-site-footer > div > .container {
+  max-width: 1204px;
+  padding-inline: 24px;
+}
+
+.cykel-site-footer h3 {
+  margin-bottom: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+
+.cykel-site-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.cykel-site-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+/* Keep preferences accessible below public content and clear of the quote form's mobile actions. */
+body:has(.cykel-site-footer) .cookie-preferences {
+  position: static;
+  display: block;
+  margin: 12px auto;
+}
+
+@media (max-width: 767px) {
+  .cykel-site-footer li a {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 759px) {
+  .cykel-header-row {
+    min-height: 64px;
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  .cykel-header-row {
+    width: calc(100% - 2rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .cykel-header-row {
+    padding-inline: 10px;
+  }
+
+  .cykel-header-row :is(.cykel-logo, .cykel-language) > svg {
+    display: none;
+  }
+}

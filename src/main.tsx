@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
 import AppErrorBoundary from "./components/AppErrorBoundary";
+import { getCurrentHost } from "./lib/hostConfig";
 import { initGoogleAds } from "./lib/googleAds";
 import { loadMessagesForLocation } from "./lib/i18n";
 import { isChunkLoadError, tryReload } from "./lib/chunkReload";
@@ -16,6 +17,7 @@ window.addEventListener("unhandledrejection", (e) => {
   if (isChunkLoadError(msg)) tryReload();
 });
 
+document.documentElement.dataset.site = getCurrentHost();
 initGoogleAds();
 
 // English pages need their message catalogue before the first render; Swedish

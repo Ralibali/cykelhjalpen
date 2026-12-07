@@ -205,7 +205,7 @@ const WorkshopLayout = () => {
                   type="button"
                   onClick={() => setCityChoice(city.name)}
                   aria-pressed={cityChoice === city.name}
-                  className={`flex items-center gap-2 rounded-xl border-2 px-4 py-3 font-medium ${cityChoice === city.name ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground hover:bg-muted'}`}
+                  className={`flex items-center gap-2 rounded-xl border px-4 py-3 font-medium ${cityChoice === city.name ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card hover:bg-muted'}`}
                 >
                   <MapPin className="h-4 w-4" /> {city.name}
                 </button>
@@ -280,10 +280,10 @@ const NavItem = ({ to, end, icon, children, className = '' }: any) => (
     to={to}
     end={end}
     className={({ isActive }) =>
-      `flex min-h-11 shrink-0 items-center gap-2.5 px-4 py-2.5 rounded-2xl whitespace-nowrap font-medium transition-all ${
+      `flex min-h-11 shrink-0 items-center gap-2.5 px-4 py-2.5 rounded-xl whitespace-nowrap font-medium transition-colors ${
         isActive
-          ? 'bg-primary text-primary-foreground border-2 border-foreground shadow-[3px_3px_0_hsl(var(--ink))]'
-          : 'border-2 border-transparent hover:bg-muted'
+          ? 'bg-primary text-primary-foreground border border-primary'
+          : 'border border-transparent hover:bg-muted'
       } ${className}`
     }
   >

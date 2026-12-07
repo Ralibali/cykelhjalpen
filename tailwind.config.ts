@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Urbanist"', 'system-ui', 'sans-serif'],
-        sans: ['"Epilogue"', 'system-ui', 'sans-serif'],
+        display: ["var(--site-font-display, 'Urbanist', system-ui, sans-serif)"],
+        sans: ["var(--site-font-sans, 'Epilogue', system-ui, sans-serif)"],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
@@ -62,6 +62,7 @@ export default {
           mint: "hsl(var(--brand-mint))",
           "mint-hover": "hsl(var(--brand-mint-hover))",
           coral: "hsl(var(--brand-coral))",
+          sun: "hsl(var(--site-sun))",
           amber: "hsl(var(--brand-amber))",
           "amber-glow": "hsl(var(--brand-amber-glow))",
         },

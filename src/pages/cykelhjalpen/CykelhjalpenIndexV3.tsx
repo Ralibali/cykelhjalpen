@@ -2,8 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
-import { HomeFacts, HomeHero, HomeSteps } from '@/components/HomeHero'
-import { HomeReveal } from '@/components/HomeReveal'
+import { HomeFacts, HomeFaq, HomeHero, HomeSteps } from '@/components/HomeHero'
 import { buildCykelHomeFaqs } from '@/components/cykelhjalpen/CykelHomeTrust'
 import { ArrowUpRight } from 'lucide-react'
 import { useV2Flag } from '@/hooks/useV2Flag'
@@ -13,7 +12,6 @@ import { trackClick } from '@/hooks/usePageTracking'
 import { usePageSeo } from '@/i18n/usePageSeo'
 import { useLanguage, useT } from '@/lib/i18n'
 import { toEnglishPath } from '@/i18n/routes'
-import '@/home-design.css'
 
 const CykelhjalpenIndexV3 = () => {
   const t = useT()
@@ -90,7 +88,7 @@ const CykelhjalpenIndexV3 = () => {
         <HomeSteps lang={lang} />
 
         <section id="stader" className="home-section home-catalog">
-          <HomeReveal className="home-container">
+          <div className="home-container">
             <div className="home-section-top">
               <h2>{text('Cykelverkstäder nära dig', 'Bike shops near you')}</h2>
               {directoryOn && lang === 'sv' && <Link className="home-text-link" to="/verkstader">Till verkstadskatalogen <ArrowUpRight size={17} aria-hidden="true" /></Link>}
@@ -99,26 +97,19 @@ const CykelhjalpenIndexV3 = () => {
             <div className="home-cities">
               {CYKEL_CITIES.map(city => (
                 <Link className="home-city" key={city.slug} to={localized(cityLandingPath(city.name))} onClick={() => trackClick('home_v3_city_clicked', city.name, { city: city.name })}>
-                  <img src={getCityImage(city.name).small} alt="" loading="lazy" width="640" height="400" />
+                  <img src={getCityImage(city.name).small} alt="" loading="lazy" width="640" height="387" />
                   <h3>{city.name} <ArrowUpRight size={20} aria-hidden="true" /></h3>
                 </Link>
               ))}
             </div>
-          </HomeReveal>
+          </div>
         </section>
 
-        <section id="vanliga-fragor" className="home-section">
-          <HomeReveal className="home-container home-faq-layout">
-            <h2>{text('Vanliga frågor', 'Common questions')}</h2>
-            <div className="home-faq">
-              {faqs.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-            </div>
-          </HomeReveal>
-        </section>
+        <HomeFaq lang={lang} faqs={faqs} />
 
         <section className="home-recruit">
           <div className="home-recruit-image">
-            <img src="/images/home/workshop-480.webp" srcSet="/images/home/workshop-480.webp 480w, /images/home/workshop-960.webp 960w" sizes="(min-width: 760px) 50vw, 100vw" loading="lazy" width="960" height="640" alt="" />
+            <img src="/images/home/workshop-480.webp" srcSet="/images/home/workshop-480.webp 480w, /images/home/workshop-960.webp 960w" sizes="(min-width: 760px) 50vw, 100vw" loading="lazy" width="960" height="473" alt="" />
           </div>
           <div className="home-recruit-copy">
             <h2>{text('Har du en cykelverkstad?', 'Do you run a bike shop?')}</h2>

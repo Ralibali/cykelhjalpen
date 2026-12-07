@@ -245,7 +245,7 @@ const RegisterWorkshopPage = () => {
         <form onSubmit={submit} onInvalidCapture={handleInvalid} className="sticker rounded-3xl bg-card p-6 md:p-8 space-y-5">
           <div>
             <Label htmlFor="cn">{t('Verkstadens namn')}</Label>
-            <Input id="cn" autoComplete="organization" required minLength={2} maxLength={160} value={form.company_name} onChange={(event) => update('company_name', event.target.value)} className="rounded-xl border-2" />
+            <Input id="cn" autoComplete="organization" required minLength={2} maxLength={160} value={form.company_name} onChange={(event) => update('company_name', event.target.value)} className="rounded-xl border" />
           </div>
 
           <div>
@@ -257,7 +257,7 @@ const RegisterWorkshopPage = () => {
                   type="button"
                   onClick={() => update('city', city.name)}
                   aria-pressed={form.city === city.name}
-                  className={`flex items-center gap-2 text-left px-4 py-3.5 rounded-2xl border-2 transition-all ${form.city === city.name ? 'border-foreground bg-primary text-primary-foreground shadow-[3px_3px_0_hsl(var(--ink))]' : 'border-border hover:border-foreground'}`}
+                  className={`flex items-center gap-2 text-left px-4 py-3.5 rounded-2xl border transition-colors ${form.city === city.name ? 'border-foreground bg-primary text-primary-foreground' : 'border-border hover:border-foreground'}`}
                 >
                   <MapPin className="h-4 w-4" /> {city.name}
                 </button>
@@ -268,11 +268,11 @@ const RegisterWorkshopPage = () => {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="em">{t('E-post')}</Label>
-              <Input id="em" type="email" inputMode="email" autoComplete="email" required maxLength={254} value={form.email} onChange={(event) => update('email', event.target.value)} className="rounded-xl border-2" />
+              <Input id="em" type="email" inputMode="email" autoComplete="email" required maxLength={254} value={form.email} onChange={(event) => update('email', event.target.value)} className="rounded-xl border" />
             </div>
             <div>
               <Label htmlFor="pw">{t('Lösenord')}</Label>
-              <PasswordInput id="pw" autoComplete="new-password" required minLength={8} maxLength={128} value={form.password} onChange={(event) => update('password', event.target.value)} className="rounded-xl border-2" showLabel={t('Visa lösenord')} hideLabel={t('Dölj lösenord')} />
+              <PasswordInput id="pw" autoComplete="new-password" required minLength={8} maxLength={128} value={form.password} onChange={(event) => update('password', event.target.value)} className="rounded-xl border" showLabel={t('Visa lösenord')} hideLabel={t('Dölj lösenord')} />
               <p className="text-xs text-muted-foreground mt-1">{t('Minst åtta tecken.')}</p>
             </div>
           </div>
@@ -280,17 +280,17 @@ const RegisterWorkshopPage = () => {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="ph">{t('Telefon')} <span className="font-normal text-muted-foreground">({t('valfritt')})</span></Label>
-              <Input id="ph" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} className="rounded-xl border-2" />
+              <Input id="ph" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} className="rounded-xl border" />
             </div>
             <div>
               <Label htmlFor="ws">{t('Webbplats')} <span className="font-normal text-muted-foreground">({t('valfritt')})</span></Label>
-              <Input id="ws" inputMode="url" autoComplete="url" value={form.website} onChange={(event) => update('website', event.target.value)} placeholder="verkstad.se" className="rounded-xl border-2" />
+              <Input id="ws" inputMode="url" autoComplete="url" value={form.website} onChange={(event) => update('website', event.target.value)} placeholder="verkstad.se" className="rounded-xl border" />
             </div>
           </div>
 
           <div>
             <Label htmlFor="ad">{form.city ? t('Adress i {city}', { city: form.city }) : t('Adress')} <span className="font-normal text-muted-foreground">({t('valfritt')})</span></Label>
-            <Input id="ad" autoComplete="street-address" value={form.address} onChange={(event) => update('address', event.target.value)} className="rounded-xl border-2" />
+            <Input id="ad" autoComplete="street-address" value={form.address} onChange={(event) => update('address', event.target.value)} className="rounded-xl border" />
           </div>
 
           <div>
@@ -298,14 +298,14 @@ const RegisterWorkshopPage = () => {
             <p className="text-sm text-muted-foreground mt-1 mb-3">{t('Det hjälper oss att skicka mer relevanta förfrågningar.')}</p>
             <div className="flex flex-wrap gap-2">
               {SERVICES_SV.map((service) => (
-                <button key={service} type="button" onClick={() => toggleService(service)} aria-pressed={form.services.includes(service)} className={`px-4 py-2 rounded-full border-2 text-sm font-medium transition-all ${form.services.includes(service) ? 'border-foreground bg-primary text-primary-foreground shadow-[2px_2px_0_hsl(var(--ink))]' : 'border-border hover:border-foreground'}`}>
+                <button key={service} type="button" onClick={() => toggleService(service)} aria-pressed={form.services.includes(service)} className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${form.services.includes(service) ? 'border-foreground bg-primary text-primary-foreground' : 'border-border hover:border-foreground'}`}>
                   {t(service)}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="space-y-4 pt-5 border-t-2 border-dashed border-border">
+          <div className="space-y-4 pt-5 border-t border-dashed border-border">
             <WorkshopTerms accepted={form.terms_accepted} onAccept={(value) => update('terms_accepted', value)} />
 
             <label className="flex items-start gap-3 text-sm cursor-pointer">
@@ -345,7 +345,7 @@ const RegisterWorkshopPage = () => {
               {t('För att fortsätta:')} {missingRequirements.join(', ')}.
             </p>
           )}
-          <Button type="submit" aria-describedby={missingRequirements.length ? 'registration-requirements' : undefined} disabled={loading || !form.terms_accepted || !form.dpa_accepted || !turnstileToken} className="w-full cta-playful bg-accent text-accent-foreground hover:bg-accent/90 rounded-full h-12 text-base">
+          <Button type="submit" aria-describedby={missingRequirements.length ? 'registration-requirements' : undefined} disabled={loading || !form.terms_accepted || !form.dpa_accepted || !turnstileToken} className="w-full cta-playful rounded-xl h-12 text-base">
             {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             {loading ? t('Skapar verkstad…') : t('Registrera verkstaden kostnadsfritt')}
           </Button>

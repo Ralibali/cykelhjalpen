@@ -91,3 +91,21 @@ export function HomeSteps({ lang = 'sv' }: LanguageProps) {
     </section>
   )
 }
+
+export function HomeFaq({ lang = 'sv', faqs }: LanguageProps & { faqs: { q: string; a: string }[] }) {
+  return (
+    <section id="vanliga-fragor" className="home-section">
+      <div className="home-container home-faq-layout">
+        <h2>{lang === 'en' ? 'Common questions' : 'Vanliga frågor'}</h2>
+        <div className="home-faq">
+          {faqs.map(({ q, a }) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

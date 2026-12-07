@@ -1,9 +1,16 @@
+@import "./static-content.css";
+@import "./cykel-theme.css";
+@import "./home-design.css";
+@import "./components/cykelhjalpen/cykel-shell.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    --font-fraunces: 'Fraunces', Georgia, "Times New Roman", serif;
+    --font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --background: 38 50% 96%;
     --foreground: 195 35% 12%;
 
@@ -161,7 +168,7 @@
     min-width: 320px;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--site-font-sans, var(--font-system));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-variant-numeric: tabular-nums;
@@ -212,9 +219,9 @@
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Fraunces', Georgia, "Times New Roman", serif;
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    font-family: var(--site-font-display, var(--font-fraunces));
+    font-weight: var(--site-heading-weight, 500);
+    letter-spacing: var(--site-heading-tracking, -.025em);
     font-optical-sizing: auto;
   }
 
@@ -290,9 +297,10 @@
 
   .sticker {
     box-shadow: 4px 4px 0 hsl(var(--ink));
-    border: 2px solid hsl(var(--ink));
+    border: 2px solid hsl(var(--sticker-outline, var(--ink)));
     transition: transform 180ms cubic-bezier(.34,1.56,.64,1), box-shadow 180ms ease;
   }
+
   .sticker:hover {
     transform: translate(-2px, -2px) rotate(-0.5deg);
     box-shadow: 6px 6px 0 hsl(var(--ink));

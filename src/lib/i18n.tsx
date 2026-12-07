@@ -1,4 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { interpolate, type TFunction } from './interpolate'
+
+export type { TFunction } from './interpolate'
 
 export type Lang = 'sv' | 'en'
 
@@ -35,15 +38,6 @@ export function localizedHref(path: string, lang: Lang): string {
   const clean = path.startsWith('/') ? path : `/${path}`
   return lang === 'en' ? `${EN_PREFIX}${clean === '/' ? '' : clean}` || EN_PREFIX : clean
 }
-
-type Vars = Record<string, string | number>
-
-function interpolate(text: string, vars?: Vars): string {
-  if (!vars) return text
-  return text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m))
-}
-
-export type TFunction = (sv: string, vars?: Vars) => string
 
 const LanguageContext = createContext<{ lang: Lang; t: TFunction }>({
   lang: 'sv',

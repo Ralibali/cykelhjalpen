@@ -1,55 +1,14 @@
-@font-face {
-  font-family: 'DM Sans';
-  font-style: normal;
-  font-weight: 100 1000;
-  font-display: swap;
-  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
-}
-
 .home-page {
-  --home-paper: #f6f5f3;
-  --home-card: #fff;
-  --home-ink: #080907;
-  --home-muted: #434b45;
-  --home-line: #c8ccc7;
-  --home-sage: #d9eee3;
-  --home-green: #42a77d;
-  --home-deep-green: #236846;
-  --primary: 150 12% 5%;
-  --primary-foreground: 0 0% 100%;
-  --foreground: 120 10% 4%;
-  --background: 0 0% 100%;
-  --card: 0 0% 100%;
-  --border: 120 4% 80%;
-  --muted-foreground: 130 5% 33%;
   min-height: 100vh;
   background: var(--home-paper);
   color: var(--home-ink);
   font: 400 16px/1.5 'DM Sans', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
 }
-.dark .home-page {
-  --home-paper: #151a17;
-  --home-card: #111512;
-  --home-ink: #f4f6f2;
-  --home-muted: #c1c9c2;
-  --home-line: #475249;
-  --home-sage: #20372a;
-  --home-deep-green: #8fd9af;
-  --primary: 135 20% 94%;
-  --primary-foreground: 120 10% 4%;
-  --foreground: 135 20% 94%;
-  --background: 135 10% 8%;
-  --card: 135 10% 9%;
-  --border: 132 8% 30%;
-  --muted-foreground: 125 8% 77%;
-}
-body:has(.home-page) { margin: 0; }
-.home-page, .home-page *, .home-page ::before, .home-page ::after { box-sizing: border-box; }
-.home-page :is(h1,h2,h3,p,ul,ol) { margin: 0; }
-.home-page :is(h1,h2,h3,button,select,.font-display) { font-family: inherit; }
-.home-page a { color: inherit; text-decoration: none; }
-.home-page :is(a,button,select,summary):focus-visible { outline: 3px solid var(--home-deep-green); outline-offset: 4px; }
+
+.home-page :where(main) :is(h1,h2,h3,p,ul,ol) { margin: 0; }
+.home-page :where(main) :is(h1,h2,h3,button,select,.font-display) { font-family: inherit; }
+.home-page :where(main) a { color: inherit; text-decoration: none; }
+.home-page :where(main) :is(a,button,select,summary):focus-visible { outline: 3px solid var(--home-deep-green); outline-offset: 4px; }
 .home-page section[id] { scroll-margin-top: 85px; }
 .home-container { width: min(1156px, calc(100% - 48px)); margin-inline: auto; }
 .home-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -59,6 +18,7 @@ body:has(.home-page) { margin: 0; }
   justify-content: center;
   flex-wrap: wrap;
   gap: 0 12px;
+  margin: 0;
   padding: 9px 12px;
   background: var(--home-green);
   color: #081c13;
@@ -67,27 +27,8 @@ body:has(.home-page) { margin: 0; }
   list-style: none;
 }
 .home-facts li + li::before { content: '·'; margin-right: 12px; }
-.home-cycle > header { background: var(--home-card); border-bottom: 1px solid var(--home-line); }
-.home-cycle > header > .container, .home-header-row {
-  max-width: 1220px;
-  min-height: 76px;
-  padding-inline: 24px;
-}
-.home-cycle > header :is(a,button) { min-height: 44px; }
-.home-cycle > header [aria-label="Språk / Language"] { height: 48px; }
-.home-cycle > header [aria-label="Språk / Language"] button { height: 44px; }
-.home-cycle > header a[aria-label="Cykelhjälpen logotyp"], .home-brand {
-  font-size: clamp(19px, 2.2vw, 30px);
-  font-weight: 700;
-  letter-spacing: -.065em;
-}
-.home-cycle > header a[aria-label="Cykelhjälpen logotyp"] span { color: var(--home-ink); }
-.home-cycle > header nav a, .home-cycle > header a.text-primary-foreground { color: hsl(var(--foreground)); }
-.home-cycle > header a.bg-primary { background: var(--home-ink); color: var(--home-card); border-radius: 12px; }
-.home-header-row { margin-inline: auto; display: flex; align-items: center; justify-content: space-between; }
-
 .home-hero { padding: clamp(58px, 7.6vw, 110px) 0 clamp(42px, 5vw, 80px); text-align: center; }
-.home-page h1 {
+.home-page :where(main) h1 {
   font-size: clamp(58px, 8.1vw, 110px);
   font-weight: 700;
   line-height: .95;
@@ -99,7 +40,7 @@ body:has(.home-page) { margin: 0; }
 .home-city-select svg { position: absolute; left: 12px; pointer-events: none; }
 .home-city-select select { width: 100%; color: inherit; padding: 11px 11px 11px 38px; min-height: 50px; background: transparent; border: 0; border-radius: inherit; font-size: 16px; }
 .home-city-select option { color: var(--home-ink); background: var(--home-card); }
-.home-page .home-button, .home-header-row .home-button {
+.home-page .home-button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -121,8 +62,8 @@ body:has(.home-page) { margin: 0; }
 .home-chip:hover { border-color: var(--home-ink); background: var(--home-card); }
 
 .home-section { padding-block: clamp(56px, 7vw, 100px); }
-.home-page h2 { font-size: clamp(36px, 4.6vw, 64px); font-weight: 700; line-height: 1.04; letter-spacing: -.055em; text-wrap: balance; }
-.home-page h3 { font-size: clamp(23px, 2vw, 29px); font-weight: 650; line-height: 1.12; letter-spacing: -.045em; }
+.home-page :where(main) h2 { font-size: clamp(36px, 4.6vw, 64px); font-weight: 700; line-height: 1.04; letter-spacing: -.055em; text-wrap: balance; }
+.home-page :where(main) h3 { font-size: clamp(23px, 2vw, 29px); font-weight: 650; line-height: 1.12; letter-spacing: -.045em; }
 .home-how { text-align: center; padding-top: clamp(36px, 4.8vw, 68px); }
 .home-steps { list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(22px, 6vw, 98px); padding: 0; }
 .home-how .home-steps { margin-top: clamp(35px, 5vw, 62px); }
@@ -153,21 +94,9 @@ body:has(.home-page) { margin: 0; }
 .home-recruit-copy { padding: clamp(40px, 6vw, 90px); align-self: center; max-width: 720px; }
 .home-recruit-copy p { margin: 20px 0 24px; max-width: 53ch; }
 .home-recruit .home-button { background: #fff; color: #080907; }
-.home-cycle > footer { margin: 0; background: var(--home-card); border-color: var(--home-line); }
-.home-cycle > footer .container { max-width: 1204px; padding-inline: 24px; }
-.home-cycle > footer h3 { font-size: 18px; }
-.home-cycle > footer a:hover { text-decoration: underline; }
-.home-cycle > footer li a { display: inline-flex; align-items: center; min-height: 40px; }
-body:has(.home-page) .cookie-preferences { position: static; display: block; margin: 12px auto; }
 
-@media (min-width: 768px) and (max-width: 1100px) {
-  .home-cycle > header > div > .hidden.md\:flex { display: none; }
-  .home-cycle > header > div > .md\:hidden { display: flex; }
-  .home-cycle > header > .md\:hidden { display: block; }
-}
 @media (max-width: 759px) {
   .home-container { width: calc(100% - 36px); }
-  .home-cycle > header > .container, .home-header-row { min-height: 64px; padding-inline: 16px; }
   .home-cities { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 24px; }
   .home-steps { grid-template-columns: 1fr; text-align: left; max-width: 480px; margin-inline: auto; gap: 24px; }
   .home-steps li { display: grid; grid-template-columns: 38px 1fr; gap: 6px 16px; }
@@ -181,9 +110,6 @@ body:has(.home-page) .cookie-preferences { position: static; display: block; mar
 @media (max-width: 420px) {
   .home-facts { gap: 0 7px; font-size: 12px; }
   .home-facts li + li::before { margin-right: 7px; }
-  .home-cycle > header > .container { padding-inline: 10px; }
-  .home-cycle > header [aria-label="Språk / Language"] svg { display: none; }
-  .home-cycle > header [aria-label="Cykelhjälpen logotyp"] > svg { display: none; }
   .home-hero { padding-top: 42px; }
   .home-chip { padding-inline: 12px; }
   .home-start .home-button { padding-inline: 14px; }

@@ -17,7 +17,7 @@ const CykelFooter = ({ homeDesign = false }: { homeDesign?: boolean }) => {
   // /guider finns publikt först när flaggan slås på (G-C1) — länka aldrig till 404.
   const contentSurfaceOn = useV2Flag('v2.seo.content_surface') === true
   return (
-  <footer className="border-t border-border bg-muted/30 mt-24">
+  <footer className="cykel-site-footer border-t border-border bg-card">
     <div className="container mx-auto px-4 py-12 grid grid-cols-1 gap-x-6 gap-y-7 min-[380px]:grid-cols-2 md:grid-cols-4">
       <div className="min-[380px]:col-span-2 md:col-span-1">
         <CykelLogo />
@@ -29,7 +29,7 @@ const CykelFooter = ({ homeDesign = false }: { homeDesign?: boolean }) => {
 
       <div>
         <h3 className="font-display font-semibold mb-3">{t('Välj stad')}</h3>
-        <ul className="text-sm md:space-y-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center md:[&_a]:min-h-0">
+        <ul className="text-sm md:space-y-2">
           {CYKEL_CITIES.map((city) => (
             <li key={city.name}><Link to={localized(cityLandingPath(city.name))} className="hover:text-primary">{t('Cykelverkstad {city}', { city: city.name })}</Link></li>
           ))}
@@ -38,7 +38,7 @@ const CykelFooter = ({ homeDesign = false }: { homeDesign?: boolean }) => {
 
       <div>
         <h3 className="font-display font-semibold mb-3">{t('För cyklister')}</h3>
-        <ul className="text-sm md:space-y-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center md:[&_a]:min-h-0">
+        <ul className="text-sm md:space-y-2">
           <li><Link to={localized('/skicka-arende')} className="hover:text-primary">{t('Skicka cykelärende')}</Link></li>
           <li><Link to={localized('/#sa-fungerar-det')} className="hover:text-primary">{t('Så fungerar det')}</Link></li>
           <li><Link to={localized('/vad-kostar-cykelreparation-linkoping')} className="hover:text-primary">{t('Priser på cykelreparation')}</Link></li>
@@ -49,7 +49,7 @@ const CykelFooter = ({ homeDesign = false }: { homeDesign?: boolean }) => {
 
       <div>
         <h3 className="font-display font-semibold mb-3">{t('För verkstäder')}</h3>
-        <ul className="text-sm md:space-y-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center md:[&_a]:min-h-0">
+        <ul className="text-sm md:space-y-2">
           <li><Link to={localized('/for-cykelverkstader')} className="hover:text-primary">{t('Få fler lokala kunder')}</Link></li>
           <li><Link to="/registrera/verkstad" className="hover:text-primary">{t('Registrera verkstaden')}</Link></li>
           <li><Link to="/logga-in" className="hover:text-primary">{t('Logga in')}</Link></li>
