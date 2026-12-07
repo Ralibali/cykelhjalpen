@@ -16,3 +16,9 @@ Current provider: Google Analytics 4. This replaces the previous Plausible integ
 Reference: [Google SPA measurement](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications), [Google cookie reference](https://support.google.com/analytics/answer/11397207).
 
 Validation: production build plus existing event-helper tests and common runtime tests where a browser test environment is available. The common runtime tests cover consent, single SPA pageviews, URL/parameter redaction, withdrawal and callback fallback. Live delivery is verified separately after publication.
+
+### Svar inom 48 timmar per stad
+
+Kör [rapporten för första offert](../scripts/reports/first-quote-48h.sql) i Supabase SQL Editor med administratörens läsbehörighet. Den räknar godkända ärenden som varit öppna i minst 48 timmar och öppnades för högst 30 dygn sedan. Andelen visar hur många av dessa som fick minst en skickad offert inom 48 timmar från godkännandet. För äldre ärenden som saknar godkännandedatum används skapandedatum.
+
+Spara kördatum, antal ärenden, antal med svar och procent när du jämför perioder. En stad utan kvalificerade ärenden saknar rad. Rapporten visar verkstädernas svarsförmåga per stad, oavsett hur cyklisten hittade tjänsten.

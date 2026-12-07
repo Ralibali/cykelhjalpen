@@ -12,6 +12,7 @@ export interface CykelSeoPage {
   intro: string
   sections: { h2: string; body: string }[]
   faq: { q: string; a: string }[]
+  localSource?: { href: string; label: string }
   ogImage?: string
   variant?: 'price-stats'
   /** Thin district/service farms in Lund and Uppsala stay live but are not indexed. City hubs stay indexable. */
@@ -374,6 +375,38 @@ const buildService = (c: CykelCity, svc: ServiceDef, t: Tfn): CykelSeoPage => {
   }
 }
 
+function districtGuide(city: CykelCity, district: string, t: Tfn): Partial<CykelSeoPage> {
+  if (city.name !== 'Linköping') return {}
+  if (district === 'Ryd') return {
+    description: copy(t, 'Laga cykeln själv i FR Ryds studentverkstad eller be en ansluten verkstad om pris för reparation i Linköping. Se adress, villkor och hur du skickar ett ärende.', 'Repair your bike yourself at the FR Ryd student workshop or ask a partnered shop for a repair quote in Linköping. See the address and who the workshop is for.'),
+    intro: copy(t, 'Pluggar du vid Linköpings universitet och vill meka själv? I Ryd kan du låna verktyg hos FR Ryd. Vill du lämna bort jobbet kan du i stället beskriva felet och be om pris från en ansluten verkstad i Linköping.', 'If you study at Linköping University and want to fix the bike yourself, you can borrow tools from FR Ryd. For a repair by a mechanic, describe the issue and ask a partnered shop in Linköping for a quote.'),
+    sections: [
+      section(t, 'Studentverkstaden på Rydsvägen 254B', 'Student workshop at Rydsvägen 254B',
+        'Ingången till FR Ryds cykelverkstad ligger på husets baksida, ner till källaren. Studenter vid LiU kan låna verktyg, köpa reservdelar och få råd medan de själva lagar cykeln. Kontrollera föreningens öppettider inför besöket, särskilt under tentaperioder och lov.',
+        'Enter the FR Ryd bike workshop through the back of the building and go down to the basement. LiU students can borrow tools, buy parts and get advice while doing their own repairs. Check opening hours with the student association before visiting, particularly during exams and holidays.'),
+      section(t, 'Om du vill få cykeln reparerad', 'If you want a mechanic to do the work',
+        'I ditt ärende kan du ange om cykeln står vid bostaden i Ryd eller om du kan lämna den på väg till campus. Be om ett pris inklusive delar och fråga om hämtning behövs. En verkstad svarar när den kan ta jobbet.',
+        'In your request, say whether the bike is at your home in Ryd or you can drop it off on the way to campus. Ask for a price including parts and mention if you need collection. A shop can reply when it has capacity.'),
+    ],
+    localSource: { href: 'https://www.frryd.se/', label: copy(t, 'FR Ryds cykelverkstad och öppettider', 'FR Ryd bike workshop and opening hours') },
+  }
+  if (district === 'Vallastaden') return {
+    description: copy(t, 'Hitta cykelpumparna vid Nobeltorget och Selma Lagerlöfs gata i Vallastaden. Behöver cykeln repareras kan du be anslutna verkstäder i Linköping om pris.', 'Find bike pumps at Nobeltorget and Selma Lagerlöfs gata in Vallastaden. If you need a repair, request a quote from partnered shops in Linköping.'),
+    intro: copy(t, 'Behöver du luft i däcket finns två cykelpumpar utpekade i Vallastaden. Om däcket tappar luft igen eller du behöver annan service kan du be om pris från en ansluten verkstad i Linköping.',
+      'Vallastaden lists two local bike pumps. If your tyre keeps losing air or the bike needs another repair, you can request a quote from a partnered shop in Linköping.'),
+    sections: [
+      section(t, 'Cykelpumpar vid Nobeltorget och Selma Lagerlöfs gata', 'Bike pumps at Nobeltorget and Selma Lagerlöfs gata',
+        'Vallastadens områdesguide anger att det finns pumpar vid Nobeltorget och på Selma Lagerlöfs gata 5. För den som pendlar genom området går cykelstråket längs Kunskapslänken mot Mjärdevi åt ena hållet och mot stadskärnan åt det andra.',
+        'The Vallastaden neighbourhood guide lists pumps at Nobeltorget and Selma Lagerlöfs gata 5. The cycle route along Kunskapslänken runs towards Mjärdevi in one direction and towards the city centre in the other.'),
+      section(t, 'Om cykeln behöver hämtas', 'If your bike needs collecting',
+        'Ange var i Vallastaden cykeln står och om den kan rullas. Har du en lådcykel, ange antal hjul och ungefärlig bredd så att verkstaden kan bedöma transporten. Be att eventuell hämtning prissätts separat i svaret.',
+        'Say where in Vallastaden the bike is and whether it can be wheeled. For a cargo bike, include the number of wheels and its approximate width so the shop can assess transport. Ask the shop to quote collection separately.'),
+    ],
+    localSource: { href: 'https://www.vallastaden.nu/kommunikationer-och-parkering/', label: copy(t, 'Vallastadens guide till cykelvägar och pumpar', 'Vallastaden guide to cycle routes and pumps') },
+  }
+  return {}
+}
+
 const buildDistrict = (c: CykelCity, district: string, t: Tfn): CykelSeoPage => ({
   slug: `cykelverkstad-${slugify(district)}-${c.slug}`,
   enSlug: `bike-shop-${slugify(district)}-${c.slug}`,
@@ -389,6 +422,7 @@ const buildDistrict = (c: CykelCity, district: string, t: Tfn): CykelSeoPage => 
     section(t, 'Vanliga jobb att beskriva i ärendet', 'Common jobs to describe in your request', 'Punktering, bromsar, växlar, kedja, däck, hjul, service och elcykelproblem är exempel på jobb du kan beskriva. Bilder och modelluppgifter gör det lättare för verkstaden att bedöma jobbet.', 'Flat tires, brakes, gears, chains, tires, wheels, service and e-bike issues are examples of jobs you can describe. Photos and model details help the shop assess the work.'),
   ],
   faq: [responseFaq(c, t), freeFaq(t)],
+  ...districtGuide(c, district, t),
 })
 
 /** All transactional service slug stems (e.g. 'punktering') — used by the V2

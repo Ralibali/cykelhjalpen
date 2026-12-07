@@ -169,6 +169,7 @@ const cykelIndexableRoutes = (): StaticSeoRoute[] => [
       links: [
         { label: `Skicka cykelärende i ${page.city}`, href: `/skicka-arende?stad=${encodeURIComponent(page.city)}` },
         { label: `Cykelverkstad i ${page.city}`, href: cityPath },
+        ...(page.localSource ? [page.localSource] : []),
         ...cityLinks.filter((link) => link.href !== cityPath),
       ],
     }
@@ -272,6 +273,7 @@ const englishRoutes = (): StaticSeoRoute[] => [
       ogImage: cykelPageOgImage(page),
       links: [
         { label: `Get free quotes in ${page.city}`, href: `/en/submit-request?stad=${citySlug}` },
+        ...(page.localSource ? [page.localSource] : []),
         ...(`/en/${page.enSlug}` === cityHub ? [] : [{ label: `Bike repair in ${page.city}`, href: cityHub }]),
         ...(seoPageHref(page, 'en') === cityHub
           ? cityGuidePages(EN_CYKEL_SEO_PAGES, page.city).map((guide) => ({
