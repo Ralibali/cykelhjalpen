@@ -7,7 +7,7 @@ import { Bike, CheckCircle2, MapPin } from 'lucide-react'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
 import { Button } from '@/components/ui/button'
-import { cityGuidePages } from '@/lib/cykelSeoPages'
+import { cityGuidePages, lundRepairGuide } from '@/lib/cykelSeoPages'
 import { buildCykelSeoPages, seoPagePath, type CykelSeoPage as CykelSeoPageType } from '@/lib/cykelSeoPagesNeutral'
 import { cityLandingPath, cityQuery, getCykelCity, type CykelCityName } from '@/lib/cykelCities'
 import { getRobotsDirectiveForPath } from '@/lib/seoRobots'
@@ -246,6 +246,15 @@ const CykelSeoPageV5 = () => {
     {page.variant === 'price-stats' && <PriceIndexSection citySlug={citySlug} lang={lang} />}
     <section className="mt-12"><h2 className="font-display text-2xl font-bold mb-4">{text('Vanliga frågor', 'Frequently asked questions')}</h2><div className="space-y-3">{page.faq.map((item) => <details key={item.q} className="group rounded-2xl bg-card p-5 sticker"><summary className="flex items-center justify-between cursor-pointer font-display text-lg">{item.q}<span className="text-accent group-open:rotate-45 transition-transform text-3xl leading-none">+</span></summary><p className="mt-3 text-muted-foreground leading-relaxed">{item.a}</p></details>)}</div></section>
     {showDirectoryLink && <div className="mt-12 sticker rounded-3xl bg-card p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"><div><p className="font-display text-xl">{text('Anslutna verkstäder i {city}', 'Partnered shops in {city}').replace('{city}', city)}</p><p className="text-sm text-muted-foreground mt-1">{text('Se vilka verkstäder som svarar på förfrågningar via Cykelhjälpen.', 'See which shops answer requests through Cykelhjälpen.')}</p></div><Button asChild variant="outline" className="shrink-0"><Link to={cityDirectoryPath(citySlug)}>{text('Se verkstäderna', 'See the shops')}</Link></Button></div>}
+    {lang === 'sv' && page.slug === 'cykelverkstad-lund' && (
+      <section className="mt-10 space-y-3">
+        <h2 className="font-display text-2xl font-bold">{lundRepairGuide.heading}</h2>
+        <p className="leading-relaxed">{lundRepairGuide.body}</p>
+        <Link to={lundRepairGuide.link.href} className="inline-block font-medium underline underline-offset-2">
+          {lundRepairGuide.link.label}
+        </Link>
+      </section>
+    )}
     <RelatedPages currentSlug={page.slug} city={city} seoPages={seoPages} lang={lang} />
     <div className="mt-12 sticker rounded-3xl bg-[hsl(var(--brand-dark))] p-8 text-center text-background"><p className="font-display text-2xl mb-2">{text('Beskriv problemet och jämför alternativen', 'Describe the problem and compare your options')}</p><p className="text-sm text-background/70 mb-6">{text('Det tar omkring två minuter att skicka ett kostnadsfritt ärende.', 'It takes about two minutes to send a free request.')}</p><Button asChild size="lg" className="cta-playful bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-8"><Link to={requestHref} onClick={() => trackCta('bottom')}>{text('Skicka cykelärende gratis', 'Send a free bike request')}</Link></Button></div>
   </article></main><CykelFooter /></div>
