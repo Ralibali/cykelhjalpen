@@ -1,4 +1,7 @@
 @import "./static-content.css";
+@import "./cykel-theme.css";
+@import "./home-design.css";
+@import "./components/cykelhjalpen/cykel-shell.css";
 
 @tailwind base;
 @tailwind components;
@@ -74,12 +77,6 @@
     --sidebar-accent-foreground: 182 55% 22%;
     --sidebar-border: 35 30% 86%;
     --sidebar-ring: 14 80% 62%;
-  }
-
-  html[data-site="cykelhjalpen"] {
-    --site-font-display: var(--font-fraunces);
-    --site-font-sans: var(--font-system);
-    --site-sun: var(--brand-sun);
   }
 
   .dark {
@@ -171,7 +168,7 @@
     min-width: 320px;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
-    font-family: var(--font-system);
+    font-family: var(--site-font-sans, var(--font-system));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-variant-numeric: tabular-nums;
@@ -222,9 +219,9 @@
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: var(--font-fraunces);
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    font-family: var(--site-font-display, var(--font-fraunces));
+    font-weight: var(--site-heading-weight, 500);
+    letter-spacing: var(--site-heading-tracking, -.025em);
     font-optical-sizing: auto;
   }
 
@@ -300,12 +297,8 @@
 
   .sticker {
     box-shadow: 4px 4px 0 hsl(var(--ink));
-    border: 2px solid hsl(var(--ink));
+    border: 2px solid hsl(var(--sticker-outline, var(--ink)));
     transition: transform 180ms cubic-bezier(.34,1.56,.64,1), box-shadow 180ms ease;
-  }
-  /* The sun-coloured sticker icons keep dark ink on their light fill in both themes. */
-  html.dark[data-site="cykelhjalpen"] .sticker.bg-brand-sun {
-    color: hsl(var(--background));
   }
 
   .sticker:hover {

@@ -18,7 +18,7 @@ const server = await createServer({
 });
 
 try {
-  const { HomeHero, HomeSteps, HomeFaq } = await server.ssrLoadModule('/src/components/HomeHero.tsx');
+  const { HomeFacts, HomeHero, HomeSteps, HomeFaq } = await server.ssrLoadModule('/src/components/HomeHero.tsx');
   const { staticHomeFaqs } = await server.ssrLoadModule('/src/lib/seoStaticV5.ts');
   const { default: Logo } = await server.ssrLoadModule('/src/components/cykelhjalpen/CykelLogo.tsx');
   const { buttonVariants } = await server.ssrLoadModule('/src/components/ui/button.tsx');
@@ -30,9 +30,9 @@ try {
     const shop = isEnglish ? '/en/for-bike-shops' : '/for-cykelverkstader';
     const request = isEnglish ? '/en/submit-request' : '/skicka-arende';
     const logo = renderToStaticMarkup(React.createElement(StaticRouter, { basename: home, location: home }, React.createElement(Logo)));
-    const header = `<header class="sticky top-0 z-50 w-full bg-background/60 backdrop-blur-md"><div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-6">
+    const header = `<header class="cykel-site-header sticky top-0 z-50 w-full"><div class="cykel-header-row flex items-center justify-between gap-2">
       ${logo}
-      <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium" aria-label="${isEnglish ? 'Main menu' : 'Huvudmeny'}">
+      <nav class="hidden min-[1101px]:flex items-center gap-4 xl:gap-6 text-sm font-medium" aria-label="${isEnglish ? 'Main menu' : 'Huvudmeny'}">
         <a href="#stader">${isEnglish ? 'Cities' : 'Städer'}</a>
         <a href="#sa-fungerar-det">${isEnglish ? 'How it works' : 'Så fungerar det'}</a>
         <a href="#vanliga-fragor">${isEnglish ? 'Common questions' : 'Vanliga frågor'}</a>
@@ -42,6 +42,7 @@ try {
         <a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="${isEnglish ? '/' : '/en'}" hreflang="${isEnglish ? 'sv' : 'en'}" lang="${isEnglish ? 'sv' : 'en'}">${isEnglish ? 'SV' : 'EN'}</a>
         <a class="${buttonVariants({ size: 'sm' })}" href="${request}">${isEnglish ? 'Get quotes' : 'Få prisförslag'}</a>
       </div></div></header>`;
+    const facts = renderToStaticMarkup(React.createElement(HomeFacts, { lang }));
     const hero = renderToStaticMarkup(React.createElement(HomeHero, { lang }));
     const steps = renderToStaticMarkup(React.createElement(HomeSteps, { lang }));
     const faq = renderToStaticMarkup(React.createElement(HomeFaq, { lang, faqs: staticHomeFaqs(lang) }));
@@ -56,9 +57,9 @@ try {
       .replace(/<h1[\s\S]*?<\/h1>/, '')
       .replace('<section><h2>' + (isEnglish ? 'Related pages' : 'Relaterade sidor'), '<section id="stader"><h2>' + (isEnglish ? 'Related pages' : 'Relaterade sidor'))
       .replace('<main ', '<div ').replace('</main>', '</div>');
-    const body = `<div class="min-h-screen bg-background">${header}<main id="home-main">${hero}${steps}${retained}${faq}</main></div>`;
+    const body = `<div class="home-page home-cycle">${facts}${header}<main id="home-main">${hero}${steps}${retained}${faq}</main></div>`;
     const firstPaint = html.replace(root, () => `<div id="root">${body}</div>\n`)
-      .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <link rel="preload" as="font" type="font/woff2" href="/fonts/7234ed860a9cc8304541.woff2" crossorigin>');
+      .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-latin.woff2" crossorigin>');
     await writeFile(file, firstPaint);
   }
   console.log('Prerendered both homepages with the shared hero, logo and site theme.');

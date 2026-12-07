@@ -127,12 +127,12 @@ const CykelCityLandingPage = ({ city }: { city: CykelCityName }) => {
                   <MapPin className="h-4 w-4 text-primary" /> {city}
                 </div>
                 <h1 className="font-display text-4xl md:text-6xl tracking-tight max-w-2xl">
-                  {t('Cykelverkstad i {city} –', { city })} <span className="italic text-accent">{t('jämför innan du väljer')}</span>
+                  {t('Cykelverkstad i {city} –', { city })} <span className="text-accent">{t('jämför innan du väljer')}</span>
                 </h1>
                 <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
                   {t('Beskriv problemet en gång och jämför pris, möjlig tid och kontaktuppgifter från anslutna cykelverkstäder i {city}. Tjänsten är gratis för dig som cyklist.', { city })}
                 </p>
-                <Button asChild size="lg" className="mt-8 rounded-full h-14 px-8 cta-playful shadow-brand">
+                <Button asChild size="lg" className="mt-8 rounded-xl h-14 px-8 cta-playful">
                   <Link to={cityQuery(city)} onClick={() => trackCta('hero')}>{t('Få prisförslag i {city}', { city })} <ArrowRight className="h-4 w-4 ml-2" /></Link>
                 </Button>
                 <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -162,7 +162,7 @@ const CykelCityLandingPage = ({ city }: { city: CykelCityName }) => {
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="rounded-[2rem] overflow-hidden sticker bg-card"
+                className="rounded-2xl overflow-hidden sticker bg-card"
               >
                 <img
                   src={cityImage.large}
