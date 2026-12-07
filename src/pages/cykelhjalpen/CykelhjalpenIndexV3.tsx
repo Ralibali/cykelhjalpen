@@ -2,10 +2,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
-import { HomeFaq, HomeHero, HomeSteps } from '@/components/HomeHero'
-import { Button } from '@/components/ui/button'
+import { HomeFacts, HomeFaq, HomeHero, HomeSteps } from '@/components/HomeHero'
 import { buildCykelHomeFaqs } from '@/components/cykelhjalpen/CykelHomeTrust'
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { useV2Flag } from '@/hooks/useV2Flag'
 import { getCityImage } from '@/lib/cykelCityImages'
 import { CYKEL_CITIES, SERVICE_CITIES, cityLandingPath, requestPath } from '@/lib/cykelCities'
@@ -58,7 +57,7 @@ const CykelhjalpenIndexV3 = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="home-page home-cycle">
       <Helmet>
         <title>{text('Cykelhjälpen – jämför lokala cykelverkstäder', 'Cykelhjälpen – compare local bike shops')}</title>
         <meta name="description" content={text('Beskriv cykelfelet, välj stad och jämför verkstädernas pris, tid och möjlighet till hämtning. Gratis för cyklister och utan konto.', 'Describe the bike problem, choose a city and compare shop quotes, timing and pickup options. Free for cyclists with no account needed.')} />
@@ -74,6 +73,7 @@ const CykelhjalpenIndexV3 = () => {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
+      <HomeFacts lang={lang} />
       <CykelNavbar />
       <main id="home-main">
         <HomeHero lang={lang} onStart={(city) => {
@@ -87,24 +87,18 @@ const CykelhjalpenIndexV3 = () => {
         }} />
         <HomeSteps lang={lang} />
 
-        <section id="stader" className="scroll-mt-16 border-y bg-muted/40 py-14 md:py-20">
-          <div className="container mx-auto max-w-6xl px-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <h2 className="font-display text-4xl md:text-5xl">{text('Cykelverkstäder nära dig', 'Bike shops near you')}</h2>
-              {directoryOn && lang === 'sv' && (
-                <Link className="inline-flex min-h-11 items-center gap-2 font-medium text-primary hover:underline" to="/verkstader">
-                  Till verkstadskatalogen <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              )}
+        <section id="stader" className="home-section home-catalog">
+          <div className="home-container">
+            <div className="home-section-top">
+              <h2>{text('Cykelverkstäder nära dig', 'Bike shops near you')}</h2>
+              {directoryOn && lang === 'sv' && <Link className="home-text-link" to="/verkstader">Till verkstadskatalogen <ArrowUpRight size={17} aria-hidden="true" /></Link>}
             </div>
-            <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">{text('Hitta lokala guider om cykelservice, priser och reparationer i din stad.', 'Find local guides to bicycle servicing, prices and repairs in your city.')}</p>
-            <div className="mt-7 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            <p className="home-section-intro">{text('Hitta lokala guider om cykelservice, priser och reparationer i din stad.', 'Find local guides to bicycle servicing, prices and repairs in your city.')}</p>
+            <div className="home-cities">
               {CYKEL_CITIES.map(city => (
-                <Link className="sticker flex items-stretch overflow-hidden rounded-2xl bg-card sm:block sm:rounded-3xl" key={city.slug} to={localized(cityLandingPath(city.name))} onClick={() => trackClick('home_v3_city_clicked', city.name, { city: city.name })}>
-                  <img className="h-16 w-24 shrink-0 object-cover sm:aspect-[16/9] sm:h-auto sm:w-full lg:aspect-[4/3]" src={getCityImage(city.name).small} alt="" loading="lazy" width="640" height="387" />
-                  <h3 className="flex flex-1 items-center justify-between gap-2 px-4 font-display text-xl sm:py-4 sm:text-2xl">
-                    {city.name} <ArrowRight className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                  </h3>
+                <Link className="home-city" key={city.slug} to={localized(cityLandingPath(city.name))} onClick={() => trackClick('home_v3_city_clicked', city.name, { city: city.name })}>
+                  <img src={getCityImage(city.name).small} alt="" loading="lazy" width="640" height="387" />
+                  <h3>{city.name} <ArrowUpRight size={20} aria-hidden="true" /></h3>
                 </Link>
               ))}
             </div>
@@ -113,18 +107,14 @@ const CykelhjalpenIndexV3 = () => {
 
         <HomeFaq lang={lang} faqs={faqs} />
 
-        <section className="container mx-auto max-w-6xl px-4">
-          <div className="sticker grid overflow-hidden rounded-[2rem] bg-brand-dark text-background md:grid-cols-2">
-            <img className="aspect-[2/1] h-full w-full object-cover" src="/images/home/workshop-480.webp" srcSet="/images/home/workshop-480.webp 480w, /images/home/workshop-960.webp 960w" sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw" loading="lazy" width="960" height="473" alt="" />
-            <div className="self-center p-6 sm:p-8 lg:p-12">
-              <h2 className="font-display text-3xl sm:text-4xl">{text('Har du en cykelverkstad?', 'Do you run a bike shop?')}</h2>
-              <p className="mt-4 leading-relaxed text-background/85">{text('Få förfrågningar från cyklister i din stad. De två första kunderna du vinner är gratis. Därefter betalar du 50 kr exkl. moms per jobb när kunden väljer din offert.', 'Get repair requests from cyclists in your city. The first two customers you win are free. After that, you pay SEK 50 excluding VAT per job when a customer chooses your quote.')}</p>
-              <Button asChild size="lg" className="mt-6 h-auto min-h-12 whitespace-normal rounded-full bg-accent px-5 py-3 text-accent-foreground hover:bg-accent/90">
-                <Link to={localized('/for-cykelverkstader')} onClick={() => trackClick('home_v3_workshop_cta', 'För verkstäder')}>
-                  {text('Så ansluter du verkstaden', 'How to join as a workshop')} <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
+        <section className="home-recruit">
+          <div className="home-recruit-image">
+            <img src="/images/home/workshop-480.webp" srcSet="/images/home/workshop-480.webp 480w, /images/home/workshop-960.webp 960w" sizes="(min-width: 760px) 50vw, 100vw" loading="lazy" width="960" height="473" alt="" />
+          </div>
+          <div className="home-recruit-copy">
+            <h2>{text('Har du en cykelverkstad?', 'Do you run a bike shop?')}</h2>
+            <p>{text('Få förfrågningar från cyklister i din stad. De två första kunderna du vinner är gratis. Därefter betalar du 50 kr exkl. moms per jobb när kunden väljer din offert.', 'Get repair requests from cyclists in your city. The first two customers you win are free. After that, you pay SEK 50 excluding VAT per job when a customer chooses your quote.')}</p>
+            <Link className="home-button" to={localized('/for-cykelverkstader')} onClick={() => trackClick('home_v3_workshop_cta', 'För verkstäder')}>{text('Så ansluter du verkstaden', 'How to join as a workshop')} <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
         </section>
       </main>

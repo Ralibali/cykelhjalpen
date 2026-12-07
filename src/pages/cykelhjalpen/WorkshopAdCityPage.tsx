@@ -3,6 +3,7 @@ import { useParams, Link, Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { motion } from 'framer-motion'
 import { supabase } from '@/integrations/supabase/client'
+import CykelLogo from '@/components/cykelhjalpen/CykelLogo'
 import { Button } from '@/components/ui/button'
 import Reveal from '@/components/cykelhjalpen/Reveal'
 import { CYKEL_CITIES } from '@/lib/cykelCities'
@@ -71,10 +72,10 @@ const WorkshopAdCityPage = () => {
       </Helmet>
 
       {/* Minimal top bar */}
-      <header className="border-b bg-background/90 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="font-display text-xl tracking-tight">Cykelhjälpen</Link>
-          <Button asChild size="sm" className="cta-playful bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-5">
+      <header className="cykel-site-header">
+        <div className="cykel-header-row">
+          <CykelLogo />
+          <Button asChild size="sm" className="cta-playful rounded-xl px-5">
             <Link to={registerHref}>{t('Anslut din verkstad')}</Link>
           </Button>
         </div>
@@ -95,12 +96,12 @@ const WorkshopAdCityPage = () => {
                 {t('Vi skickar kvalificerade kundförfrågningar direkt till din verkstad. Det kostar inget att svara – du betalar bara')} <strong className="text-foreground">{t('{fee} kr exkl. moms när kunden väljer dig', { fee: feeKr })}</strong>. {t('Ingen månadskostnad, ingen bindning.')}
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button asChild size="lg" className="cta-playful bg-accent text-accent-foreground hover:bg-accent/90 rounded-full h-14 px-8 text-base shadow-brand">
+                <Button asChild size="lg" className="cta-playful rounded-xl h-14 px-8 text-base">
                   <Link to={registerHref}>
                     {t('Anslut din verkstad gratis')} <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="rounded-full h-14 px-7 border-2">
+                <Button asChild size="lg" variant="outline" className="rounded-xl h-14 px-7">
                   <Link to="/for-cykelverkstader">{t('Läs mer om upplägget')}</Link>
                 </Button>
               </div>
@@ -189,7 +190,7 @@ const WorkshopAdCityPage = () => {
             {steps.map((step, index) => (
               <Reveal key={step.title} delay={index * 0.1}>
                 <li className="relative flex items-start gap-5">
-                  <span className="relative z-10 shrink-0 w-14 h-14 rounded-2xl bg-primary text-primary-foreground font-display text-xl flex items-center justify-center border-2 border-foreground shadow-[3px_3px_0_hsl(var(--ink))]">
+                  <span className="relative z-10 shrink-0 w-14 h-14 rounded-2xl bg-primary text-primary-foreground font-display text-xl flex items-center justify-center border border-primary">
                     {index + 1}
                   </span>
                   <div className="sticker rounded-3xl bg-card p-5 flex-1">
@@ -225,7 +226,7 @@ const WorkshopAdCityPage = () => {
                   </li>
                 ))}
               </ul>
-              <Button asChild size="lg" className="cta-playful bg-accent text-accent-foreground hover:bg-accent/90 rounded-full h-14 px-10 w-full sm:w-auto text-base">
+              <Button asChild size="lg" className="cta-playful rounded-xl bg-card text-card-foreground hover:bg-card/90 h-14 px-10 w-full sm:w-auto text-base">
                 <Link to={registerHref}>
                   {t('Anslut din verkstad i {city}', { city: city.name })} <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>

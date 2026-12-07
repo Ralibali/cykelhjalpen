@@ -43,10 +43,6 @@ const ForVerkstaderPageV4 = () => {
       <CykelNavbar />
       <main>
         <section className="relative overflow-hidden bg-hero-gradient">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-16 right-[-12%] h-72 w-72 rounded-full bg-[hsl(var(--brand-sun))]/20 blur-3xl"
-          />
           <div className="container mx-auto px-4 py-10 md:py-20 max-w-6xl grid lg:grid-cols-[1fr_.9fr] gap-8 md:gap-10 items-center">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-accent/15 text-accent px-3.5 py-1.5 text-sm font-semibold mb-5 md:mb-6">
@@ -54,7 +50,7 @@ const ForVerkstaderPageV4 = () => {
               </span>
               <h1 className="font-display text-[2.35rem] leading-[1.06] md:text-6xl tracking-tight">
                 {copy.h1Lead}{' '}
-                <span className="text-accent italic">{text('utan månadsavgift.', 'with no monthly fee.')}</span>
+                <span className="text-accent">{text('utan månadsavgift.', 'with no monthly fee.')}</span>
               </h1>
               <p className="mt-5 md:mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl">
                 {text(
@@ -62,14 +58,14 @@ const ForVerkstaderPageV4 = () => {
                   'Cykelhjälpen sends relevant customer requests. You decide if and when to submit a quote.',
                 )}
               </p>
-              <div className="mt-6 rounded-[1.4rem] border-2 border-[hsl(var(--ink))] bg-background/80 p-5 max-w-2xl shadow-[3px_3px_0_hsl(var(--ink))]">
+              <div className="mt-6 rounded-2xl border border-border bg-card p-5 max-w-2xl">
                 <p className="font-semibold flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-primary" />
                   {copy.networkTitle}
                 </p>
                 <p className="text-sm text-muted-foreground mt-2">{copy.networkBody}</p>
               </div>
-              <Button asChild size="lg" className="mt-7 md:mt-8 rounded-full h-14 px-8 cta-playful">
+              <Button asChild size="lg" className="mt-7 md:mt-8 rounded-xl h-14 px-8 cta-playful">
                 <Link to={registerHref} onClick={() => trackCta('hero')}>
                   {copy.heroCta} <ArrowRight className="h-4 w-4 ml-2" />
                 </Link>
@@ -91,7 +87,7 @@ const ForVerkstaderPageV4 = () => {
             </div>
 
             <div className="relative pb-2 md:pb-8">
-              <div className="rounded-[2rem] overflow-hidden sticker bg-card">
+              <div className="rounded-2xl overflow-hidden sticker bg-card">
                 <img
                   src={verkstadHero1200}
                   srcSet={`${verkstadHero640} 640w, ${verkstadHero1200} 1200w`}
@@ -101,7 +97,7 @@ const ForVerkstaderPageV4 = () => {
                   className="w-full aspect-[4/3] object-cover"
                 />
               </div>
-              <div className="mt-4 md:mt-0 md:absolute md:-bottom-2 md:left-5 rounded-2xl border-2 border-[hsl(var(--ink))] bg-background p-5 shadow-[4px_4px_0_hsl(var(--ink))] max-w-sm">
+              <div className="mt-4 md:mt-0 md:absolute md:-bottom-2 md:left-5 rounded-2xl border border-border bg-card p-5 max-w-sm">
                 <p className="text-xs text-muted-foreground">{text('När kunden väljer er', 'When the customer chooses you')}</p>
                 <p className="font-display text-3xl">{feeKr} kr</p>
                 <p className="text-xs text-muted-foreground">{text('exkl. moms · efter gratisvinsterna', 'excl. VAT · after the free wins')}</p>
@@ -183,7 +179,7 @@ const ForVerkstaderPageV4 = () => {
                   <Check className="h-3.5 w-3.5" />{text('Kunden väljer inne i Cykelhjälpen', 'The customer chooses inside Cykelhjälpen')}
                 </span>
               </div>
-              <Button asChild size="lg" className="mt-8 rounded-full h-14 px-10 bg-accent text-accent-foreground">
+              <Button asChild size="lg" className="mt-8 rounded-xl h-14 px-10 bg-card text-card-foreground hover:bg-card/90">
                 <Link to={registerHref} onClick={() => trackCta('bottom')}>
                   {copy.bottomCta} <ArrowRight className="h-4 w-4 ml-2" />
                 </Link>

@@ -227,7 +227,7 @@ const WorkshopDashboard = () => {
 
           <div className="space-y-4">
             {awaitingPayment.map((row) => (
-              <div key={row.id} className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+              <div key={row.id} className="rounded-2xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800 p-5">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -244,12 +244,12 @@ const WorkshopDashboard = () => {
                       {row.estimated_time ? ` · ${row.estimated_time}` : ''}
                     </p>
                   </div>
-                  <Button className="rounded-full h-11 px-6" onClick={() => payWinnerFee(row.id)} disabled={payingId === row.id}>
+                  <Button className="rounded-xl h-11 px-6" onClick={() => payWinnerFee(row.id)} disabled={payingId === row.id}>
                     {payingId === row.id ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CreditCard className="h-4 w-4 mr-2" />}
                     {t('Köp lead – {price} kr exkl. moms', { price: feeKr })}
                   </Button>
                 </div>
-                <p className="mt-3 text-xs text-amber-800">
+                <p className="mt-3 text-xs text-amber-800 dark:text-amber-200">
                   {t('Efter betalningen visas kundens namn, telefonnummer, e-postadress och ärende direkt här.')}
                 </p>
               </div>

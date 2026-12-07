@@ -1,0 +1,135 @@
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+}
+
+/* The published Juice homepage supplies the palette for every Cykelhjälpen route. */
+html[data-site="cykelhjalpen"] {
+  --site-font-sans: 'DM Sans', system-ui, sans-serif;
+  --site-font-display: var(--site-font-sans);
+  --site-heading-weight: 700;
+  --site-heading-tracking: -.045em;
+  --radius: 14px;
+
+  --background: 40 14.29% 95.88%;          /* #f6f5f3 */
+  --card: 0 0% 100%;
+  --foreground: 90 12.5% 3.14%;           /* #080907 */
+  --muted-foreground: 135 5.63% 27.84%;   /* #434b45 */
+  --border: 108 4.67% 79.02%;             /* #c8ccc7 */
+  --input: 115 3% 59%;
+  --muted: 120 5% 93%;
+  --secondary: 148.57 38.18% 89.22%;      /* #d9eee3 */
+  --accent: 150.43 49.64% 27.25%;         /* #236846 */
+  --juice-green: 155.05 43.35% 45.69%;    /* #42a77d */
+
+  --primary: var(--foreground);
+  --primary-foreground: var(--card);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--card);
+  --ring: var(--accent);
+
+  --ink: var(--foreground);
+  --sticker-outline: var(--border);
+  --brand-dark: var(--foreground);
+  --brand-cream: var(--background);
+  --brand-blue: var(--primary);
+  --brand-blue-hover: var(--muted-foreground);
+  --brand-indigo: var(--accent);
+  --brand-orange: var(--accent);
+  --brand-orange-hover: var(--primary);
+  --brand-mint: var(--accent);
+  --brand-mint-hover: var(--primary);
+  --brand-coral: var(--juice-green);
+  --brand-sun: var(--secondary);
+  --site-sun: var(--secondary);
+  --brand-teal: var(--accent);
+  --surface-alt: var(--secondary);
+  --surface-2: var(--muted);
+  --surface-3: var(--border);
+  --text-secondary: var(--muted-foreground);
+  --border-strong: var(--input);
+  --shadow-brand: 0 3px 12px hsl(var(--foreground) / .09);
+  --sidebar-background: var(--card);
+  --sidebar-foreground: var(--muted-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --home-paper: hsl(var(--background));
+  --home-card: hsl(var(--card));
+  --home-ink: hsl(var(--foreground));
+  --home-muted: hsl(var(--muted-foreground));
+  --home-line: hsl(var(--border));
+  --home-sage: hsl(var(--secondary));
+  --home-green: hsl(var(--juice-green));
+  --home-deep-green: hsl(var(--accent));
+}
+
+@layer base {
+  .cykel-dark-palette {
+    --background: 144 10.64% 9.22%;       /* #151a17 */
+    --card: 135 10.53% 7.45%;             /* #111512 */
+    --foreground: 90 18.18% 95.69%;       /* #f4f6f2 */
+    --muted-foreground: 127.5 6.9% 77.25%;
+    --border: 130.91 7.19% 30%;
+    --input: 131 6% 52%;
+    --muted: 140 8% 15%;
+    --secondary: 146.09 26.44% 17.06%;    /* #20372a */
+    --accent: 145.95 49.33% 70.59%;       /* #8fd9af */
+  }
+}
+
+html[data-site="cykelhjalpen"].dark {
+  @apply cykel-dark-palette;
+}
+@media (scripting: none) and (prefers-color-scheme: dark) {
+  html[data-site="cykelhjalpen"] {
+    @apply cykel-dark-palette;
+    color-scheme: dark;
+  }
+}
+
+/* Routes shared with the older site still use its own card and button utilities. */
+html[data-site="cykelhjalpen"] .sticker {
+  border-width: 1px;
+  box-shadow: none;
+  transform: none;
+}
+html[data-site="cykelhjalpen"] .sticker:not(.rounded-full) {
+  border-radius: 13px;
+}
+html[data-site="cykelhjalpen"] :is(a,button).sticker:hover {
+  border-color: hsl(var(--input));
+}
+html[data-site="cykelhjalpen"] .cta-playful {
+  border-radius: 12px;
+  box-shadow: none;
+  animation: none;
+  transform: none;
+  will-change: auto;
+}
+html[data-site="cykelhjalpen"] .cta-playful:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+}
+html[data-site="cykelhjalpen"] .cta-playful:hover .cta-icon {
+  animation: none;
+}
+html[data-site="cykelhjalpen"] .bg-hero-gradient {
+  background: hsl(var(--background));
+}
+html[data-site="cykelhjalpen"] .bg-mint-gradient {
+  background: hsl(var(--secondary));
+}
+html[data-site="cykelhjalpen"] .text-brand-gradient {
+  color: hsl(var(--accent));
+  background-image: none;
+}

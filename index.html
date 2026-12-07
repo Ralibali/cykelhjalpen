@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="google-site-verification" content="zkcjQq1SaPpbmrWl2XpYFLev6Qk-jZy-xW2g-67iSDw" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- site-theme-colors -->
     <script>
       if (document.documentElement.dataset.site === 'cykelhjalpen') {
         let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -13,6 +14,15 @@
         } catch { /* Storage can be disabled. Use the system preference. */ }
         document.documentElement.classList.add(dark ? 'dark' : 'light');
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        const themeColors = document.querySelectorAll('meta[name="theme-color"][data-scheme]');
+        const matchToolbarToPage = () => {
+          const active = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+          themeColors.forEach(meta => { meta.media = meta.dataset.scheme === active ? 'all' : 'not all'; });
+        };
+        matchToolbarToPage();
+        new MutationObserver(matchToolbarToPage).observe(document.documentElement, {
+          attributes: true, attributeFilter: ['class']
+        });
       }
     </script>
     <link rel="stylesheet" href="/fonts/fonts.css" />
@@ -47,9 +57,6 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-
-    <meta name="theme-color" content="#F7F1E3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#11181C" media="(prefers-color-scheme: dark)" />
 
     <script type="application/ld+json" id="base-jsonld">
       {

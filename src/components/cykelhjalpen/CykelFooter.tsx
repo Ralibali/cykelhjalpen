@@ -17,7 +17,7 @@ const CykelFooter = ({ homeDesign = false }: { homeDesign?: boolean }) => {
   // /guider finns publikt först när flaggan slås på (G-C1) — länka aldrig till 404.
   const contentSurfaceOn = useV2Flag('v2.seo.content_surface') === true
   return (
-  <footer className="border-t border-border bg-muted/30 mt-24">
+  <footer className="cykel-site-footer border-t border-border bg-card">
     <div className="container mx-auto px-4 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
       <div className="col-span-2 md:col-span-1">
         <CykelLogo />
