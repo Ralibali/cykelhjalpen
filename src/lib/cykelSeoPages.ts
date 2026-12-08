@@ -1,3 +1,4 @@
+import { norrkopingDistrictResource } from './norrkopingDistrictResources'
 import { CYKEL_CITIES, cityLandingPath, slugify, type CykelCity, type CykelCityName } from './cykelCities'
 import { isThinSeoFarmPath } from './seoRobots'
 
@@ -6,6 +7,7 @@ export interface CykelSeoPage {
   enSlug: string
   city: CykelCityName
   district?: string
+  source?: { label: string; href: string }
   h1: string
   title: string
   description: string
@@ -374,22 +376,27 @@ const buildService = (c: CykelCity, svc: ServiceDef, t: Tfn): CykelSeoPage => {
   }
 }
 
-const buildDistrict = (c: CykelCity, district: string, t: Tfn): CykelSeoPage => ({
-  slug: `cykelverkstad-${slugify(district)}-${c.slug}`,
-  enSlug: `bike-shop-${slugify(district)}-${c.slug}`,
-  city: c.name,
-  district,
-  noindex: isThinSeoFarmPage({ slug: `cykelverkstad-${slugify(district)}-${c.slug}` }),
-  h1: copy(t, 'Cykelverkstad i {district}, {city}', 'Bike shop in {district}, {city}', { district, city: c.name }),
-  title: copy(t, 'Cykelverkstad {district} {city} — lokal cykelhjälp', 'Bike shop {district} {city} — local bike repair help', { district, city: c.name }),
-  description: copy(t, 'Behöver du cykelverkstad nära {district}, {city}? Beskriv problemet gratis. Anslutna verkstäder kan svara när de har kapacitet.', 'Need a bike shop near {district}, {city}? Describe the problem for free. Partnered bike shops can reply when they have capacity.', { district, city: c.name }),
-  intro: `${copy(t, 'Bor eller arbetar du i {district}? Ange område eller postnummer i ärendet så kan en verkstad själv bedöma avstånd, möjlig tid och eventuell hämtning.', 'Live or work in {district}? Add your area or postal code so a shop can assess distance, available time and any pickup option itself.', { district })} ${marketStatus(c, t)}`,
-  sections: [
-    section(t, 'Cykelhjälp nära {district}', 'Bike repair near {district}', `${t(c.localIntro)} ${copy(t, 'Cykelhjälpen lovar inte täckning i en viss stadsdel; tillgängligheten avgörs av vilka anslutna verkstäder som är aktiva när ärendet skickas.', 'Cykelhjälpen does not promise coverage in a specific neighborhood; availability depends on which partnered shops are active when the request is sent.')}`, `${t(c.localIntro)} ${copy(t, 'Cykelhjälpen lovar inte täckning i en viss stadsdel; tillgängligheten avgörs av vilka anslutna verkstäder som är aktiva när ärendet skickas.', 'Cykelhjälpen does not promise coverage in a specific neighborhood; availability depends on which partnered shops are active when the request is sent.')}`, { district }),
-    section(t, 'Vanliga jobb att beskriva i ärendet', 'Common jobs to describe in your request', 'Punktering, bromsar, växlar, kedja, däck, hjul, service och elcykelproblem är exempel på jobb du kan beskriva. Bilder och modelluppgifter gör det lättare för verkstaden att bedöma jobbet.', 'Flat tires, brakes, gears, chains, tires, wheels, service and e-bike issues are examples of jobs you can describe. Photos and model details help the shop assess the work.'),
-  ],
-  faq: [responseFaq(c, t), freeFaq(t)],
-})
+const buildDistrict = (c: CykelCity, district: string, t: Tfn): CykelSeoPage => {
+  const resource = c.slug === 'norrkoping' ? norrkopingDistrictResource(district, englishMode(t)) : undefined
+  return {
+    slug: `cykelverkstad-${slugify(district)}-${c.slug}`,
+    enSlug: `bike-shop-${slugify(district)}-${c.slug}`,
+    city: c.name,
+    district,
+    source: resource?.source,
+    noindex: isThinSeoFarmPage({ slug: `cykelverkstad-${slugify(district)}-${c.slug}` }),
+    h1: copy(t, 'Cykelverkstad i {district}, {city}', 'Bike shop in {district}, {city}', { district, city: c.name }),
+    title: copy(t, 'Cykelverkstad {district} {city} — lokal cykelhjälp', 'Bike shop {district} {city} — local bike repair help', { district, city: c.name }),
+    description: copy(t, 'Behöver du cykelverkstad nära {district}, {city}? Beskriv problemet gratis. Anslutna verkstäder kan svara när de har kapacitet.', 'Need a bike shop near {district}, {city}? Describe the problem for free. Partnered bike shops can reply when they have capacity.', { district, city: c.name }),
+    intro: `${copy(t, 'Bor eller arbetar du i {district}? Ange område eller postnummer i ärendet så kan en verkstad själv bedöma avstånd, möjlig tid och eventuell hämtning.', 'Live or work in {district}? Add your area or postal code so a shop can assess distance, available time and any pickup option itself.', { district })} ${marketStatus(c, t)}`,
+    sections: [
+      ...(resource ? [resource.section] : []),
+      section(t, 'Cykelhjälp nära {district}', 'Bike repair near {district}', `${t(c.localIntro)} ${copy(t, 'Cykelhjälpen lovar inte täckning i en viss stadsdel; tillgängligheten avgörs av vilka anslutna verkstäder som är aktiva när ärendet skickas.', 'Cykelhjälpen does not promise coverage in a specific neighborhood; availability depends on which partnered shops are active when the request is sent.')}`, `${t(c.localIntro)} ${copy(t, 'Cykelhjälpen lovar inte täckning i en viss stadsdel; tillgängligheten avgörs av vilka anslutna verkstäder som är aktiva när ärendet skickas.', 'Cykelhjälpen does not promise coverage in a specific neighborhood; availability depends on which partnered shops are active when the request is sent.')}`, { district }),
+      section(t, 'Vanliga jobb att beskriva i ärendet', 'Common jobs to describe in your request', 'Punktering, bromsar, växlar, kedja, däck, hjul, service och elcykelproblem är exempel på jobb du kan beskriva. Bilder och modelluppgifter gör det lättare för verkstaden att bedöma jobbet.', 'Flat tires, brakes, gears, chains, tires, wheels, service and e-bike issues are examples of jobs you can describe. Photos and model details help the shop assess the work.'),
+    ],
+    faq: [responseFaq(c, t), freeFaq(t)],
+  }
+}
 
 /** All transactional service slug stems (e.g. 'punktering') — used by the V2
     content engine for service_categories tagging and service-page linking. */

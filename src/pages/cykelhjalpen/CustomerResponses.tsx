@@ -1,3 +1,4 @@
+import { workshopWebsite } from '@/lib/workshopWebsite'
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
@@ -69,16 +70,6 @@ interface RequestImage {
 }
 
 const POLL_MS = 30_000
-
-const safeWebsite = (website: string | null | undefined) => {
-  if (!website) return null
-  try {
-    const url = new URL(website)
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null
-  } catch {
-    return null
-  }
-}
 
 const CustomerResponses = () => {
   const { token = '' } = useParams()
@@ -515,7 +506,7 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
                 {sortedResponses.map((response, index) => {
                   const email = response.workshop?.email
                   const phone = response.workshop?.phone
-                  const website = safeWebsite(response.workshop?.website)
+                  const website = workshopWebsite(response.workshop?.website)
                   const company = response.workshop?.company_name
                   const isWinner = response.status === 'won'
                   const isLoser = hasWinner && !isWinner
