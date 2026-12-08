@@ -1,3 +1,4 @@
+import { workshopWebsite } from '@/lib/workshopWebsite'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
@@ -77,6 +78,7 @@ const WorkshopProfilePage = () => {
   const title = t('{name} – cykelverkstad i {city} | Cykelhjälpen', { name: workshop.company_name, city: workshop.city })
   const description = workshop.bio_short
     ?? t('{name} är en ansluten cykelverkstad i {city}. Begär en kostnadsfri offert via Cykelhjälpen och jämför pris och tid.', { name: workshop.company_name, city: workshop.city })
+  const website = workshopWebsite(workshop.website)
   const hasRating = workshop.published_review_count > 0 && workshop.avg_rating != null
 
   const jsonLd = {
@@ -87,7 +89,7 @@ const WorkshopProfilePage = () => {
         '@id': `${canonical}#business`,
         name: workshop.company_name,
         url: canonical,
-        ...(workshop.website ? { sameAs: [workshop.website] } : {}),
+        ...(website ? { sameAs: [website] } : {}),
         ...(workshop.logo_url ? { image: workshop.logo_url, logo: workshop.logo_url } : {}),
         ...(workshop.bio_short ? { description: workshop.bio_short } : {}),
         areaServed: [{ '@type': 'City', name: workshop.city }, ...(workshop.areas_served ?? []).map((area) => ({ '@type': 'Place', name: area }))],
@@ -172,9 +174,9 @@ const WorkshopProfilePage = () => {
                       {t('Begär offert via Cykelhjälpen')} <ArrowRight className="h-4 w-4 ml-2" />
                     </Link>
                   </Button>
-                  {workshop.website && (
+                  {website && (
                     <Button asChild variant="outline" size="lg">
-                      <a href={workshop.website} target="_blank" rel="noopener noreferrer">{t('Verkstadens webbplats')}</a>
+                      <a href={website} target="_blank" rel="ugc noopener noreferrer">{t('Verkstadens webbplats')}</a>
                     </Button>
                   )}
                 </div>

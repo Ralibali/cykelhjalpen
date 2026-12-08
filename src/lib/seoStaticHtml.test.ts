@@ -22,6 +22,21 @@ const count = (html: string, pattern: RegExp) => (html.match(pattern) || []).len
 describe('renderStaticHtml – head-hygien (inga dubletter)', () => {
   const sampled = ['/', '/cykelverkstad-linkoping', '/en/bike-repair-linkoping', '/punktering-lund', '/for-verkstader']
 
+  it.each([
+    ['centrum', 'Skepparegatan 50', 'cykelframjandet.se'],
+    ['hageby', 'Albrektsvägen 75', 'ljuracykel.se'],
+    ['kneippen', 'Skarphagens Cykel', 'www.skarphagenscykel.se'],
+    ['vilbergen', 'Blå porten', 'www.1177.se'],
+    ['ingelsta', 'Koppargatan 6', 'www.norrkopings-cykel.se'],
+  ])('ger cyklister i %s en lokal resurs på båda språken', (district, detail, host) => {
+    for (const prefix of ['/cykelverkstad-', '/en/bike-shop-']) {
+      const route = routeFor(prefix + district + '-norrkoping')
+      const page = new DOMParser().parseFromString(renderStaticHtml(template, route), 'text/html')
+      expect(page.querySelector('main')?.textContent).toContain(detail)
+      expect(page.querySelector('main a[href^="https://' + host + '/"]')).not.toBeNull()
+    }
+  })
+
   for (const path of sampled) {
     it(`${path}: exakt en title, robots, description och canonical`, () => {
       const html = renderStaticHtml(template, routeFor(path), 'cykelhjalpen')
