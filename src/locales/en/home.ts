@@ -27,11 +27,11 @@ export const EN_HOME: Record<string, string> = {
 
   // CykelHomeTrust
   'Vad kostar det för verkstaden att lämna offert?': 'What does it cost the bike shop to submit a quote?',
-  'Ingenting. Det är helt gratis att svara på ett ärende. Verkstaden betalar {fee} kronor exklusive moms först när du väljer deras offert som vinnare – vinner de inte kostar det inget.':
-    'Nothing. Responding to a request is completely free. The shop pays {fee} SEK excl. VAT only when you pick their quote as the winner — if they do not win, it costs them nothing.',
+  'Det är gratis att lämna offert. Verkstadens två första vunna uppdrag är gratis. Därefter kostar ett vunnet uppdrag {fee} kr exklusive moms när cyklisten väljer verkstadens offert.':
+    'Sending a quote is free. The first two jobs a shop wins are free. After that, the shop pays SEK {fee} excluding VAT when a cyclist chooses its quote.',
   'Vad händer när jag väljer en vinnare?': 'What happens when I pick a winner?',
-  'Du väljer den offert du gillar bäst. Då får du verkstadens kontaktuppgifter och verkstaden får ditt ärende – först i det läget dras avgiften från verkstaden. Du betalar fortfarande ingenting till Cykelhjälpen.':
-    'You pick the quote you like best. You then get the shop\u2019s contact details and the shop gets your request — only at that point is the fee charged to the shop. You still pay nothing to Cykelhj\u00e4lpen.',
+  'Du får kontaktuppgifterna till verkstaden du väljer. Ni kommer överens om när arbetet ska göras. Det kostar dig ingenting att välja en offert via Cykelhjälpen.':
+    'You receive the contact details of the shop you choose and arrange a time for the repair together. Choosing a quote through Cykelhjälpen is free for you.',
   'Hur många svar kan jag få?': 'How many responses can I get?',
   'Upp till tre verkstäder kan skicka prisförslag på samma ärende. När tre svar kommit in stängs ärendet för fler svar, så att du får ett tydligt urval att jämföra utan att behöva sålla bland tiotals offerter.':
     'Up to three bike shops can send quotes for the same request. Once three responses have arrived, the request closes for further answers, so you get a clear set to compare instead of sifting through dozens of quotes.',

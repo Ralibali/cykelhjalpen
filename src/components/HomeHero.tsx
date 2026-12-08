@@ -38,8 +38,8 @@ export function HomeHero({ lang = 'sv', onStart, onQuickStart }: LanguageProps &
       <div className="home-container">
         <h1 id="home-title">{text('Cykelhjälp', 'Bike repairs')}{' '}<br />{text('nära dig.', 'near you.')}</h1>
         <p className="home-hero-intro">{text(
-          'Beskriv felet en gång. Lokala verkstäder som kan ta jobbet svarar med pris och tid. Du behöver inget konto.',
-          'Describe the problem once. Local bike shops that can take the job reply with a price and a time. No account needed.',
+          'Med Cykelhjälpen kan du som cyklist jämföra pris och tid hos lokala cykelverkstäder. Beskriv felet gratis utan konto. Upp till tre verkstäder kan svara.',
+          'Cykelhjälpen helps cyclists compare repair prices and availability at local bike shops. Describe the problem for free without an account. Up to three shops can reply.',
         )}</p>
         <form className="home-start" method="get" action={action} onSubmit={submit}>
           <label className="home-city-select">

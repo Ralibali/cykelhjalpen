@@ -23,8 +23,8 @@ export const EN_SEO: Record<string, string> = {
     'Campus Norrköping, the central station and the compact neighborhoods make cycling a natural way to get around.',
   'Uppsala är en av Sveriges största cykel- och studentstäder, där många är beroende av en fungerande vardagscykel.':
     'Uppsala is one of Sweden\u2019s biggest cycling and student cities, where many people rely on a working everyday bike.',
-  'Lunds kompakta centrum och stora studentliv gör cykeln central för resor mellan bostad, universitet och station.':
-    'Lund\u2019s compact center and big student life make cycling central to getting between home, university and the station.',
+  'Skriv var du kan lämna cykeln i Lund, till exempel nära stationen eller på Norra Fäladen. Behöver du hämtning från Delphi eller Vildanden, ange området så att verkstaden kan bedöma pris och tid.':
+    'Say where in Lund you can drop the bike off, for example near the station or in Norra Fäladen. If you need pickup from Delphi or Vildanden, give the area so the shop can estimate a price and time.',
 
   // localIntro helper
   'Behöver du {what} i {city}? {localIntro} Cykelhjälpen kopplar dig till lokala, anslutna cykelverkstäder som täcker bland annat {areas}. Skicka ett kostnadsfritt ärende — du får upp till tre prisförslag inom ett dygn.':

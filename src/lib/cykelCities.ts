@@ -32,7 +32,7 @@ export const CYKEL_CITIES = [
     slug: 'lund',
     exampleArea: 'Delphi, Vildanden eller Klostergården',
     areas: 'Delphi, Vildanden, Klostergården, Norra Fäladen och Centrum',
-    localIntro: 'Lunds kompakta centrum och stora studentliv gör cykeln central för resor mellan bostad, universitet och station.',
+    localIntro: 'Skriv var du kan lämna cykeln i Lund, till exempel nära stationen eller på Norra Fäladen. Behöver du hämtning från Delphi eller Vildanden, ange området så att verkstaden kan bedöma pris och tid.',
     districts: ['Delphi', 'Vildanden', 'Klostergården', 'Norra Fäladen', 'Centrum'],
   },
 ] as const
