@@ -9,7 +9,8 @@ import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
 import { Button } from '@/components/ui/button'
 import { cityGuidePages } from '@/lib/cykelSeoPages'
 import { buildCykelSeoPages, seoPagePath, type CykelSeoPage as CykelSeoPageType } from '@/lib/cykelSeoPagesNeutral'
-import { cityLandingPath, cityQuery, getCykelCity, type CykelCityName } from '@/lib/cykelCities'
+import { cityLandingPath, getCykelCity, type CykelCityName } from '@/lib/cykelCities'
+import { localRepairRequestPath, localRepairServiceSchema } from '@/lib/localRepairRequest'
 import { getRobotsDirectiveForPath } from '@/lib/seoRobots'
 import { cityDirectoryPath, useDirectoryGate } from '@/lib/v2/directory'
 import { cykelPageOgImage } from '@/lib/cykelOg'
@@ -212,7 +213,7 @@ const CykelSeoPageV5 = () => {
   const isElspark = page.slug.startsWith('elsparkcykel-reparation-')
   const cityImage = getCityImage(city)
   const bannerImage = isElspark ? { large: elsparkBanner1200, small: elsparkBanner640, alt: text('Elsparkcykel på reparationsstativ i en cykelverkstad', 'E-scooter on a repair stand in a bike shop') } : cityImage
-  const requestHref = lang === 'en' ? `/submit-request?stad=${citySlug}` : cityQuery(city)
+  const requestHref = localRepairRequestPath(page, lang === 'en' ? '/submit-request' : '/skicka-arende')
   // V2 S4: internlänk till verkstadskatalogen bara när G-D1-grinden passerar
   // (flagga på + min antal opt-in-verkstäder + admin directory_indexable).
   const showDirectoryLink = lang === 'sv' && directoryGate.indexable
@@ -224,7 +225,7 @@ const CykelSeoPageV5 = () => {
 
   const jsonLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: page.title, headline: page.h1, description: seoDescription, inLanguage: lang === 'en' ? 'en' : 'sv-SE', isPartOf: { '@id': 'https://cykelhjalpen.se/#website' } },
-    { '@type': 'Service', '@id': `${canonical}#service`, name: page.h1, serviceType: text('Cykelreparation och cykelservice', 'Bike repair and bike service'), provider: { '@id': 'https://cykelhjalpen.se/#organization' }, areaServed: { '@type': 'City', name: city }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'SEK', description: text('Kostnadsfri förfrågan för cyklister', 'Free request for cyclists') } },
+    localRepairServiceSchema(canonical, city, lang),
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Cykelhjälpen', item: homeUrl }, { '@type': 'ListItem', position: 2, name: text(`Cykelverkstad ${city}`, `Bike repair ${city}`), item: cityHubUrl }, { '@type': 'ListItem', position: 3, name: page.h1, item: canonical }] },
     { '@type': 'FAQPage', mainEntity: page.faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
   ] }
