@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BikeRequestWizard from '@/pages/cykelhjalpen/BikeRequestWizard'
+import CykelSeoPage from '@/pages/cykelhjalpen/CykelSeoPageV5'
 import { saveRequestDraft, readRequestDraft } from '@/lib/bikeRequestDraft'
 import { makeDefaultBikeRequest } from '@/lib/bikeRequestForm'
 
@@ -16,6 +17,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('sonner', () => ({ toast: mock.toast }))
 vi.mock('@/hooks/usePageTracking', () => ({ trackClick: vi.fn() }))
 vi.mock('@/lib/v2/flags', () => ({ isV2FlagOn: async () => false }))
+vi.mock('@/lib/v2/directory', () => ({ useDirectoryGate: () => ({ indexable: false }), cityDirectoryPath: () => '/verkstader' }))
 vi.mock('@/components/cykelhjalpen/CykelNavbar', () => ({ default: () => null }))
 vi.mock('@/components/cykelhjalpen/CykelFooter', () => ({ default: () => null }))
 vi.mock('@/components/cykelhjalpen/Turnstile', () => ({
@@ -27,6 +29,7 @@ const mount = (url: string, nextUrl?: string) => render(
     <HelmetProvider><MemoryRouter initialEntries={[url]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       {nextUrl && <Link to={nextUrl}>Byt stadslänk</Link>}
       <Routes>
+        <Route path="/elcykel-reparation-linkoping" element={<CykelSeoPage />} />
         <Route path="/skicka-arende" element={<BikeRequestWizard />} />
         <Route path="/mitt-arende/test-view" element={<h1>Mitt mottagna ärende</h1>} />
       </Routes>
@@ -44,6 +47,19 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); sessionStorage.clear(); localStorage.clear() })
 
 describe('cyclist request journey', () => {
+  it('carries the local service page context into an editable request', async () => {
+    mount('/elcykel-reparation-linkoping')
+    fireEvent.click(screen.getByRole('link', { name: 'Få prisförslag gratis' }))
+    expect(await screen.findByLabelText('Beskriv problemet')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Elcykel-problem' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Bromsar' }))
+    expect(screen.getByRole('button', { name: 'Bromsar' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.change(screen.getByLabelText('Beskriv problemet'), { target: { value: 'Frambromsen tar för dåligt.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Fortsätt' }))
+    expect(screen.getByLabelText('Vilken stad finns cykeln i?')).toHaveValue('Linköping')
+    expect(mock.invoke.mock.calls.some(([name]) => name === 'submit-bike-request')).toBe(false)
+  })
+
   it('opens the receipt and clears the draft before an image upload settles', async () => {
     let rejectUpload!: (reason: Error) => void
     const pendingUpload = new Promise((_, reject) => { rejectUpload = reject })

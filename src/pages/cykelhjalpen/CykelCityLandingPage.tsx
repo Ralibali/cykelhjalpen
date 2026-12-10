@@ -15,6 +15,7 @@ import { getV2CityConfig } from '@/lib/v2/cities'
 import { isV2FlagOn } from '@/lib/v2/flags'
 import { v2CityStateNotice } from '@/lib/v2/cityMessaging'
 import { trackClick } from '@/hooks/usePageTracking'
+import { localRepairServiceSchema } from '@/lib/localRepairRequest'
 import { useT, useLanguage } from '@/lib/i18n'
 
 const CykelCityLandingPage = ({ city }: { city: CykelCityName }) => {
@@ -57,15 +58,7 @@ const CykelCityLandingPage = ({ city }: { city: CykelCityName }) => {
         inLanguage: 'sv-SE',
         isPartOf: { '@id': 'https://cykelhjalpen.se/#website' },
       },
-      {
-        '@type': 'Service',
-        '@id': `${canonical}#service`,
-        name: t('Jämför cykelverkstäder i {city}', { city }),
-        serviceType: t('Förmedling av cykelreparation och cykelservice'),
-        areaServed: { '@type': 'City', name: city },
-        provider: { '@id': 'https://cykelhjalpen.se/#organization' },
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'SEK', description: t('Kostnadsfri offertförfrågan för cyklister') },
-      },
+      localRepairServiceSchema(canonical, city, lang),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [

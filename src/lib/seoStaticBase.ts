@@ -5,6 +5,7 @@ import { cykelOgImagePath, cykelPageOgImage } from './cykelOg'
 import { shouldNoindexPath } from './seoRobots'
 import { EN } from '../locales/en'
 import { interpolate } from './interpolate'
+import { localRepairRequestPath, localRepairServiceSchema } from './localRepairRequest'
 import type { SiteHost } from './hostConfig'
 
 /** English rendering of every generated local SEO page. */
@@ -27,6 +28,7 @@ export interface StaticSeoRoute {
   lastmod?: string
   noindex?: boolean
   city?: string
+  requestHref?: string
   links?: { label: string; href: string }[]
   sections?: { h2: string; body: string }[]
   faq?: { q: string; a: string }[]
@@ -160,6 +162,7 @@ const cykelIndexableRoutes = (): StaticSeoRoute[] => [
       description: trunc(page.description),
       h1: page.h1,
       city: page.city,
+      requestHref: localRepairRequestPath(page),
       priority: page.variant === 'price-stats' ? 0.9 : 0.78,
       changefreq: page.variant === 'price-stats' ? 'weekly' : 'monthly',
       noindex: page.noindex,
@@ -168,7 +171,7 @@ const cykelIndexableRoutes = (): StaticSeoRoute[] => [
       ogImage: cykelPageOgImage(page),
       links: [
         ...(page.source ? [page.source] : []),
-        { label: `Skicka cykelärende i ${page.city}`, href: `/skicka-arende?stad=${encodeURIComponent(page.city)}` },
+        { label: `Skicka cykelärende i ${page.city}`, href: localRepairRequestPath(page) },
         { label: `Cykelverkstad i ${page.city}`, href: cityPath },
         ...cityLinks.filter((link) => link.href !== cityPath),
       ],
@@ -265,6 +268,7 @@ const englishRoutes = (): StaticSeoRoute[] => [
       description: trunc(page.description),
       h1: page.h1,
       city: page.city,
+      requestHref: localRepairRequestPath(page, '/en/submit-request'),
       noindex: page.noindex,
       priority: page.enSlug === `bike-repair-${citySlug}` ? 0.85 : page.variant === 'price-stats' ? 0.8 : 0.7,
       changefreq: page.variant === 'price-stats' ? 'weekly' as const : 'monthly' as const,
@@ -273,7 +277,7 @@ const englishRoutes = (): StaticSeoRoute[] => [
       ogImage: cykelPageOgImage(page),
       links: [
         ...(page.source ? [page.source] : []),
-        { label: `Get free quotes in ${page.city}`, href: `/en/submit-request?stad=${citySlug}` },
+        { label: `Get free quotes in ${page.city}`, href: localRepairRequestPath(page, '/en/submit-request') },
         ...(`/en/${page.enSlug}` === cityHub ? [] : [{ label: `Bike repair in ${page.city}`, href: cityHub }]),
         ...(seoPageHref(page, 'en') === cityHub
           ? cityGuidePages(EN_CYKEL_SEO_PAGES, page.city).map((guide) => ({
@@ -524,7 +528,9 @@ const jsonLd = (host: SiteHost, route: StaticSeoRoute) => {
     { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: route.title, headline: route.h1, description: route.description, isPartOf: { '@id': `${siteUrl}/#website` }, inLanguage: pageLang },
   ]
 
-  if (host === 'cykelhjalpen') {
+  if (host === 'cykelhjalpen' && route.city) {
+    graph.push(localRepairServiceSchema(url, route.city, route.lang))
+  } else if (host === 'cykelhjalpen') {
     graph.push({
       '@type': 'Service',
       '@id': `${url}#service`,
@@ -611,13 +617,13 @@ const head = (host: SiteHost, route: StaticSeoRoute) => {
 
 const body = (route: StaticSeoRoute) => {
   if (route.lang === 'en') return englishBody(route)
-  const primaryHref = route.path === '/for-cykelverkstader'
+  const primaryHref = route.requestHref ?? (route.path === '/for-cykelverkstader'
     ? '/registrera/verkstad'
     : route.city
       ? `/skicka-arende?stad=${encodeURIComponent(route.city)}`
-      : '/skicka-arende'
+      : '/skicka-arende')
   const primaryLabel = route.path === '/for-cykelverkstader' ? 'Registrera verkstaden gratis' : 'Få prisförslag gratis'
-  return `<main id="static-seo-content" data-static-route="${esc(route.path)}"><nav><a href="/">Cykelhjälpen</a></nav><article><h1>${esc(route.h1)}</h1><p>${esc(route.description)}</p><p><a href="${primaryHref}">${primaryLabel}</a></p>${
+  return `<main id="static-seo-content" data-static-route="${esc(route.path)}"><nav><a href="/">Cykelhjälpen</a></nav><article><h1>${esc(route.h1)}</h1><p>${esc(route.description)}</p><p><a href="${esc(primaryHref)}">${primaryLabel}</a></p>${
     route.sections?.map((section) => `<section><h2>${esc(section.h2)}</h2><p>${esc(section.body)}</p></section>`).join('') || ''
   }${
     route.links?.length ? `<section><h2>Relaterade sidor</h2><ul>${route.links.map((link) => `<li><a href="${esc(link.href)}">${esc(link.label)}</a></li>`).join('')}</ul></section>` : ''
@@ -627,13 +633,13 @@ const body = (route: StaticSeoRoute) => {
 }
 
 const englishBody = (route: StaticSeoRoute) => {
-  const primaryHref = route.path === '/en/for-bike-shops'
+  const primaryHref = route.requestHref ?? (route.path === '/en/for-bike-shops'
     ? '/registrera/verkstad'
     : route.city
       ? `/en/submit-request?stad=${encodeURIComponent(route.city)}`
-      : '/en/submit-request'
+      : '/en/submit-request')
   const primaryLabel = route.path === '/en/for-bike-shops' ? 'Register your bike shop for free' : 'Get free quotes'
-  return `<main id="static-seo-content" data-static-route="${esc(route.path)}" lang="en"><nav><a href="/en">Cykelhjälpen</a></nav><article><h1>${esc(route.h1)}</h1><p>${esc(route.description)}</p><p><a href="${primaryHref}">${primaryLabel}</a></p>${
+  return `<main id="static-seo-content" data-static-route="${esc(route.path)}" lang="en"><nav><a href="/en">Cykelhjälpen</a></nav><article><h1>${esc(route.h1)}</h1><p>${esc(route.description)}</p><p><a href="${esc(primaryHref)}">${primaryLabel}</a></p>${
     route.sections?.map((section) => `<section><h2>${esc(section.h2)}</h2><p>${esc(section.body)}</p></section>`).join('') || ''
   }${
     route.links?.length ? `<section><h2>Related pages</h2><ul>${route.links.map((link) => `<li><a href="${esc(link.href)}">${esc(link.label)}</a></li>`).join('')}</ul></section>` : ''

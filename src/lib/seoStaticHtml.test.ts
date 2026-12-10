@@ -63,6 +63,35 @@ describe('renderStaticHtml – head-hygien (inga dubletter)', () => {
   })
 })
 
+describe('local repair request context', () => {
+  it.each([
+    ['/punktering-linkoping', '/skicka-arende', 'linkoping', 'Punktering / däckbyte', null],
+    ['/en/puncture-repair-linkoping', '/en/submit-request', 'linkoping', 'Punktering / däckbyte', null],
+    ['/bromsservice-norrkoping', '/skicka-arende', 'norrkoping', 'Bromsar', null],
+    ['/en/electric-bike-repair-linkoping', '/en/submit-request', 'linkoping', 'Elcykel-problem', 'Elcykel'],
+    ['/elsparkcykel-reparation-linkoping', '/skicka-arende', 'linkoping', null, 'Elsparkcykel'],
+    ['/cykelverkstad-ryd-linkoping', '/skicka-arende', 'linkoping', null, null],
+  ])('%s keeps only known details in its primary request link', (path, requestPath, city, problem, bike) => {
+    const page = new DOMParser().parseFromString(renderStaticHtml(template, routeFor(path)), 'text/html')
+    const link = page.querySelector<HTMLAnchorElement>('article > p > a')!
+    const url = new URL(link.getAttribute('href')!, 'https://cykelhjalpen.se')
+    expect(url.pathname).toBe(requestPath)
+    expect(url.searchParams.get('stad')).toBe(city)
+    expect(url.searchParams.get('problem')).toBe(problem)
+    expect(url.searchParams.get('cykel')).toBe(bike)
+  })
+
+  it.each(['/bromsservice-linkoping', '/en/brake-service-linkoping'])('%s describes a free request with a separate repair price', (path) => {
+    const page = new DOMParser().parseFromString(renderStaticHtml(template, routeFor(path)), 'text/html')
+    const graph = JSON.parse(page.querySelector('#static-seo-jsonld')!.textContent!)['@graph']
+    const service = graph.find((entry: { '@type': string }) => entry['@type'] === 'Service')
+    expect(service.name).toMatch(/Jämför prisförslag|Compare bike repair quotes/)
+    expect(service.offers.name).toMatch(/offertförfrågan|quote request/)
+    expect(service.offers.description).toMatch(/separat pris|own price/)
+    expect(service.offers.price).toBe('0')
+  })
+})
+
 describe('OG-bilder – dedikerade bilder per route', () => {
   it('stadshubben Linköping använder sin dedikerade bild, inte hem.jpg', () => {
     const html = renderStaticHtml(template, routeFor('/cykelverkstad-linkoping'), 'cykelhjalpen')

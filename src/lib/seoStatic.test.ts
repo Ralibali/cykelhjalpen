@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { CYKEL_SEO_PAGES, isThinSeoFarmPage, seoPageHref } from './cykelSeoPages'
-import { CYKEL_CITIES, cityLandingPath } from './cykelCities'
+import { CYKEL_CITIES, cityLandingPath, resolveCykelCityParam } from './cykelCities'
 import { generateSitemapIndexXml, generateSitemapXml, getAllStaticSeoRoutes, getIndexableSeoRoutes, getNoindexSeoRoutes, renderStaticHtml } from './seoStatic'
 
 // Slugs som redan är indexerade i Google — får ALDRIG ändras.
@@ -121,11 +121,12 @@ describe('Cykelhjälpen SEO-konfiguration', () => {
       expect(Boolean(route?.noindex), `fel noindex på ${path}`).toBe(Boolean(page.noindex))
 
       if (!cityHubPaths.has(path)) {
+        const requestLink = route?.links?.find(link => link.label === `Skicka cykelärende i ${page.city}`)
+        expect(requestLink).toBeDefined()
+        const requestUrl = new URL(requestLink!.href, 'https://cykelhjalpen.se')
+        expect(requestUrl.pathname).toBe('/skicka-arende')
+        expect(resolveCykelCityParam(requestUrl.searchParams.get('stad'))).toBe(page.city)
         expect(route?.links).toEqual(expect.arrayContaining([
-          {
-            label: `Skicka cykelärende i ${page.city}`,
-            href: `/skicka-arende?stad=${encodeURIComponent(page.city)}`,
-          },
           {
             label: `Cykelverkstad i ${page.city}`,
             href: cityLandingPath(page.city),
