@@ -1,4 +1,5 @@
 import { linkopingRepairExample } from './linkopingRepairExample'
+import { lundRepairGuide } from './cykelSeoPages'
 import * as base from './seoStaticBase'
 import type { StaticSeoRoute, SitemapSection } from './seoStaticBase'
 import type { SiteHost } from './hostConfig'
@@ -93,18 +94,19 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
     const city = CYKEL_CITIES.find((item) => item.name === route.city)
     if (city && route.path === cityLandingPath(city.name)) {
       const example = linkopingRepairExample
-      const linkopingGuideLink = city.name === 'Linköping'
+      const localGuideLinks = city.name === 'Linköping'
         ? [{ label: 'Mall: så beskriver du cykelfelet', href: '/blogg/beskriv-cykelfel-verkstad-mall' }, { label: example.label, href: example.href }]
-        : []
+        : city.name === 'Lund' ? [lundRepairGuide.link] : []
       return {
         ...route,
         sections: [
           { h2: `Cykelhjälp i ${city.name}`, body: `${city.localIntro} Ange område eller postnummer så kan verkstaden själv bedöma avstånd och möjlig tid.` },
           { h2: 'Aktuell tillgänglighet', body: marketText(city.name) },
           ...(city.name === 'Linköping' ? [{ h2: example.heading, body: example.body + ' ' + example.pickup }] : []),
+          ...(city.name === 'Lund' ? [{ h2: lundRepairGuide.heading, body: lundRepairGuide.body }] : []),
           { h2: 'Vanliga cykeljobb', body: 'Punktering, däck, bromsar, växlar, kedja, hjul, service och elcykelproblem är exempel på jobb du kan beskriva.' },
         ],
-        links: [...(route.links || []).filter((link) => !linkopingGuideLink.some((extra) => extra.href === link.href)), ...linkopingGuideLink],
+        links: [...(route.links || []).filter((link) => !localGuideLinks.some((extra) => extra.href === link.href)), ...localGuideLinks],
       }
     }
   }
