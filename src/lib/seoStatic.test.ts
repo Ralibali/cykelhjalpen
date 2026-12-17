@@ -304,7 +304,7 @@ describe('Cykelhjälpen SEO-konfiguration', () => {
     expect(JSON.stringify(workshop?.sections)).not.toMatch(/jojoscykel|hundratals|lovable\.app|vercel\.app/i)
   })
 
-  it('ger Norrköping en ärlig first-byte-titel utan att ändra brödtext eller Linköping', () => {
+  it('visar samma prisfråga och kedjeguide för Norrköping i HTML och klient utan att lova svar', () => {
     const routes = getAllStaticSeoRoutes('cykelhjalpen')
     const norrkoping = routes.find((route) => route.path === '/cykelverkstad-norrkoping')
     const linkoping = routes.find((route) => route.path === '/cykelverkstad-linkoping')
@@ -313,7 +313,7 @@ describe('Cykelhjälpen SEO-konfiguration', () => {
     expect(norrkoping, 'saknar Norrköping-hub').toBeDefined()
     expect(linkoping, 'saknar Linköping-hub').toBeDefined()
 
-    expect(norrkoping?.title).toBe('Cykelverkstad Norrköping – tillgänglighet beror på aktiva partners')
+    expect(norrkoping?.title).toBe('Cykelverkstad i Norrköping – fråga om pris och tid')
     expect(norrkoping?.title.toLowerCase()).not.toMatch(/^(jämför|prisförslag)/)
     expect(norrkoping?.title).not.toMatch(/jämför|prisförslag/i)
     expect(norrkoping?.title).not.toMatch(/\d+\s+(verkstad|verkstäder|partners?)/i)
@@ -335,7 +335,18 @@ describe('Cykelhjälpen SEO-konfiguration', () => {
         h2: 'Vanliga cykeljobb',
         body: 'Punktering, däck, bromsar, växlar, kedja, hjul, service och elcykelproblem är exempel på jobb du kan beskriva.',
       },
+      {
+        h2: 'Så kan du fråga om pris och tid i Norrköping',
+        body: expect.stringContaining('vad kostar felsökningen?'),
+      },
     ])
+
+    const client = CYKEL_SEO_PAGES.find((page) => page.slug === 'cykelverkstad-norrkoping')
+    const guide = '/blogg/kedjan-hoppar-nar-du-trampar'
+    expect(client?.source?.href).toBe(guide)
+    expect(client?.sections).toContainEqual(norrkoping?.sections?.[3])
+    expect(norrkopingEn?.links?.some((link) => link.href === guide)).toBe(false)
+    expect(linkoping?.links?.some((link) => link.href === guide)).toBe(false)
 
     expect(linkoping?.title).toBe('Cykelverkstad Linköping – jämför lokala prisförslag')
     expect(linkoping?.links).toEqual(expect.arrayContaining([
@@ -349,9 +360,11 @@ describe('Cykelhjälpen SEO-konfiguration', () => {
     const linkopingHtml = renderStaticHtml(template, linkoping!, 'cykelhjalpen')
     expect(linkopingHtml).toContain('href="/blogg/beskriv-cykelfel-verkstad-mall"')
     expect(html).not.toContain('href="/blogg/beskriv-cykelfel-verkstad-mall"')
-    expect(html).toMatch(/<title>Cykelverkstad Norrköping – tillgänglighet beror på aktiva partners<\/title>/)
+    expect(html.split(`href="${guide}"`)).toHaveLength(2)
+    expect(html).toContain('vad kostar felsökningen?')
+    expect(html).toMatch(/<title>Cykelverkstad i Norrköping – fråga om pris och tid<\/title>/)
     // Allow Helmet handoff attrs such as data-rh="true" between content and />.
-    expect(html).toMatch(/<meta property="og:title" content="Cykelverkstad Norrköping – tillgänglighet beror på aktiva partners"[^>]*\/>/)
+    expect(html).toMatch(/<meta property="og:title" content="Cykelverkstad i Norrköping – fråga om pris och tid"[^>]*\/>/)
     expect(html).not.toMatch(/<title>[^<]*(jämför|prisförslag)/i)
     expect(html).toContain('Anslutna verkstäder kan svara med pris och möjlig tid när de har kapacitet.')
   })

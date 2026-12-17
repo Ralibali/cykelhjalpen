@@ -1,3 +1,4 @@
+import { norrkopingRepairExample } from './cykelSeoPages'
 import { linkopingRepairExample } from './linkopingRepairExample'
 import * as base from './seoStaticBase'
 import type { StaticSeoRoute, SitemapSection } from './seoStaticBase'
@@ -93,9 +94,10 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
     const city = CYKEL_CITIES.find((item) => item.name === route.city)
     if (city && route.path === cityLandingPath(city.name)) {
       const example = linkopingRepairExample
-      const linkopingGuideLink = city.name === 'Linköping'
+      const localExample = city.name === 'Norrköping' ? norrkopingRepairExample : undefined
+      const guideLinks = city.name === 'Linköping'
         ? [{ label: 'Mall: så beskriver du cykelfelet', href: '/blogg/beskriv-cykelfel-verkstad-mall' }, { label: example.label, href: example.href }]
-        : []
+        : localExample ? [localExample.source] : []
       return {
         ...route,
         sections: [
@@ -103,8 +105,9 @@ const polish = (route: StaticSeoRoute, host: SiteHost): StaticSeoRoute => {
           { h2: 'Aktuell tillgänglighet', body: marketText(city.name) },
           ...(city.name === 'Linköping' ? [{ h2: example.heading, body: example.body + ' ' + example.pickup }] : []),
           { h2: 'Vanliga cykeljobb', body: 'Punktering, däck, bromsar, växlar, kedja, hjul, service och elcykelproblem är exempel på jobb du kan beskriva.' },
+          ...(localExample ? [localExample.section] : []),
         ],
-        links: [...(route.links || []).filter((link) => !linkopingGuideLink.some((extra) => extra.href === link.href)), ...linkopingGuideLink],
+        links: [...(route.links || []).filter((link) => !guideLinks.some((extra) => extra.href === link.href)), ...guideLinks],
       }
     }
   }
