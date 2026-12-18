@@ -34,6 +34,7 @@ import { CustomerTerms } from '@/components/legal/CustomerTerms'
 import Turnstile from './Turnstile'
 import { SERVICE_CITIES, getCykelCity, isCykelCity } from '@/lib/cykelCities'
 import { BIKE_TYPES, REPAIR_CATEGORIES, URGENCY_OPTIONS, type BikeRequestFormState } from '@/lib/bikeRequestForm'
+import { appendQuoteDetail, bikeQuoteHelp } from '@/lib/bikeQuoteHelp'
 import { useT } from '@/lib/i18n'
 
 export const BIKE_TYPE_ICONS: Record<string, LucideIcon> = {
@@ -207,6 +208,7 @@ const BikeRequestStepContent = ({
   }
 
   if (step === 1) {
+    const help = bikeQuoteHelp(form.description, form.repair_category, t)
     return (
       <motion.div key="step-1" {...stepTransition} className="space-y-6">
         <div className="space-y-4">
@@ -255,13 +257,12 @@ const BikeRequestStepContent = ({
               <button
                 key={symptom}
                 type="button"
+                disabled={form.description.includes(symptom) || appendQuoteDetail(form.description, symptom + '.') === null}
                 onClick={() => {
-                  if (!form.description.includes(symptom)) {
-                    const needsSpace = form.description.length > 0 && !form.description.endsWith(' ') && !form.description.endsWith('\n')
-                    update('description', `${form.description}${needsSpace ? ' ' : ''}${symptom}. `)
-                  }
+                  const next = appendQuoteDetail(form.description, symptom + '.')
+                  if (next !== null) update('description', next)
                 }}
-                className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium transition hover:border-foreground hover:bg-muted"
+                className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium transition hover:border-foreground hover:bg-muted disabled:opacity-50"
               >
                 + {symptom}
               </button>
@@ -283,6 +284,37 @@ const BikeRequestStepContent = ({
             </span>
             <span>{form.description.length}/2000</span>
           </div>
+          {help && (
+            <div className="space-y-2 text-sm">
+              {help.suggestion && (
+                <button
+                  type="button"
+                  className="font-medium text-primary underline underline-offset-2"
+                  onClick={() => update('repair_category', help.suggestion)}
+                >
+                  {t('Välj kategorin {category}', { category: t(help.suggestion) })}
+                </button>
+              )}
+              {help.prompt && <p className="font-medium">{help.prompt}</p>}
+              {help.choices.length > 0 && (
+                <div role="group" aria-label={t('Lägg till i beskrivningen')} className="flex flex-wrap gap-2">
+                  {help.choices.map(detail => (
+                    <button
+                      key={detail}
+                      type="button"
+                      className="rounded-xl border border-border bg-background px-3 py-2 text-left text-sm hover:border-foreground hover:bg-muted"
+                      onClick={() => {
+                        const next = appendQuoteDetail(form.description, detail)
+                        if (next !== null) update('description', next)
+                      }}
+                    >
+                      + {detail}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <p className="text-xs text-muted-foreground rounded-xl bg-muted/50 border border-border px-3 py-2">
             {t('Offerten du får gäller det problem du beskriver här. Stämmer din beskrivning ska priset hålla.')}
           </p>
@@ -435,6 +467,15 @@ const BikeRequestStepContent = ({
               <span className="mt-1 block font-medium leading-snug group-hover:underline">{value}</span>
             </button>
           ))}
+        </div>
+        <div className="mt-4 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium">{t('Text till verkstaden')}</span>
+            <button type="button" className="underline underline-offset-2" onClick={() => setStep(1)}>
+              {t('Ändra beskrivning')}
+            </button>
+          </div>
+          <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{form.description.trim()}</p>
         </div>
       </div>
 
