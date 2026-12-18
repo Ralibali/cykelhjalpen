@@ -173,13 +173,17 @@ const SERVICES: ServiceDef[] = [
     whatSv: 'hjälp med punktering', whatEn: 'help with a flat tire',
     h1: (c, t) => copy(t, 'Punktering — hjälp i {city}', 'Flat tire — help in {city}', { city: c.name }),
     title: (c, t) => copy(t, 'Punktering {city} — jämför hjälp från cykelverkstad', 'Flat tire {city} — compare bike-shop help', { city: c.name }),
-    sections: (_c, t) => [
+    sections: (c, t) => [
       section(t, 'Hur snabbt kan en punktering lagas?', 'How quickly can a flat tire be repaired?',
         'Själva slang- eller däckjobbet kan gå snabbt, men Cykelhjälpen lovar ingen viss svarstid eller verkstadstid. Lediga tider beror på den enskilda verkstadens kapacitet.',
         'The tube or tire work itself can be quick, but Cykelhjälpen does not promise a specific response or repair time. Availability depends on each shop’s capacity.'),
       section(t, 'Riktpris', 'Guide price',
         guidePrice(t, 'Ett vanligt riktintervall för enklare punkteringsjobb är cirka 200–400 kr, beroende på slang, däck och cykeltyp.', 'A common guide range for a simple flat-tire job is about SEK 200–400, depending on tube, tire and bike type.'),
         guidePrice(t, 'Ett vanligt riktintervall för enklare punkteringsjobb är cirka 200–400 kr, beroende på slang, däck och cykeltyp.', 'A common guide range for a simple flat-tire job is about SEK 200–400, depending on tube, tire and bike type.')),
+      ...(c.name === 'Linköping' && !englishMode(t) ? [{
+        h2: 'Så jämför du priset för ett hjul',
+        body: 'Be om ett pris som inkluderar både arbete och ny slang. Sitter det en motor i hjulet? Fråga om det kostar extra. Behöver du hjälp med transporten kan du skriva ”Cykeln står i Ryd. Erbjuder ni hämtning och återlämning? Vad blir totalpriset med och utan transport, och när kan jag tidigast få tillbaka cykeln?”',
+      }] : []),
     ],
     faq: (c, t) => [
       { q: copy(t, 'Kan jag laga punkteringen själv?', 'Can I repair the flat tire myself?'), a: copy(t, 'Ja, många punkteringar går att laga själv med rätt verktyg. Är du osäker kan du låta en verkstad bedöma jobbet.', 'Yes, many flat tires can be repaired yourself with the right tools. If unsure, you can let a shop assess the job.') },
