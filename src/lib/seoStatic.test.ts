@@ -304,6 +304,23 @@ describe('Cykelhjälpen SEO-konfiguration', () => {
     expect(JSON.stringify(workshop?.sections)).not.toMatch(/jojoscykel|hundratals|lovable\.app|vercel\.app/i)
   })
 
+  it('visar frågor om totalpris direkt efter riktpriset för punktering i Linköping', () => {
+    const routes = getIndexableSeoRoutes('cykelhjalpen')
+    const route = routes.find((item) => item.path === '/punktering-linkoping')!
+    const client = CYKEL_SEO_PAGES.find((page) => page.slug === 'punktering-linkoping')!
+    const heading = 'Så jämför du priset för ett hjul'
+    const price = client.sections.findIndex((section) => section.h2 === 'Riktpris')
+    expect(price).toBeGreaterThanOrEqual(0)
+    const comparison = client.sections[price + 1]
+    expect(comparison.h2).toBe(heading)
+    expect(comparison.body).toContain('totalpriset med och utan transport')
+    expect(routes.filter((item) => item.sections?.some((section) => section.h2 === heading))).toEqual([route])
+
+    const html = renderStaticHtml('<html><head></head><body><div id="root"></div></body></html>', route)
+    expect(html).toContain(comparison.body)
+    expect(html).toContain('href="/skicka-arende?stad=linkoping&amp;problem=Punktering+%2F+d%C3%A4ckbyte"')
+  })
+
   it('visar samma prisfråga och kedjeguide för Norrköping i HTML och klient utan att lova svar', () => {
     const routes = getAllStaticSeoRoutes('cykelhjalpen')
     const norrkoping = routes.find((route) => route.path === '/cykelverkstad-norrkoping')
