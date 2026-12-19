@@ -1,0 +1,503 @@
+{
+  "description": "Migrationer som kom in via GitHub och som Lovable inte har kört. Varje fil har kontroller som visar om den är installerad. scripts/db/build-install.mjs bygger supabase/checks/produktionsstatus.sql och supabase/install/installera-saknade-migrationer.sql från den här listan.",
+  "migrations": [
+    {
+      "file": "20260830_v2_contracts_01_foundation.sql",
+      "what": "V2-grund: flaggor (alla av), stadsinställningar, prisinställningar, händelselogg",
+      "checks": [
+        {
+          "type": "flag",
+          "object": "v2.datamoat.event_collection"
+        },
+        {
+          "type": "flag",
+          "object": "v2.directory.public_profiles"
+        },
+        {
+          "type": "flag",
+          "object": "v2.liquidity.areas_served_matching"
+        },
+        {
+          "type": "flag",
+          "object": "v2.liquidity.reselection"
+        },
+        {
+          "type": "flag",
+          "object": "v2.liquidity.winner_reminders"
+        },
+        {
+          "type": "flag",
+          "object": "v2.liquidity.zero_quote_rescue"
+        },
+        {
+          "type": "flag",
+          "object": "v2.pricing.config_reader"
+        },
+        {
+          "type": "flag",
+          "object": "v2.prisindex.engine"
+        },
+        {
+          "type": "flag",
+          "object": "v2.prisindex.public_display"
+        },
+        {
+          "type": "flag",
+          "object": "v2.retention.lifecycle"
+        },
+        {
+          "type": "flag",
+          "object": "v2.reviews.outcome_lifecycle"
+        },
+        {
+          "type": "flag",
+          "object": "v2.reviews.verified_reviews"
+        },
+        {
+          "type": "flag",
+          "object": "v2.seo.content_surface"
+        },
+        {
+          "type": "flag",
+          "object": "v2.subscriptions.enabled"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_city_clusters"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_city_configs"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_events"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_feature_flags"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_guide_prices"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_pricing_config"
+        }
+      ]
+    },
+    {
+      "file": "20260830_v2_contracts_02_liquidity.sql",
+      "what": "Nya kolumner på verkstäder, offerter och ärenden; räddning av ärenden utan offert",
+      "checks": [
+        {
+          "type": "col",
+          "object": "public.bike_repair_requests.reselection_count"
+        },
+        {
+          "type": "col",
+          "object": "public.workshop_responses.ghosted_claim_status"
+        },
+        {
+          "type": "col",
+          "object": "public.workshop_responses.stalled_at"
+        },
+        {
+          "type": "col",
+          "object": "public.workshop_responses.winner_reminded_at"
+        },
+        {
+          "type": "col",
+          "object": "public.workshops.bio_short"
+        },
+        {
+          "type": "col",
+          "object": "public.workshops.cluster_opt_in"
+        },
+        {
+          "type": "col",
+          "object": "public.workshops.onboarding_state"
+        },
+        {
+          "type": "col",
+          "object": "public.workshops.public_profile_opt_in"
+        },
+        {
+          "type": "col",
+          "object": "public.workshops.service_area_mode"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_ghosted_lead_claims"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_nudge_log"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_rescue_actions"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_supply_snapshots"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_workshop_onboarding"
+        }
+      ]
+    },
+    {
+      "file": "20260830_v2_contracts_03_outcomes_reviews.sql",
+      "what": "Utfall och verifierade recensioner",
+      "checks": [
+        {
+          "type": "fn",
+          "object": "public.v2_refresh_workshop_review_stats"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_job_outcomes"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_reviews"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_workshop_review_stats"
+        },
+        {
+          "type": "trg",
+          "object": "public.v2_reviews.v2_reviews_stats_refresh"
+        }
+      ]
+    },
+    {
+      "file": "20260830_v2_contracts_04_growth.sql",
+      "what": "Guider, påminnelser, abonnemang (av)",
+      "checks": [
+        {
+          "type": "rel",
+          "object": "public.v2_content_pages"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_entitlement_overrides"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_lifecycle_messages"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_plans"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_pricing_experiments"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_retention_contacts"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_workshop_subscriptions"
+        }
+      ]
+    },
+    {
+      "file": "20260830_v2_contracts_05_prisindex.sql",
+      "what": "Cykelprisindex (visas bara med tillräckligt underlag)",
+      "checks": [
+        {
+          "type": "fn",
+          "object": "public.v2_get_price_index"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_price_index_stats"
+        }
+      ]
+    },
+    {
+      "file": "20260830_v2_contracts_06_public_surface.sql",
+      "what": "Publik verkstadskatalog (endast verkstäder som sagt ja) och klienthändelser",
+      "checks": [
+        {
+          "type": "fn",
+          "object": "public.v2_emit_client_event"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_public_workshop_directory"
+        }
+      ]
+    },
+    {
+      "file": "20260831_v2_content_engine_surface.sql",
+      "what": "Fler fält för guider och en mallguide",
+      "checks": [
+        {
+          "type": "col",
+          "object": "public.v2_content_pages.city_slugs"
+        },
+        {
+          "type": "col",
+          "object": "public.v2_content_pages.reviewer_title"
+        }
+      ]
+    },
+    {
+      "file": "20260831_v2_datamoat_01_kpi_views.sql",
+      "what": "Vyer för nyckeltal per stad och vecka",
+      "checks": [
+        {
+          "type": "rel",
+          "object": "public.v2_kpi_city_summary"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_kpi_events_daily"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_kpi_settlement_monthly"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_kpi_weekly_cohorts"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_kpi_workshop_activation"
+        }
+      ]
+    },
+    {
+      "file": "20260831_v2_lifecycle_crons.sql",
+      "what": "Cron-jobb: påminn kunder att välja verkstad, V2-jobb (av via flagga), omval av vinnare",
+      "checks": [
+        {
+          "type": "col",
+          "object": "public.workshop_responses.won_at"
+        },
+        {
+          "type": "cron",
+          "object": "bike-choice-reminders-hourly"
+        },
+        {
+          "type": "cron",
+          "object": "offer-reminder-cron-daily"
+        },
+        {
+          "type": "cron",
+          "object": "v2-stalled-winner-recovery-daily"
+        },
+        {
+          "type": "cron",
+          "object": "v2-winner-reminders-hourly"
+        },
+        {
+          "type": "cron",
+          "object": "v2-zero-quote-rescue-hourly"
+        },
+        {
+          "type": "fn",
+          "object": "public.v2_reselect_bike_winner"
+        },
+        {
+          "type": "fn",
+          "object": "public.v2_set_won_at"
+        },
+        {
+          "type": "trg",
+          "object": "public.workshop_responses.trg_v2_set_won_at"
+        }
+      ]
+    },
+    {
+      "file": "20260831_v2_marketplace_core_01.sql",
+      "what": "Flagga för stadsstatus i formuläret",
+      "checks": [
+        {
+          "type": "flag",
+          "object": "v2.liquidity.city_state_messaging"
+        }
+      ]
+    },
+    {
+      "file": "20260831_v2_pricing_prisindex.sql",
+      "what": "Riktpriser per stad",
+      "checks": [
+        {
+          "type": "data",
+          "object": "select count(*) from public.v2_guide_prices where city_slug is not null"
+        }
+      ]
+    },
+    {
+      "file": "20260831_v2_retention_01_customer_loop.sql",
+      "what": "Regler för servicepåminnelser",
+      "checks": [
+        {
+          "type": "rel",
+          "object": "public.v2_maintenance_reminder_rules"
+        }
+      ]
+    },
+    {
+      "file": "20260831_v2_security_hardening.sql",
+      "what": "Stramare åtkomst till V2-tabeller",
+      "checks": [
+        {
+          "type": "gone_pol",
+          "object": "public.v2_pricing_experiments.V2 public reads active pricing experiments"
+        }
+      ]
+    },
+    {
+      "file": "20260901_v2_s4_directory_profiles.sql",
+      "what": "Adresser (slug) och samtycke för publika verkstadsprofiler",
+      "checks": [
+        {
+          "type": "fn",
+          "object": "public.v2_assign_public_slug"
+        },
+        {
+          "type": "fn",
+          "object": "public.v2_generate_workshop_slug"
+        },
+        {
+          "type": "fn",
+          "object": "public.v2_get_public_directory"
+        },
+        {
+          "type": "fn",
+          "object": "public.v2_set_public_profile"
+        },
+        {
+          "type": "fn",
+          "object": "public.v2_slugify"
+        },
+        {
+          "type": "trg",
+          "object": "public.workshops.v2_workshop_slug_on_opt_in"
+        }
+      ]
+    },
+    {
+      "file": "20260901_v2_workshop_retention.sql",
+      "what": "Utskick till verkstäder: veckobrev, återaktivering, statistik (av)",
+      "checks": [
+        {
+          "type": "flag",
+          "object": "v2.retention.dormant_reactivation"
+        },
+        {
+          "type": "flag",
+          "object": "v2.retention.performance_summary"
+        },
+        {
+          "type": "flag",
+          "object": "v2.retention.profile_nudge"
+        },
+        {
+          "type": "flag",
+          "object": "v2.retention.seasonal_reactivation"
+        },
+        {
+          "type": "flag",
+          "object": "v2.retention.weekly_digest"
+        },
+        {
+          "type": "flag",
+          "object": "v2.retention.workshop_notifications"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_workshop_notification_prefs"
+        }
+      ]
+    },
+    {
+      "file": "20260902_v2_qa_fix_01_directory_pii.sql",
+      "what": "Stänger läckan av verkstäders kontaktuppgifter i katalogen",
+      "checks": [
+        {
+          "type": "fn_body",
+          "object": "public.v2_get_public_directory|v2.directory.public_profiles"
+        },
+        {
+          "type": "gone_pol",
+          "object": "public.workshops.V2 public reads opted-in approved workshops"
+        }
+      ]
+    },
+    {
+      "file": "20260902_v2_qa_fix_02_content_surface_policy.sql",
+      "what": "Guider syns bara när guideflaggan är på",
+      "checks": [
+        {
+          "type": "pol_body",
+          "object": "public.v2_content_pages.V2 public reads published content pages|v2.seo.content_surface"
+        }
+      ]
+    },
+    {
+      "file": "20260906_workshop_magic_quote.sql",
+      "what": "Offertlänk via SMS till verkstäder (flagga av)",
+      "checks": [
+        {
+          "type": "flag",
+          "object": "workshop_magic_quote"
+        },
+        {
+          "type": "rel",
+          "object": "public.workshop_quote_tokens"
+        }
+      ]
+    },
+    {
+      "file": "20260907155729_v2_workshop_service_orders.sql",
+      "what": "Arbetsorder för verkstäder",
+      "checks": [
+        {
+          "type": "fn",
+          "object": "public.v2_service_order_customer"
+        },
+        {
+          "type": "fn",
+          "object": "public.v2_service_order_owner"
+        },
+        {
+          "type": "rel",
+          "object": "public.v2_service_orders"
+        }
+      ]
+    },
+    {
+      "file": "20261001090000_cron_secret_header.sql",
+      "what": "Cron-jobben skickar en hemlighet när den finns i Vault",
+      "checks": [
+        {
+          "type": "fn",
+          "object": "public.edge_cron_headers"
+        }
+      ]
+    },
+    {
+      "file": "20261001100000_cykel_open_request_counts.sql",
+      "what": "Antal öppna ärenden per stad på /for-cykelverkstader",
+      "checks": [
+        {
+          "type": "fn",
+          "object": "public.get_cykel_open_request_counts"
+        }
+      ]
+    }
+  ]
+}

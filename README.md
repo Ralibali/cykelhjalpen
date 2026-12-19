@@ -38,10 +38,12 @@ Appen pekar mot produktionens Supabase-projekt som standard (de publika nycklarn
 | `bun run lint` | ESLint |
 | `bun run test` | Vitest (frontend och delad logik) |
 | `bun run types:v2:check` | Kontrollerar att `src/integrations/supabase/types.ts` matchar V2-migrationerna |
+| `bun run db:install:build` | Bygger produktionskollen och installationsfilen från `supabase/install/manifest.json` |
+| `scripts/db/replay-migrations.sh` | Kör alla migrationer och databastesterna mot en tom Postgres (se [docs/v2/INSTALL.md](docs/v2/INSTALL.md)) |
 | `bun run editorial:check` | Validerar bloggartiklarna i `src/content/editorial/articles.json` |
 | `deno test --allow-env --allow-read --allow-net supabase/functions` | Tester för Edge Functions |
 
-CI (`.github/workflows/ci.yml`) kör typkontroll, lint, Vitest, Deno-testerna och bygget på varje PR.
+CI (`.github/workflows/ci.yml`) kör typkontroll, lint, Vitest, Deno-testerna, bygget och migrationerna (Postgres 16, med databastesterna i `supabase/tests/`) på varje PR.
 
 ## Projektstruktur
 
@@ -57,7 +59,10 @@ src/
 supabase/
   functions/               Edge Functions, delad kod i _shared/
   migrations/              Databasschema, RLS-policyer och cron-jobb
-scripts/                   Byggskript för redaktionellt innehåll och typgenerering
+  checks/                  Läsfrågor för produktionen (produktionsstatus.sql)
+  install/                 Migrationer som Lovable inte kört, samlade i en fil
+  tests/                   Databastester (SQL), körs i CI
+scripts/                   Byggskript för redaktionellt innehåll, typgenerering och databasen (scripts/db/)
 ```
 
 Kodbasen innehåller även den äldre Updro-sajten (byråmarknadsplats). Vilken sajt som renderas styrs av värdnamnet (`src/lib/hostConfig.ts`) och vid bygge av `SITE_HOST`, som alltid ska vara `cykelhjalpen` (eller osatt) för den här sajten.
@@ -105,6 +110,7 @@ AI-verktygen `generate-article` och `suggest-article-topics` kräver en inloggad
 
 - [docs/vercel.md](docs/vercel.md) – hosting och deploy
 - [docs/v2/CONTRACTS.md](docs/v2/CONTRACTS.md) – V2-marknadsplatsens kontrakt och feature flags
+- [docs/v2/INSTALL.md](docs/v2/INSTALL.md) – vad produktionsdatabasen saknar och hur det installeras
 - [docs/analytics-ga4.md](docs/analytics-ga4.md) – analys och samtycke
 - [docs/verification/workshop-registration.md](docs/verification/workshop-registration.md) – verifiering av verkstadsregistrering
 - [content/editorial/README.md](content/editorial/README.md) – redaktionens arbetsflöde

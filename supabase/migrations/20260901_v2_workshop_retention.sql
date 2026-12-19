@@ -12,7 +12,8 @@
 --      'v2.retention.seasonal_reactivation','v2.retention.performance_summary',
 --      'v2.retention.profile_nudge','v2.retention.workshop_notifications');
 --   DROP TABLE public.v2_workshop_notification_prefs;
---   DROP INDEX IF EXISTS public.v2_retention_contacts_stage;
+--   (Indexet v2_retention_contacts_stage ägs av 20260831_v2_retention_01_customer_loop.sql
+--   och ska inte tas bort här.)
 --   ALTER TABLE public.v2_lifecycle_messages DROP CONSTRAINT IF EXISTS v2_lifecycle_messages_kind_check;
 --   ALTER TABLE public.v2_lifecycle_messages ADD CONSTRAINT v2_lifecycle_messages_kind_check
 --     CHECK (kind IN ('seasonal_reminder','reactivation','review_request','win_back','onboarding_nudge'));
@@ -96,7 +97,11 @@ ON CONFLICT (key) DO NOTHING;
 -- ============================================
 -- 4. Index för livscykel-frågor
 -- ============================================
-CREATE INDEX v2_retention_contacts_stage
+-- 20260831_v2_retention_01_customer_loop.sql skapar redan ett index med det
+-- här namnet (samma kolumner, WHERE unsubscribed_at IS NULL). Ett vanligt
+-- CREATE INDEX stoppade därför hela filen, och allt efter den, när
+-- migrationerna kördes i ordning. Det befintliga indexet räcker.
+CREATE INDEX IF NOT EXISTS v2_retention_contacts_stage
   ON public.v2_retention_contacts (subject_type, lifecycle_stage);
 
 -- ============================================

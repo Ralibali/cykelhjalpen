@@ -11,6 +11,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty false",
     "types:v2:check": "node scripts/generate-v2-types.mjs --check",
+    "db:install:build": "node scripts/db/build-install.mjs",
+    "db:install:check": "node scripts/db/build-install.mjs --check",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
