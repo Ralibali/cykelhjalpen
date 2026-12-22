@@ -25,7 +25,7 @@ export function WorkshopTerms({ onAccept, accepted }: WorkshopTermsProps) {
         <div className="text-sm text-indigo-800">
           <p className="font-medium">{t('Plattformsavtal för verkstäder')}</p>
           <p className="mt-1">
-            {t('Genom att registrera dig godkänner du att följa svensk lag, inklusive konsumentskyddslagen, marknadsföringslagen och prisinformationslagen. Cykelhjälpen är en förmedlare.')}
+            {t('Genom att registrera dig godkänner du att följa svensk lag, inklusive konsumentskyddslagstiftningen, marknadsföringslagen och prisinformationslagen. Cykelhjälpen är en förmedlare.')}
           </p>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function WorkshopTerms({ onAccept, accepted }: WorkshopTermsProps) {
                   <ul className="list-disc ml-5 mt-2 space-y-1">
                     <li>{t('Låta offerten gälla det problem Kunden beskrivit – stämmer beskrivningen ska priset hållas.')}</li>
                     <li>{t('Ange priser inklusive moms i alla offerter.')}</li>
-                    <li>{t('Justera priset endast om felet avviker från Kundens beskrivning, och då alltid informera Kunden och inhämta godkännande innan arbetet påbörjas eller utökas (Konsumenttjänstlagen 32 §).')}</li>
+                    <li>{t('Enligt plattformsavtalet endast föreslå ett nytt pris om felet avviker från Kundens beskrivning. Verkstaden ska då informera Kunden och få ett godkännande innan arbetet påbörjas eller utökas. Kravet på godkännande gäller inte brådskande tilläggsarbete som Verkstaden enligt 8 § tredje stycket konsumenttjänstlagen måste utföra för att undvika allvarlig skada för konsumenten.')}</li>
                     <li>{t('Inte ta ut dolda avgifter eller påslag som inte kommunicerats tydligt.')}</li>
                     <li>{t('Erbjuda Kunden att avböja fortsatt arbete om priset väsentligt överstiger offerten.')}</li>
                   </ul>
@@ -103,7 +103,7 @@ export function WorkshopTerms({ onAccept, accepted }: WorkshopTermsProps) {
                   </p>
                   <ul className="list-disc ml-5 mt-2 space-y-1">
                     <li><strong>{t('Konsumenttjänstlagen:')}</strong> {t('Verkstaden ansvarar för att arbetet utförs fackmannamässigt och att material av god kvalitet används.')}</li>
-                    <li><strong>{t('Reklamationsrätt:')}</strong> {t('Kunden har rätt att reklamera fel inom 3 år för tjänster (2 år för varor).')}</li>
+                    <li><strong>{t('Reklamationsrätt:')}</strong> {t('Konsumenten ska reklamera inom skälig tid. För en cykelreparation är den yttersta fristen normalt tre år från avslutat uppdrag. Vid ett separat varuköp ansvarar säljaren normalt för ursprungliga fel som visar sig inom tre år från leveransen.')}</li>
                     <li><strong>{t('Garanti:')}</strong> {t('Verkstaden ska tydligt ange vilken garanti som gäller på utfört arbete och reservdelar.')}</li>
                     <li><strong>{t('Kvitto/faktura:')}</strong> {t('Verkstaden ska alltid tillhandahålla kvitto eller faktura på utfört arbete.')}</li>
                   </ul>
@@ -117,7 +117,7 @@ export function WorkshopTerms({ onAccept, accepted }: WorkshopTermsProps) {
                     <li>{t('Att kontakta Kunden utanför plattformen för att undvika lead-avgiften (cirkumvention).')}</li>
                     <li>{t('Att sälja vidare Kundens personuppgifter till tredje part.')}</li>
                     <li>{t('Att diskriminera kunder eller vägra service på olagliga grunder.')}</li>
-                    <li>{t('Att utföra arbete utan Kundens godkännande (s.k. påtvingade tillval).')}</li>
+                    <li>{t('Att utföra arbete utan Kundens godkännande. Förbudet gäller inte brådskande tilläggsarbete som Verkstaden måste utföra enligt lag.')}</li>
                   </ul>
                   <p className="mt-2">
                     {t('Vid brott mot dessa regler förbehåller sig Plattformen rätten att stänga av Verkstaden permanent och kräva ersättning för skada.')}
@@ -170,7 +170,7 @@ export function WorkshopTerms({ onAccept, accepted }: WorkshopTermsProps) {
                 </section>
 
                 <p className="text-xs text-gray-500 pt-4 border-t border-gray-200">
-                  {t('Senast uppdaterad: 2026-08-06. Verkstaden meddelas om väsentliga ändringar via e-post minst 30 dagar innan ändringarna träder i kraft.')}
+                  {t('Senast uppdaterad: 2026-12-22. Verkstaden meddelas om väsentliga ändringar via e-post minst 30 dagar innan ändringarna träder i kraft.')}
                 </p>
               </div>
             </ScrollArea>

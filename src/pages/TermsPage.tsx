@@ -50,7 +50,7 @@ const TermsPage = () => {
       <main className="flex-1 py-16 px-4">
         <article className="max-w-3xl mx-auto prose prose-slate">
           <h1 className="font-display text-3xl font-bold mb-2">{t('Allmänna villkor')}</h1>
-          <p className="text-muted-foreground text-sm mb-8">{t('Senast uppdaterad: 30 juli 2026')}</p>
+          <p className="text-muted-foreground text-sm mb-8">{t('Senast uppdaterad: 22 december 2026')}</p>
           {lang === 'en' && (
             <p className="text-sm italic text-muted-foreground mb-8">{t('Detta är en översättning. Den svenska versionen gäller juridiskt.')}</p>
           )}
@@ -69,9 +69,9 @@ const TermsPage = () => {
                 <li>{t('Tjänsten är gratis för cyklister och kräver inget konto.')}</li>
                 <li>{t('Du förbinder dig att lämna korrekta uppgifter om ditt ärende och dina kontaktuppgifter.')}</li>
                 <li>{t('Den offert du får gäller det problem du beskrivit – stämmer din beskrivning ska verkstaden hålla priset.')}</li>
-                <li>{t('Priset får bara justeras om felet visar sig vara något annat eller mer omfattande än du beskrivit. Verkstaden ska då informera dig och få ditt godkännande innan arbetet fortsätter (konsumenttjänstlagen 32 §).')}</li>
+                <li>{t('Enligt Cykelhjälpens regler får verkstaden bara föreslå ett nytt pris om felet är ett annat eller mer omfattande än du beskrivit. Verkstaden ska förklara ändringen och få ditt godkännande innan arbetet fortsätter. Undantag gäller för brådskande tilläggsarbete som verkstaden måste utföra enligt lag. Konsumenttjänstlagens regler om tilläggsarbete och pristillägg finns i 8 och 38 §§.')}</li>
                 <li>{t('Du ansvarar själv för att beskriva felet så noggrant och sanningsenligt du kan – en tydlig beskrivning ger ett pris du kan lita på.')}</li>
-                <li>{t('Maximalt tre verkstäder kan lämna ett betalt svar på ett ärende.')}</li>
+                <li>{t('Högst tre verkstäder kan svara på ditt ärende. Det kostar inget för verkstaden att lämna ett prisförslag.')}</li>
                 <li>{t('Du väljer själv om du vill anlita någon av de verkstäder som svarar.')}</li>
                 <li>{t('Avtal om reparation, garanti och betalning ingås direkt mellan dig och verkstaden.')}</li>
               </ul>
@@ -84,7 +84,7 @@ const TermsPage = () => {
                 <li>{t('Verkstaden måste godkännas manuellt av Cykelhjälpen innan den får tillgång till ärenden.')}</li>
                 <li>{t('Du ansvarar för att uppgifterna i ditt konto är korrekta och uppdaterade.')}</li>
                 <li>{t('Du ska låta offerten gälla det problem kunden beskrivit – stämmer beskrivningen ska priset hållas.')}</li>
-                <li>{t('Priset får endast justeras om felet avviker från kundens beskrivning. Kunden ska i så fall informeras och godkänna det nya priset innan arbetet fortsätter.')}</li>
+                <li>{t('Priset får endast justeras om felet avviker från kundens beskrivning. Kunden ska i så fall informeras och godkänna det nya priset innan arbetet fortsätter. Undantag gäller för brådskande tilläggsarbete som verkstaden måste utföra enligt lag.')}</li>
                 <li>{t('Du ansvarar för att lämnade prisförslag och utfört arbete uppfyller tillämplig svensk lagstiftning, bland annat konsumenttjänstlagen när kunden är konsument.')}</li>
               </ul>
             </div>
@@ -104,7 +104,7 @@ const TermsPage = () => {
             <div>
               <h2 className="font-display text-lg font-semibold text-foreground mb-2">{t('5. Återbetalning och ångerrätt')}</h2>
               <p>{t('Tjänsten som säljs till verkstäder är avsedd för näringsidkare. Konsumenters lagstadgade ångerrätt gäller därför normalt inte verkstadens köp av ett lead.')}</p>
-              <p className="mt-2">{t('Ett köp anses levererat när verkstadens prisförslag har registrerats som skickat och gjorts tillgängligt för kunden. Återbetalning kan medges om tjänsten inte har kunnat levereras på grund av ett tekniskt fel hos Cykelhjälpen eller om en betalning genomförts efter att ärendet redan blivit fullt. En sådan betalning ska normalt återföras automatiskt.')}</p>
+              <p className="mt-2">{t('Verkstaden lämnar prisförslag gratis. Vinstavgiften enligt avsnitt 4 blir aktuell först när kunden väljer verkstadens förslag. Återbetalning kan medges om tjänsten inte har kunnat levereras på grund av ett tekniskt fel hos Cykelhjälpen eller om en betalning genomförts efter att ärendet redan blivit fullt. En sådan betalning ska normalt återföras automatiskt.')}</p>
               <p className="mt-2">{t('Begäran om återbetalning görs till')} <a href="mailto:info@auroramedia.se" className="text-primary underline underline-offset-2 hover:no-underline">info@auroramedia.se</a> {t('med uppgift om verkstad, datum och berört ärende.')}</p>
             </div>
 

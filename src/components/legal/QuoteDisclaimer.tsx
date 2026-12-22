@@ -15,7 +15,7 @@ export function QuoteDisclaimer({ variant = 'customer' }: QuoteDisclaimerProps) 
           <div className="text-sm text-amber-800 space-y-2">
             <p className="font-medium">{t('Offerten gäller det problem du beskrivit')}</p>
             <p>
-              {t('Stämmer din beskrivning ska verkstaden hålla priset. Om felet visar sig vara något annat, eller mer omfattande än vad du beskrivit, får verkstaden justera priset – men då ska du alltid informeras och ge ditt godkännande innan arbetet påbörjas eller utökas (Konsumenttjänstlagen 32 §).')}
+              {t('Enligt Cykelhjälpens regler ska verkstaden hålla priset om din beskrivning stämmer. Visar sig felet vara ett annat eller mer omfattande ska verkstaden förklara ett eventuellt nytt pris och få ditt godkännande innan arbetet påbörjas eller utökas. Undantag gäller för brådskande tilläggsarbete som verkstaden måste utföra enligt lag.')}
             </p>
             <p>
               {t('Beskriv därför felet så noggrant du kan redan i din förfrågan. En tydlig beskrivning ger ett pris du kan lita på.')}
@@ -36,7 +36,7 @@ export function QuoteDisclaimer({ variant = 'customer' }: QuoteDisclaimerProps) 
         <div className="text-sm text-blue-800 space-y-2">
           <p className="font-medium">{t('Din offert ska gälla det problem kunden beskrivit')}</p>
           <p>
-            {t('Stämmer kundens beskrivning förväntas du hålla priset. Visar felet sig vara något annat eller mer omfattande måste du informera kunden och inhämta godkännande innan arbetet påbörjas eller utökas (Konsumenttjänstlagen 32 §).')}
+            {t('Enligt Cykelhjälpens regler ska du hålla priset om kundens beskrivning stämmer. Visar sig felet vara ett annat eller mer omfattande ska du förklara ett eventuellt nytt pris och få kundens godkännande innan arbetet påbörjas eller utökas. Undantag gäller för brådskande tilläggsarbete som verkstaden måste utföra enligt lag.')}
           </p>
           <ul className="list-disc ml-4 space-y-1 text-xs">
             <li>{t('Ange alltid pris inklusive moms.')}</li>
