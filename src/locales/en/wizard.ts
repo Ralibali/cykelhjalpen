@@ -464,7 +464,7 @@ export const EN_WIZARD: Record<string, string> = {
   '5. Delning av uppgifter': '5. Sharing of data',
   'Vi delar endast personuppgifter när det behövs för tjänsten, drift, säkerhet, betalning eller lagkrav.': 'We only share personal data when needed for the service, operations, security, payment or legal requirements.',
   'Anslutna cykelverkstäder:': 'Affiliated bike shops:',
-  'en verkstad ser ärendebeskrivning utan kundens kontaktuppgifter innan den skickar en betald offert. Maximalt tre verkstäder kan skicka en offert per ärende.': 'a bike shop sees the request description without the customer\'s contact details before sending a paid quote. A maximum of three bike shops can send a quote per request.',
+  'en verkstad ser ärendebeskrivning utan kundens kontaktuppgifter innan den lämnar ett kostnadsfritt prisförslag. Maximalt tre verkstäder kan skicka en offert per ärende.': 'a bike shop sees the request description without the customer\'s contact details before submitting a quote free of charge. A maximum of three bike shops can send a quote per request.',
   'Stripe:': 'Stripe:',
   'betalningshantering för verkstadens lead-avgifter.': 'payment processing for the bike shop\'s lead fees.',
   'Supabase:': 'Supabase:',

@@ -92,7 +92,7 @@ const PrivacyPolicyPage = () => {
               <h2 className="font-display text-lg font-semibold text-foreground mb-2">{t('5. Delning av uppgifter')}</h2>
               <p>{t('Vi delar endast personuppgifter när det behövs för tjänsten, drift, säkerhet, betalning eller lagkrav.')}</p>
               <ul className="list-disc pl-5 mt-2 space-y-1">
-                <li><strong>{t('Anslutna cykelverkstäder:')}</strong> {t('en verkstad ser ärendebeskrivning utan kundens kontaktuppgifter innan den skickar en betald offert. Maximalt tre verkstäder kan skicka en offert per ärende.')}</li>
+                <li><strong>{t('Anslutna cykelverkstäder:')}</strong> {t('en verkstad ser ärendebeskrivning utan kundens kontaktuppgifter innan den lämnar ett kostnadsfritt prisförslag. Maximalt tre verkstäder kan skicka en offert per ärende.')}</li>
                 <li><strong>{t('Stripe:')}</strong> {t('betalningshantering för verkstadens lead-avgifter.')}</li>
                 <li><strong>{t('Supabase:')}</strong> {t('hosting, databas, autentisering och teknisk drift.')}</li>
                 <li><strong>{t('Google:')}</strong> {t('analys och annonsmätning endast efter samtycke.')}</li>
