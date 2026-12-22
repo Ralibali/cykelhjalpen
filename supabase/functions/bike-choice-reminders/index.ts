@@ -9,6 +9,11 @@
 //   dag 4  – SMS: offerterna går ut i morgon
 //   dag 5  – ärendet sätts till `choice_expired` + slutmejl
 //
+// Varje steg har ett fönster (dueChoiceSteps i _shared/choice-nudge.ts). En
+// körning som kommer sent, eller den första körningen mot gamla ärenden,
+// skickar därför inte alla utskick på en gång. Ärenden som gick ut för mer än
+// två dygn sedan stängs utan slutmejl.
+//
 // Dessutom: ärenden med en eller två offerter (ännu inte stängda) får en knuff
 // ett dygn efter senaste svaret – kunden behöver inte vänta på att ärendet
 // stängs för att välja verkstad.
@@ -19,12 +24,11 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { corsFor } from '../_shared/cors.ts'
 import { requireCronAuth } from '../_shared/cron-auth.ts'
-import { isHasOffersNudgeDue } from '../_shared/choice-nudge.ts'
+import { CHOICE_WINDOW_DAYS, dueChoiceSteps, isHasOffersNudgeDue, isHasOffersNudgeStale } from '../_shared/choice-nudge.ts'
 import { logSmsAttempt, logNotificationEvent } from '../_shared/notifications.ts'
 import { buildRepostUrl } from '../_shared/v2/lifecycle.ts'
 import { citySlugFromName } from '../_shared/v2/config-schema.ts'
 
-const CHOICE_WINDOW_DAYS = 5
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const escapeHtml = (value: unknown) => String(value ?? '')
@@ -151,6 +155,7 @@ Deno.serve(async (req) => {
       const closedAt = new Date(row.closed_at as string).getTime()
       const ageDays = (Date.now() - closedAt) / DAY_MS
       const daysLeft = Math.max(0, Math.ceil(CHOICE_WINDOW_DAYS - ageDays))
+      const due = dueChoiceSteps(ageDays)
 
       const { count } = await admin
         .from('workshop_responses')
@@ -160,7 +165,7 @@ Deno.serve(async (req) => {
       const offerCount = count ?? 0
 
       // Steg 1 – SMS direkt när offerterna är klara.
-      if (row.customer_phone) {
+      if (due.has('ready_sms') && row.customer_phone) {
         const key = `choice_ready_sms:${row.id}`
         if (!(await alreadyLogged(admin, key))) {
           const message = lang === 'en'
@@ -172,7 +177,7 @@ Deno.serve(async (req) => {
       }
 
       // Steg 2 – mejlpåminnelse efter två dagar.
-      if (ageDays >= 2) {
+      if (due.has('reminder_email')) {
         const sent = await sendEmail(admin, {
           to: row.customer_email,
           subject: lang === 'en'
@@ -193,7 +198,7 @@ Deno.serve(async (req) => {
       }
 
       // Steg 3 – SMS sista dagen.
-      if (ageDays >= CHOICE_WINDOW_DAYS - 1 && ageDays < CHOICE_WINDOW_DAYS && row.customer_phone) {
+      if (due.has('last_call_sms') && row.customer_phone) {
         const key = `choice_lastcall_sms:${row.id}`
         if (!(await alreadyLogged(admin, key))) {
           const message = lang === 'en'
@@ -205,7 +210,7 @@ Deno.serve(async (req) => {
       }
 
       // Steg 4 – fönstret slut.
-      if (ageDays >= CHOICE_WINDOW_DAYS) {
+      if (due.has('expire')) {
         const { error: updateError } = await admin
           .from('bike_repair_requests')
           .update({ status: 'choice_expired', updated_at: new Date().toISOString() })
@@ -216,6 +221,9 @@ Deno.serve(async (req) => {
           continue
         }
         result.expired += 1
+
+        // Gick fönstret ut för länge sedan är ett slutmejl nu bara förvirrande.
+        if (!due.has('expired_email')) continue
 
         const sent = await sendEmail(admin, {
           to: row.customer_email,
@@ -267,7 +275,7 @@ Deno.serve(async (req) => {
       const quotes = Array.isArray(latestResponses) ? latestResponses : []
       const offerCount = quotes.length
       const newestAt = quotes[0]?.created_at
-      if (offerCount === 0 || !newestAt || !isHasOffersNudgeDue(newestAt)) continue
+      if (offerCount === 0 || !newestAt || !isHasOffersNudgeDue(newestAt) || isHasOffersNudgeStale(newestAt)) continue
 
       result.checked += 1
       const lang: 'sv' | 'en' = row.customer_language === 'en' ? 'en' : 'sv'

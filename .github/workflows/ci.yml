@@ -88,3 +88,37 @@ jobs:
 
       - name: Test shared edge function logic
         run: deno test --no-lock --allow-env --allow-read --allow-net supabase/functions
+
+  migrations:
+    name: Database migrations (Postgres 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify generated install files
+        run: node scripts/db/build-install.mjs --check
+
+      # 1. every migration in order; 2. Lovable's migrations plus the install
+      # bundle, twice; 3. supabase/tests/*.test.sql against the result of 2.
+      # See docs/v2/INSTALL.md.
+      - name: Replay migrations and run database tests
+        run: scripts/db/replay-migrations.sh

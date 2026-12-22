@@ -20,6 +20,7 @@ GRANT ALL ON public.outreach_clicks TO service_role;
 
 ALTER TABLE public.outreach_clicks ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Admins read outreach_clicks" ON public.outreach_clicks;
 CREATE POLICY "Admins read outreach_clicks"
   ON public.outreach_clicks
   FOR SELECT
