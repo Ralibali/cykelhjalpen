@@ -18,7 +18,7 @@ import {
 import { trackV2ClientEvent } from '@/lib/v2/events'
 import { trackClick } from '@/hooks/usePageTracking'
 import { INDEX_ROBOTS_DIRECTIVE } from '@/lib/seoRobots'
-import { useT } from '@/lib/i18n'
+import { useLanguage } from '@/lib/i18n'
 
 const SITE_ORIGIN = 'https://cykelhjalpen.se'
 const GATED_ROBOTS = 'noindex, follow'
@@ -32,7 +32,7 @@ const ratingText = (value: number) => value.toFixed(1).replace('.', ',')
  * result always renders 404. noindex until gate G-D1 passes for the city.
  */
 const WorkshopProfilePage = () => {
-  const t = useT()
+  const { lang, t } = useLanguage()
   const { slug = '' } = useParams()
   const [loading, setLoading] = useState(true)
   const [result, setResult] = useState<V2PublicProfileResult | null>(null)
@@ -77,7 +77,7 @@ const WorkshopProfilePage = () => {
   const directoryPath = city ? cityDirectoryPath(getCykelCity(city).slug) : V2_DIRECTORY_ROOT
   const directoryUrl = `${SITE_ORIGIN}${directoryPath}`
   const directoryLabel = city ? t('Cykelverkstäder i {city}', { city }) : t('Cykelverkstäder')
-  const requestUrl = requestPath({ city })
+  const requestUrl = requestPath({ city }, lang === 'en' ? '/submit-request' : '/skicka-arende')
   const title = t('{name} – cykelverkstad i {city} | Cykelhjälpen', { name: workshop.company_name, city: workshop.city })
   const description = workshop.bio_short
     ?? t('{name} är en ansluten cykelverkstad i {city}. Begär en kostnadsfri offert via Cykelhjälpen och jämför pris och tid.', { name: workshop.company_name, city: workshop.city })
@@ -133,7 +133,7 @@ const WorkshopProfilePage = () => {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
-      <CykelNavbar />
+      <CykelNavbar requestHref={requestUrl} />
       <main>
         <section className="bg-hero-gradient">
           <div className="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
@@ -252,7 +252,7 @@ const WorkshopProfilePage = () => {
           </div>
         </section>
       </main>
-      <CykelFooter />
+      <CykelFooter requestHref={requestUrl} />
     </div>
   )
 }

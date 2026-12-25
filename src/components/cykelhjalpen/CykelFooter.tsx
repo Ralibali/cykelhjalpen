@@ -6,7 +6,7 @@ import { useLanguage, useT } from '@/lib/i18n'
 import { toEnglishPath } from '@/i18n/routes'
 import { useV2Flag } from '@/hooks/useV2Flag'
 
-const CykelFooter = ({ homeDesign = false }: { homeDesign?: boolean }) => {
+const CykelFooter = ({ homeDesign = false, requestHref }: { homeDesign?: boolean; requestHref?: string }) => {
   const t = useT()
   const { lang } = useLanguage()
   // Under the /en router basename, Link `to` values are in-router paths.
@@ -39,7 +39,7 @@ const CykelFooter = ({ homeDesign = false }: { homeDesign?: boolean }) => {
       <div>
         <h3 className="font-display font-semibold mb-3">{t('För cyklister')}</h3>
         <ul className="text-sm md:space-y-2">
-          <li><Link to={localized('/skicka-arende')} className="hover:text-primary">{t('Skicka cykelärende')}</Link></li>
+          <li><Link to={requestHref ?? localized('/skicka-arende')} className="hover:text-primary">{t('Skicka cykelärende')}</Link></li>
           <li><Link to={localized('/#sa-fungerar-det')} className="hover:text-primary">{t('Så fungerar det')}</Link></li>
           <li><Link to={localized('/vad-kostar-cykelreparation-linkoping')} className="hover:text-primary">{t('Priser på cykelreparation')}</Link></li>
           {lang === 'sv' && <li><Link to="/blogg" className="hover:text-primary">Blogg för cyklister</Link></li>}

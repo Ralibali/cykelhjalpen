@@ -17,13 +17,13 @@ const homeSections = [
   { hash: '#vanliga-fragor', label: 'Vanliga frågor' },
 ]
 
-const CykelNavbar = () => {
+const CykelNavbar = ({ requestHref }: { requestHref?: string }) => {
   const [open, setOpen] = useState(false)
   const { isAuthenticated, isAdmin, signOut } = useAuth()
   const { lang, t } = useLanguage()
   const location = useLocation()
   const menuButton = useRef<HTMLButtonElement>(null)
-  const requestLink = lang === 'en' ? toEnglishPath('/skicka-arende')! : '/skicka-arende'
+  const requestLink = requestHref ?? (lang === 'en' ? toEnglishPath('/skicka-arende')! : '/skicka-arende')
   const workshopLink = lang === 'en' ? toEnglishPath('/for-cykelverkstader')! : '/for-cykelverkstader'
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
