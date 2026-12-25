@@ -8,9 +8,10 @@ import { Button } from '@/components/ui/button'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
 import NotFound from '@/pages/NotFound'
-import { getCykelCity, cityQuery } from '@/lib/cykelCities'
+import { getCykelCity, requestPath, workshopCity } from '@/lib/cykelCities'
 import {
   cityDirectoryPath,
+  V2_DIRECTORY_ROOT,
   fetchPublicWorkshopProfile,
   type V2PublicProfileResult,
 } from '@/lib/v2/directory'
@@ -72,9 +73,11 @@ const WorkshopProfilePage = () => {
 
   const { workshop, reviews, indexable } = result
   const canonical = `${SITE_ORIGIN}/verkstad/${workshop.slug}`
-  const citySlug = workshop.city_slug ?? getCykelCity(workshop.city).slug
-  const directoryUrl = `${SITE_ORIGIN}${cityDirectoryPath(citySlug)}`
-  const requestUrl = cityQuery(getCykelCity(workshop.city).name)
+  const city = workshopCity(workshop.city, workshop.city_slug)
+  const directoryPath = city ? cityDirectoryPath(getCykelCity(city).slug) : V2_DIRECTORY_ROOT
+  const directoryUrl = `${SITE_ORIGIN}${directoryPath}`
+  const directoryLabel = city ? t('Cykelverkstäder i {city}', { city }) : t('Cykelverkstäder')
+  const requestUrl = requestPath({ city })
   const title = t('{name} – cykelverkstad i {city} | Cykelhjälpen', { name: workshop.company_name, city: workshop.city })
   const description = workshop.bio_short
     ?? t('{name} är en ansluten cykelverkstad i {city}. Begär en kostnadsfri offert via Cykelhjälpen och jämför pris och tid.', { name: workshop.company_name, city: workshop.city })
@@ -107,7 +110,7 @@ const WorkshopProfilePage = () => {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Cykelhjälpen', item: `${SITE_ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: t('Cykelverkstäder i {city}', { city: workshop.city }), item: directoryUrl },
+          { '@type': 'ListItem', position: 2, name: directoryLabel, item: directoryUrl },
           { '@type': 'ListItem', position: 3, name: workshop.company_name, item: canonical },
         ],
       },
@@ -137,7 +140,7 @@ const WorkshopProfilePage = () => {
             <nav aria-label="Brödsmulor" className="text-sm text-muted-foreground mb-6">
               <Link to="/" className="hover:underline">Cykelhjälpen</Link>{' '}
               <span aria-hidden="true">/</span>{' '}
-              <Link to={cityDirectoryPath(citySlug)} className="hover:underline">{t('Cykelverkstäder i {city}', { city: workshop.city })}</Link>{' '}
+              <Link to={directoryPath} className="hover:underline">{directoryLabel}</Link>{' '}
               <span aria-hidden="true">/</span>{' '}
               <span>{workshop.company_name}</span>
             </nav>
