@@ -107,21 +107,39 @@ const guidePrice = (t: Tfn, sv: string, en: string) =>
     'This is a general guide price, not Cykelhjälpen statistics or a binding quote. Parts, bike type and the scope of work affect the final price.',
   )}`
 
-export const norrkopingRepairExample = {
-  section: {
-    h2: 'Så kan du fråga om pris och tid i Norrköping',
-    body: '”Min sjuväxlade cykel står i Hageby. Kedjan hoppade till i en uppförsbacke utan att jag växlade. Jag kan lämna cykeln vid Resecentrum efter kl. 16. När kan ni titta på den och vad kostar felsökningen?” Anpassa exemplet efter vad du redan märkt. Du behöver inte prova igen.',
+/** Extra text on the Swedish city pages, shown both in React and in the static HTML. */
+export const cityHubExamples: Partial<Record<CykelCityName, { sections: CykelSeoPage['sections']; source: NonNullable<CykelSeoPage['source']> }>> = {
+  Norrköping: {
+    sections: [{
+      h2: 'Så kan du fråga om pris och tid i Norrköping',
+      body: '”Min sjuväxlade cykel står i Hageby. Kedjan hoppade till i en uppförsbacke utan att jag växlade. Jag kan lämna cykeln vid Resecentrum efter kl. 16. När kan ni titta på den och vad kostar felsökningen?” Anpassa exemplet efter vad du redan märkt. Du behöver inte prova igen.',
+    }],
+    source: {
+      label: 'Så beskriver du en kedja som hoppar',
+      href: '/blogg/kedjan-hoppar-nar-du-trampar',
+    },
   },
-  source: {
-    label: 'Så beskriver du en kedja som hoppar',
-    href: '/blogg/kedjan-hoppar-nar-du-trampar',
+  Lund: {
+    sections: [{
+      h2: 'Vad kostar vanliga cykelreparationer?',
+      body: guidePrice(identity, 'Räkna med omkring 200–400 kr för en punktering, 200–400 kr för växeljustering, 250–500 kr för bromsar och 500–700 kr för en liten service.', ''),
+    }, {
+      h2: 'Beskriv cykeln för verkstaden i Lund',
+      body: 'Hoppar kedjan eller tar bakbromsen dåligt? Skriv när felet märks och vilken cykel du har. För en genomgång av hela cykeln kan du be om pris på service och fråga vilka delar som ingår. Ange var i Lund cykeln finns, till exempel på Delphi eller Klostergården, och om du kan lämna den själv.',
+    }],
+    source: {
+      label: 'Jämför arbete, reservdelar och inlämning med vår offertmall',
+      href: '/blogg/jamfor-prisforslag-cykelservice-mall',
+    },
   },
 }
 
 export const swedishCityHubMeta = (city: CykelCityName) => ({
   title: city === 'Norrköping'
     ? 'Cykelverkstad i Norrköping – fråga om pris och tid'
-    : `Cykelverkstad ${city} – jämför lokala prisförslag`,
+    : city === 'Lund'
+      ? 'Cykelverkstad i Lund – riktpriser och prisförslag'
+      : `Cykelverkstad ${city} – jämför lokala prisförslag`,
   description: `Behöver du cykelverkstad i ${city}? Beskriv problemet gratis. Anslutna verkstäder kan svara med pris och möjlig tid när de har kapacitet.`,
 })
 
@@ -375,7 +393,7 @@ const defaultDescription = (c: CykelCity, svc: ServiceDef, t: Tfn) => copy(t,
 
 const buildService = (c: CykelCity, svc: ServiceDef, t: Tfn): CykelSeoPage => {
   const slug = `${svc.slugStem}-${c.slug}`
-  const example = slug === 'cykelverkstad-norrkoping' && !englishMode(t) ? norrkopingRepairExample : undefined
+  const example = svc.slugStem === 'cykelverkstad' && !englishMode(t) ? cityHubExamples[c.name] : undefined
   return {
     slug,
     enSlug: `${EN_SLUG_STEMS[svc.slugStem] ?? svc.slugStem}-${c.slug}`,
@@ -384,7 +402,7 @@ const buildService = (c: CykelCity, svc: ServiceDef, t: Tfn): CykelSeoPage => {
     title: svc.title(c, t),
     description: svc.description?.(c, t) ?? defaultDescription(c, svc, t),
     intro: localIntro(c, t, svc.whatSv, svc.whatEn),
-    sections: [...svc.sections(c, t), ...(example ? [example.section] : [])],
+    sections: [...svc.sections(c, t), ...(example?.sections ?? [])],
     source: example?.source,
     faq: svc.faq?.(c, t) ?? [responseFaq(c, t), freeFaq(t)],
     variant: svc.variant,
