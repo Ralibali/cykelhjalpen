@@ -47,4 +47,23 @@ describe('ort i påbörjat cykelärende', () => {
     sessionStorage.setItem('cykelhjalpen_request_draft_v4', JSON.stringify({ ...lund, city: 'Okänd' }))
     expect(readRequestDraft(ryd).form).toMatchObject({ city: 'Linköping', area: '', postcode: '' })
   })
+
+  it('resets the legacy postcode on a new city link and requires fresh consent', () => {
+    localStorage.setItem('cykelhjalpen_request_draft_v3', JSON.stringify({
+      ...lund, customer_name: 'Alex', consent: true, reminder_opt_in: true,
+    }))
+    expect(readRequestDraft(ryd).form).toMatchObject({
+      city: 'Linköping', area: '', postcode: '', customer_name: 'Alex', consent: false, reminder_opt_in: false,
+    })
+  })
+
+  it('applies a different fully specified repair link and asks for the new address', () => {
+    const prefill = { city: 'Lund', bikeType: 'Elcykel', category: 'Bromsar' } as const
+    const edited = { ...lund, city: 'Uppsala' as const, area: 'Centrum', postcode: '753 10' }
+    saveRequestDraft(edited, 3, false, prefill)
+    expect(readRequestDraft(prefill)).toMatchObject({ form: edited })
+    expect(readRequestDraft({ ...prefill, ...ryd })).toMatchObject({
+      form: { city: 'Linköping', area: '', postcode: '', bike_type: 'Elcykel' }, step: 2,
+    })
+  })
 })
