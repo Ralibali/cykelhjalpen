@@ -75,6 +75,16 @@ export const resolveCykelCityParam = (value: unknown): CykelCityName | null => {
   return match ? match.name : null
 }
 
+/** Never let a missing or inconsistent directory location default to a different workshop city. */
+export function workshopCity(name: unknown, slug: unknown): CykelCityName | null {
+  const byName = resolveCykelCityParam(name)
+  const bySlug = resolveCykelCityParam(slug)
+  if (typeof name === 'string' && name.trim() && !byName) return null
+  if (typeof slug === 'string' && slug.trim() && !bySlug) return null
+  if (byName && bySlug && byName !== bySlug) return null
+  return byName ?? bySlug
+}
+
 /** Generic request URL. City is added only when the caller already chose one. */
 export const requestPath = (opts?: { city?: string | null; problem?: string | null }, base = '/skicka-arende') => {
   const params = new URLSearchParams()

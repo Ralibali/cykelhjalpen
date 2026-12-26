@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cityQuery, getCykelCity, isCykelCity, requestPath, resolveCykelCityParam } from './cykelCities'
+import { cityQuery, getCykelCity, isCykelCity, requestPath, resolveCykelCityParam, workshopCity } from './cykelCities'
 import { bikeRequestSchema } from './bikeRequestForm'
 import { cityNameFromSlug, citySlugFromName } from '../../supabase/functions/_shared/v2/config-schema'
 import { z } from 'zod'
@@ -44,5 +44,21 @@ describe('recruitment cities', () => {
     expect(resolveCykelCityParam('kiruna')).toBeNull()
     expect(isCykelCity('Kiruna')).toBe(false)
     expect(z.enum(SERVICE_CITY_NAMES).safeParse('Kiruna').success).toBe(false)
+  })
+})
+
+describe('verkstadsprofilens ort', () => {
+  it.each([
+    [' UMEÅ ', 'umea', '/skicka-arende?stad=umea'],
+    ['Malmö', null, '/skicka-arende?stad=malmo'],
+    ['Linköping', 'linkoping', '/skicka-arende?stad=linkoping'],
+    [null, 'lund', '/skicka-arende?stad=lund'],
+    ['Okänd', 'linkoping', '/skicka-arende'],
+    ['Malmö', 'okand', '/skicka-arende'],
+    ['Okänd', null, '/skicka-arende'],
+    ['Malmö', 'lund', '/skicka-arende'],
+    ['', '', '/skicka-arende'],
+  ])('väljer rätt ärendeväg för %s och %s', (name, slug, expected) => {
+    expect(requestPath({ city: workshopCity(name, slug) })).toBe(expected)
   })
 })

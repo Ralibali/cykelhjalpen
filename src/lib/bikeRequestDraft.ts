@@ -32,11 +32,18 @@ function readSaved(storage: 'sessionStorage' | 'localStorage', key: string) {
 }
 
 export function readRequestDraft(prefill: RequestPrefill = {}) {
-  const saved = readSaved('sessionStorage', KEY) ?? readSaved('localStorage', LEGACY_KEY)
+  const currentDraft = readSaved('sessionStorage', KEY)
+  const saved = currentDraft ?? readSaved('localStorage', LEGACY_KEY)
   const fields = saved?.fields ?? {}
   // Reopening the same link must retain edits the cyclist made after arriving.
   const previous = saved?.prefill
-  const requestedCity = prefill.city !== previous?.city ? prefill.city : null
+  // A city suggestion alone must not replace the cyclist’s own location.
+  // Legacy drafts and explicit bike + repair links keep the old reset behavior.
+  const savedCity = resolveWizardCity(null, fields.city)
+  const repairLink = Boolean(prefill.bikeType && prefill.category)
+  const keepCity = currentDraft && !repairLink && savedCity
+    && (savedCity !== previous?.city || fields.area?.trim() || fields.postcode?.trim())
+  const requestedCity = !keepCity && prefill.city !== previous?.city ? prefill.city : null
   const bikeType = prefill.bikeType !== previous?.bikeType ? prefill.bikeType : ''
   const category = prefill.category !== previous?.category ? prefill.category : ''
   const city = resolveWizardCity(requestedCity, fields.city)

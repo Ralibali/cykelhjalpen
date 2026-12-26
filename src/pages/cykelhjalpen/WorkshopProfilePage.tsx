@@ -8,16 +8,17 @@ import { Button } from '@/components/ui/button'
 import CykelNavbar from '@/components/cykelhjalpen/CykelNavbar'
 import CykelFooter from '@/components/cykelhjalpen/CykelFooter'
 import NotFound from '@/pages/NotFound'
-import { getCykelCity, cityQuery } from '@/lib/cykelCities'
+import { getCykelCity, requestPath, workshopCity } from '@/lib/cykelCities'
 import {
   cityDirectoryPath,
+  V2_DIRECTORY_ROOT,
   fetchPublicWorkshopProfile,
   type V2PublicProfileResult,
 } from '@/lib/v2/directory'
 import { trackV2ClientEvent } from '@/lib/v2/events'
 import { trackClick } from '@/hooks/usePageTracking'
 import { INDEX_ROBOTS_DIRECTIVE } from '@/lib/seoRobots'
-import { useT } from '@/lib/i18n'
+import { useLanguage } from '@/lib/i18n'
 
 const SITE_ORIGIN = 'https://cykelhjalpen.se'
 const GATED_ROBOTS = 'noindex, follow'
@@ -31,7 +32,7 @@ const ratingText = (value: number) => value.toFixed(1).replace('.', ',')
  * result always renders 404. noindex until gate G-D1 passes for the city.
  */
 const WorkshopProfilePage = () => {
-  const t = useT()
+  const { lang, t } = useLanguage()
   const { slug = '' } = useParams()
   const [loading, setLoading] = useState(true)
   const [result, setResult] = useState<V2PublicProfileResult | null>(null)
@@ -72,9 +73,11 @@ const WorkshopProfilePage = () => {
 
   const { workshop, reviews, indexable } = result
   const canonical = `${SITE_ORIGIN}/verkstad/${workshop.slug}`
-  const citySlug = workshop.city_slug ?? getCykelCity(workshop.city).slug
-  const directoryUrl = `${SITE_ORIGIN}${cityDirectoryPath(citySlug)}`
-  const requestUrl = cityQuery(getCykelCity(workshop.city).name)
+  const city = workshopCity(workshop.city, workshop.city_slug)
+  const directoryPath = city ? cityDirectoryPath(getCykelCity(city).slug) : V2_DIRECTORY_ROOT
+  const directoryUrl = `${SITE_ORIGIN}${directoryPath}`
+  const directoryLabel = city ? t('Cykelverkstäder i {city}', { city }) : t('Cykelverkstäder')
+  const requestUrl = requestPath({ city }, lang === 'en' ? '/submit-request' : '/skicka-arende')
   const title = t('{name} – cykelverkstad i {city} | Cykelhjälpen', { name: workshop.company_name, city: workshop.city })
   const description = workshop.bio_short
     ?? t('{name} är en ansluten cykelverkstad i {city}. Begär en kostnadsfri offert via Cykelhjälpen och jämför pris och tid.', { name: workshop.company_name, city: workshop.city })
@@ -107,7 +110,7 @@ const WorkshopProfilePage = () => {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Cykelhjälpen', item: `${SITE_ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: t('Cykelverkstäder i {city}', { city: workshop.city }), item: directoryUrl },
+          { '@type': 'ListItem', position: 2, name: directoryLabel, item: directoryUrl },
           { '@type': 'ListItem', position: 3, name: workshop.company_name, item: canonical },
         ],
       },
@@ -130,14 +133,14 @@ const WorkshopProfilePage = () => {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
-      <CykelNavbar />
+      <CykelNavbar requestHref={requestUrl} />
       <main>
         <section className="bg-hero-gradient">
           <div className="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
             <nav aria-label="Brödsmulor" className="text-sm text-muted-foreground mb-6">
               <Link to="/" className="hover:underline">Cykelhjälpen</Link>{' '}
               <span aria-hidden="true">/</span>{' '}
-              <Link to={cityDirectoryPath(citySlug)} className="hover:underline">{t('Cykelverkstäder i {city}', { city: workshop.city })}</Link>{' '}
+              <Link to={directoryPath} className="hover:underline">{directoryLabel}</Link>{' '}
               <span aria-hidden="true">/</span>{' '}
               <span>{workshop.company_name}</span>
             </nav>
@@ -249,7 +252,7 @@ const WorkshopProfilePage = () => {
           </div>
         </section>
       </main>
-      <CykelFooter />
+      <CykelFooter requestHref={requestUrl} />
     </div>
   )
 }
