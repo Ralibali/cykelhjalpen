@@ -36,7 +36,11 @@ export function readRequestDraft(prefill: RequestPrefill = {}) {
   const fields = saved?.fields ?? {}
   // Reopening the same link must retain edits the cyclist made after arriving.
   const previous = saved?.prefill
-  const requestedCity = prefill.city !== previous?.city ? prefill.city : null
+  // A new link may replace an untouched suggestion, not a city chosen by
+  // the cyclist or an address entered for the suggested city.
+  const savedCity = resolveWizardCity(null, fields.city)
+  const keepCity = savedCity && (savedCity !== previous?.city || fields.area?.trim() || fields.postcode?.trim())
+  const requestedCity = !keepCity && prefill.city !== previous?.city ? prefill.city : null
   const bikeType = prefill.bikeType !== previous?.bikeType ? prefill.bikeType : ''
   const category = prefill.category !== previous?.category ? prefill.category : ''
   const city = resolveWizardCity(requestedCity, fields.city)
