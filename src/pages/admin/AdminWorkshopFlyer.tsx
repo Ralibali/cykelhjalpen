@@ -12,6 +12,7 @@ import { SERVICE_CITIES } from '@/lib/cykelCities'
 import { summarizeOpenRequestCounts, type OpenRequestCountRow } from '@/lib/openRequestCounts'
 import { formatKrFromOre, useV2Pricing } from '@/lib/v2/pricing'
 import { workshopFlyerShortUrl, workshopFlyerUrl } from '@/lib/workshopFlyer'
+import { asV2Client } from '@/lib/v2/optionalClient'
 
 // Bara bladet skrivs ut, på ett A5-ark utan marginaler.
 const PRINT_CSS = `
@@ -44,7 +45,7 @@ const AdminWorkshopFlyer = () => {
   const { data: countRows } = useQuery({
     queryKey: ['cykel-open-request-counts'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_cykel_open_request_counts')
+      const { data, error } = await asV2Client(supabase).rpc('get_cykel_open_request_counts')
       if (error) throw error
       return (data || []) as OpenRequestCountRow[]
     },

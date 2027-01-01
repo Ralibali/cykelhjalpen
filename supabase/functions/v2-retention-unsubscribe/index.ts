@@ -19,7 +19,7 @@
 // token och inga namn/e-post returneras någonsin.
 // Transaktionella meddelanden (pågående ärendeinformation) rörs ALDRIG.
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { corsFor } from "../_shared/cors.ts";
 import { emitDomainEvent } from "../_shared/v2/events.ts";
 
@@ -32,7 +32,7 @@ interface ContactRow {
   unsubscribed_at: string | null;
 }
 
-async function findContact(admin: ReturnType<typeof createClient>, token: string): Promise<ContactRow | null> {
+async function findContact(admin: SupabaseClient, token: string): Promise<ContactRow | null> {
   const { data } = await admin
     .from("v2_retention_contacts")
     .select("id, workshop_id, consent_basis, unsubscribed_at")
@@ -42,7 +42,7 @@ async function findContact(admin: ReturnType<typeof createClient>, token: string
 }
 
 /** Avregistrera kontakten + suppressa alla schemalagda meddelanden (båda lanorna). */
-async function unsubscribe(admin: ReturnType<typeof createClient>, contact: ContactRow): Promise<void> {
+async function unsubscribe(admin: SupabaseClient, contact: ContactRow): Promise<void> {
   const nowIso = new Date().toISOString();
   const { data: updated, error } = await admin
     .from("v2_retention_contacts")

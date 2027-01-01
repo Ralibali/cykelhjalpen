@@ -2,7 +2,6 @@
 // Missing flags are OFF; read errors fail CLOSED (empty map = everything off).
 // 60 s in-memory cache per isolate to keep hot paths cheap.
 
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import {
   isFlagOn,
   isFlagOnFor,
@@ -13,10 +12,17 @@ import {
 
 const CACHE_TTL_MS = 60_000
 
+// Only require the read used here; callers may use different client versions.
+interface FlagReader {
+  from(table: 'v2_feature_flags'): {
+    select(columns: string): PromiseLike<{ data: unknown[] | null; error: unknown }>
+  }
+}
+
 let cache: { at: number; flags: V2FlagMap } | null = null
 
 export async function getV2Flags(
-  supabase: SupabaseClient,
+  supabase: FlagReader,
   opts: { bypassCache?: boolean } = {},
 ): Promise<V2FlagMap> {
   if (!opts.bypassCache && cache && Date.now() - cache.at < CACHE_TTL_MS) {
@@ -41,14 +47,14 @@ export async function getV2Flags(
 }
 
 export async function v2FlagEnabled(
-  supabase: SupabaseClient,
+  supabase: FlagReader,
   key: V2FlagKey,
 ): Promise<boolean> {
   return isFlagOn(await getV2Flags(supabase), key)
 }
 
 export async function v2FlagEnabledFor(
-  supabase: SupabaseClient,
+  supabase: FlagReader,
   key: V2FlagKey,
   opts: { citySlug?: string | null; subjectId?: string | null } = {},
 ): Promise<boolean> {

@@ -12,7 +12,7 @@
 //   pay-per-win webhook (stripe-webhook-bike) is untouched.
 
 import Stripe from 'npm:stripe@18.5.0'
-import { createClient } from 'npm:@supabase/supabase-js@2'
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import {
   v2SubscriptionPatchFromStripe,
   type V2StripeSubscriptionLike,
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
   }
 })
 
-type AdminClient = ReturnType<typeof createClient>
+type AdminClient = SupabaseClient
 
 async function processEvent(admin: AdminClient, event: Stripe.Event): Promise<Record<string, unknown>> {
   if (event.type.startsWith('customer.subscription.')) {

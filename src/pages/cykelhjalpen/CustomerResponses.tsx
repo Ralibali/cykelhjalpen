@@ -25,6 +25,7 @@ import OutcomeReviewCard from '@/components/cykelhjalpen/OutcomeReviewCard'
 import WorkshopRatingBadge from '@/components/cykelhjalpen/WorkshopRatingBadge'
 import CustomerRetentionSection from '@/components/cykelhjalpen/CustomerRetentionSection'
 import type { V2RetentionState, V2ServiceHistoryItem } from '@/lib/v2/retention'
+import { asV2Client } from '@/lib/v2/optionalClient'
 
 interface WorkshopResponse {
   id: string
@@ -124,7 +125,7 @@ const CustomerRequestDetails = ({ token }: { token: string }) => {
     const workshopIds = [...new Set(responses.map((r) => r.workshop?.id).filter(Boolean))] as string[]
     if (workshopIds.length === 0) return
     let alive = true
-    supabase
+    asV2Client(supabase)
       .from('v2_workshop_review_stats')
       .select('workshop_id, avg_rating, published_count')
       .in('workshop_id', workshopIds)

@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       .maybeSingle()
     if (!review) return json({ error: 'Recensionen hittades inte.' }, 404)
 
-    const outcomeState = (review as { v2_job_outcomes?: { state: string } | null }).v2_job_outcomes?.state
+    const outcomeState = (review as unknown as { v2_job_outcomes?: { state: string } | null }).v2_job_outcomes?.state
     const transition = applyModeration(
       review.state as V2ReviewState,
       input.action as V2ModerationAction,

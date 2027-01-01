@@ -6,7 +6,7 @@
 // en eventuellt inskickad ('submitted') recension befordras till
 // 'verified' → 'published' (moderation auto-pass, §2.3).
 
-import { createClient } from 'npm:@supabase/supabase-js@2'
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { z } from 'npm:zod@3'
 import { corsFor } from '../_shared/cors.ts'
 import { emitDomainEvent } from '../_shared/v2/events.ts'
@@ -30,7 +30,7 @@ const BodySchema = z.object({
 
 /** Befordra 'submitted' recensioner när utfallet når 'completed'. */
 async function promoteReviewsOnCompletion(
-  admin: ReturnType<typeof createClient>,
+  admin: SupabaseClient,
   outcomeId: string,
   ctx: { requestId: string; workshopId: string; citySlug: string | null },
 ) {
